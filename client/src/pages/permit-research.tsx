@@ -139,17 +139,13 @@ export default function PermitResearch() {
     const projectTypeName = projectTypes.find(p => p.id === projectType)?.name || projectType;
 
     try {
-      const response = await fetch('/api/permit-skip-consequences', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          city: cityName,
-          projectType: projectTypeName,
-          permits: results.permits
-        })
+      const response = await apiRequest('POST', '/api/permit-skip-consequences', {
+        city: cityName,
+        projectType: projectTypeName,
+        permits: results.permits
       });
-
       const data = await response.json();
+      console.log("🚀 ~ handleAiSkipHelp ~ data:", data)
       setAiSkipHelp(data.consequences);
 
       toast({

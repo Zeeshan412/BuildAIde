@@ -109,6 +109,20 @@ export default function AIAssistant() {
     }
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    if (value.length > 500) {
+      toast({
+        title: "Limit Exceeded",
+        description: "You can only enter up to 500 characters.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setInput(value);
+  };
+
+
   const handleSubmit = async () => {
     if (!input.trim() || isLoading) return;
 
@@ -289,7 +303,7 @@ export default function AIAssistant() {
           <div className="flex gap-2">
             <Textarea
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={handleInputChange}
               placeholder="Ask about a project, client email, permit, cost, timeline, or any construction question..."
               className="flex-1 min-h-[60px]"
               onKeyDown={(e) => {

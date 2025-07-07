@@ -31,6 +31,10 @@ import fs from 'fs';
 import OpenAI from "openai";
 import 'dotenv'
 import { AIAssistantPrompt } from "@server/ai-prompts/ai-assistant/ai-assistant-prompt";
+import { permitGuidancePrompt } from "@server/ai-prompts/permit-guidance";
+import { openaiInstance } from "openAi-intance";
+import { ChatMessage } from "@server/types/types-for-prompts";
+import { permitSkip } from "@server/ai-prompts/permit-skip";
 
 export const preEstimateSummaryHandler = async (req: Request, res: Response) => {
     try {
@@ -1104,49 +1108,23 @@ export const permitApplicationGuidanceHandler = async (req: Request, res: Respon
             return res.status(400).json({ error: "City, project type, and permits are required" });
         }
 
-        const prompt = `You are a permit application expert. Provide step-by-step guidance for applying for permits in ${city} for a ${projectType} project.
+        const prompt = permitGuidancePrompt({ city, projectType, permits, department });
 
-Required Permits:
-${JSON.stringify(permits, null, 2)}
+        const messages = [
+            {
+                role: "system",
+                content: "You are an expert permit application consultant who provides clear, practical guidance for navigating local permit processes."
+            },
+            {
+                role: "user",
+                content: prompt
+            }
+        ] as ChatMessage[]
 
-Department Information:
-${JSON.stringify(department ?? "N/A", null, 2)}
-
-Provide practical guidance that includes:
-- Specific forms needed (with form numbers if known for the city)
-- Required documents and supporting materials
-- Application fees and payment methods
-- Timeline expectations
-- Where to submit applications
-- Common mistakes to avoid
-- City-specific requirements
-
-Format as clear, actionable steps.`;
-
-        const openai = new OpenAI({
-            apiKey: process.env.OPENAI_API_KEY,
-            timeout: 30000,
-        });
-
-        const response = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [
-                {
-                    role: "system",
-                    content: "You are an expert permit application consultant who provides clear, practical guidance for navigating local permit processes."
-                },
-                {
-                    role: "user",
-                    content: prompt
-                }
-            ],
-            max_tokens: 800
-        });
-
-        const guidance = response.choices[0]?.message?.content ?? "Application guidance temporarily unavailable.";
+        const result = await openaiInstance({ messages, formatJSON: false });
 
         res.status(200).json({
-            guidance,
+            guidance: result,
             city,
             projectType,
             timestamp: new Date().toISOString()
@@ -1173,39 +1151,19 @@ export const permitSkipConsequencesHandler = async (req: Request, res: Response)
             return res.status(400).json({ error: "City, project type, and permits are required" });
         }
 
-        const prompt = `You are a building code compliance expert. Explain the consequences of skipping required permits for a ${projectType} project in ${city}.
+        const prompt = permitSkip({ city, projectType, permits });
+        const messages = [
+            {
+                role: "system",
+                content: "You are a building code compliance expert who explains permit requirements and consequences in a clear, informative manner."
+            },
+            {
+                role: "user",
+                content: prompt
+            }
+        ] as ChatMessage[]
 
-Required Permits Being Skipped:
-${JSON.stringify(permits, null, 2)}
-
-Provide a comprehensive analysis covering:
-- Legal consequences and potential fines
-- Safety risks and liability issues
-- Insurance implications
-- Resale/property value impacts
-- Code enforcement actions
-- Retroactive permit requirements
-- Cost of bringing work up to code
-
-Be factual and informative while emphasizing the importance of proper permitting. Include city-specific enforcement policies if known.`;
-
-        const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-        const response = await openai.chat.completions.create({
-            model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-            messages: [
-                {
-                    role: "system",
-                    content: "You are a building code compliance expert who explains permit requirements and consequences in a clear, informative manner."
-                },
-                {
-                    role: "user",
-                    content: prompt
-                }
-            ],
-            max_tokens: 500
-        });
-
-        const consequences = response.choices[0].message.content || "Analysis temporarily unavailable.";
+        const consequences = await openaiInstance({ messages, formatJSON: false })
 
         res.json({
             consequences,

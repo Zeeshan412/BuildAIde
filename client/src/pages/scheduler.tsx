@@ -107,16 +107,12 @@ export default function Scheduler() {
   // AI Timeline Generation Mutation
   const generateTimelineMutation = useMutation({
     mutationFn: async (projectData: any) => {
-      const response = await fetch('/api/generate-project-timeline', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(projectData)
-      });
-      
+      const response = await apiRequest('POST', '/api/generate-project-timeline', projectData);
+
       if (!response.ok) {
         throw new Error('Failed to generate timeline');
       }
-      
+
       return response.json();
     },
     onSuccess: (data) => {
@@ -143,7 +139,7 @@ export default function Scheduler() {
       setSelectedSchedule(`custom-${Date.now()}`);
       setIsGeneratingTimeline(false);
       setShowProjectForm(false);
-      
+
       toast({
         title: "Timeline Generated Successfully!",
         description: `Created ${generatedTasks.length} tasks with ${data.totalDuration} week duration`,
@@ -163,16 +159,12 @@ export default function Scheduler() {
   const optimizeMutation = useMutation({
     mutationFn: async ({ tasks, projectDeadline }: { tasks: any[], projectDeadline: string }) => {
       const startTime = Date.now();
-      const response = await fetch('/api/optimize-schedule', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tasks, projectDeadline })
-      });
-      
+      const response = await apiRequest('POST', '/api/optimize-schedule', { tasks, projectDeadline })
+
       if (!response.ok) {
         throw new Error('Failed to optimize schedule');
       }
-      
+
       const data = await response.json();
       const endTime = Date.now();
       setProcessingTime(`${((endTime - startTime) / 1000).toFixed(1)}s`);
@@ -182,7 +174,7 @@ export default function Scheduler() {
       setOptimizationResults(data.optimization);
       setShowOptimizationDialog(true);
       setIsOptimizing(false);
-      
+
       toast({
         title: "AI Schedule Analysis Complete!",
         description: `Found ${data.optimization.conflicts?.length || 0} conflicts and ${data.optimization.improvements?.length || 0} optimizations`,
@@ -214,7 +206,7 @@ export default function Scheduler() {
   const calculateProjectCost = (projectType: string, size: string, budget: string) => {
     const budgetNum = parseFloat(budget) || 0;
     if (budgetNum > 0) return budgetNum;
-    
+
     // Fallback estimation based on project type and size
     const baseCosts: any = {
       'kitchen': 25000,
@@ -224,14 +216,14 @@ export default function Scheduler() {
       'whole-house': 150000,
       'exterior': 20000
     };
-    
+
     const sizeMultipliers: any = {
       'small': 0.7,
       'medium': 1.0,
       'large': 1.5,
       'extra-large': 2.0
     };
-    
+
     return (baseCosts[projectType] || 25000) * (sizeMultipliers[size] || 1.0);
   };
 
@@ -273,7 +265,7 @@ export default function Scheduler() {
 
   const optimizeSchedule = () => {
     if (taskSchedule.length === 0) return;
-    
+
     setIsOptimizing(true);
     optimizeMutation.mutate({
       tasks: taskSchedule,
@@ -283,19 +275,19 @@ export default function Scheduler() {
 
   const applyOptimizations = () => {
     if (!optimizationResults) return;
-    
+
     const optimizedTasks = taskSchedule.map(task => ({
       ...task,
       optimized: true,
       conflict: false,
-      aiRecommendation: optimizationResults.improvements?.find((imp: any) => 
+      aiRecommendation: optimizationResults.improvements?.find((imp: any) =>
         imp.taskId === task.id
       )?.recommendation || null
     }));
-    
+
     setTaskSchedule(optimizedTasks);
     setShowOptimizationDialog(false);
-    
+
     toast({
       title: "✅ Optimizations Applied!",
       description: "Schedule updated with AI recommendations",
@@ -339,11 +331,11 @@ export default function Scheduler() {
 
   const deleteProject = () => {
     if (!deletingProjectId) return;
-    
+
     setSchedules(prev => prev.filter(p => p.id !== deletingProjectId));
     setShowDeleteDialog(false);
     setDeletingProjectId(null);
-    
+
     toast({
       title: "Project Deleted",
       description: "Project has been successfully removed",
@@ -352,22 +344,22 @@ export default function Scheduler() {
 
   const saveProjectEdit = () => {
     if (!editingProject) return;
-    
+
     const updatedProject = {
       ...editingProject,
       ...projectForm,
       estimatedBudget: parseFloat(projectForm.budget) || 0,
-      profitMargin: projectForm.estimatedBudget > 0 ? 
+      profitMargin: projectForm.estimatedBudget > 0 ?
         ((projectForm.projectedProfit / projectForm.estimatedBudget) * 100).toFixed(1) : '0'
     };
-    
-    setSchedules(prev => prev.map(p => 
+
+    setSchedules(prev => prev.map(p =>
       p.id === editingProject.id ? updatedProject : p
     ));
-    
+
     setShowEditDialog(false);
     setEditingProject(null);
-    
+
     toast({
       title: "Project Updated",
       description: "Project details have been saved successfully",
@@ -390,7 +382,7 @@ export default function Scheduler() {
       notes: '',
       dependencies: []
     };
-    
+
     setProjectForm(prev => ({
       ...prev,
       projectSteps: [...prev.projectSteps, newStep]
@@ -412,13 +404,13 @@ export default function Scheduler() {
   const saveStepEdit = (updatedStep: any) => {
     setProjectForm(prev => ({
       ...prev,
-      projectSteps: prev.projectSteps.map(step => 
+      projectSteps: prev.projectSteps.map(step =>
         step.id === updatedStep.id ? updatedStep : step
       )
     }));
     setShowStepEditDialog(false);
     setEditingStep(null);
-    
+
     toast({
       title: "Step Updated",
       description: "Project step has been saved successfully",
@@ -427,20 +419,20 @@ export default function Scheduler() {
 
   const addSubtask = (stepId: string, subtaskName: string) => {
     if (!subtaskName.trim()) return;
-    
+
     setProjectForm(prev => ({
       ...prev,
-      projectSteps: prev.projectSteps.map(step => 
-        step.id === stepId 
+      projectSteps: prev.projectSteps.map(step =>
+        step.id === stepId
           ? {
-              ...step,
-              subtasks: [...(step.subtasks || []), {
-                id: Date.now().toString(),
-                name: subtaskName.trim(),
-                completed: false,
-                notes: ''
-              }]
-            }
+            ...step,
+            subtasks: [...(step.subtasks || []), {
+              id: Date.now().toString(),
+              name: subtaskName.trim(),
+              completed: false,
+              notes: ''
+            }]
+          }
           : step
       )
     }));
@@ -449,12 +441,12 @@ export default function Scheduler() {
   const removeSubtask = (stepId: string, subtaskId: string) => {
     setProjectForm(prev => ({
       ...prev,
-      projectSteps: prev.projectSteps.map(step => 
-        step.id === stepId 
+      projectSteps: prev.projectSteps.map(step =>
+        step.id === stepId
           ? {
-              ...step,
-              subtasks: (step.subtasks || []).filter(subtask => subtask.id !== subtaskId)
-            }
+            ...step,
+            subtasks: (step.subtasks || []).filter(subtask => subtask.id !== subtaskId)
+          }
           : step
       )
     }));
@@ -498,11 +490,11 @@ export default function Scheduler() {
             Create optimized project schedules with crew assignments, resource planning, and AI-powered timeline optimization.
           </p>
         </div>
-        
+
         {/* Action Buttons */}
         <div className="flex flex-wrap justify-center gap-3 mb-6">
-          <Button 
-            onClick={() => setShowProjectForm(true)} 
+          <Button
+            onClick={() => setShowProjectForm(true)}
             className="bg-green-600 hover:bg-green-700"
           >
             <FileText className="w-4 h-4 mr-2" />
@@ -513,8 +505,8 @@ export default function Scheduler() {
             Load Sample Project
           </Button>
           {taskSchedule.length > 0 && (
-            <Button 
-              onClick={optimizeSchedule} 
+            <Button
+              onClick={optimizeSchedule}
               disabled={isOptimizing}
               className="bg-purple-600 hover:bg-purple-700"
             >
@@ -551,7 +543,7 @@ export default function Scheduler() {
                     Payment Schedule
                   </TabsTrigger>
                 </TabsList>
-                
+
                 <TabsContent value="timeline" className="mt-6">
                   <div className="space-y-3">
                     {taskSchedule.map((task, index) => (
@@ -561,27 +553,26 @@ export default function Scheduler() {
                             {task.conflict ? '⚠️' : task.status === 'completed' ? '✅' : task.status === 'in-progress' ? '🔵' : '⏳'}
                           </Badge>
                         </div>
-                        
+
                         <div className="flex-1">
                           <div className="flex items-center justify-between">
-                            <h4 className={`font-medium ${
-                              new Date(task.end) > new Date('2025-06-25') ? 'text-red-600' : 'text-slate-900'
-                            }`}>
+                            <h4 className={`font-medium ${new Date(task.end) > new Date('2025-06-25') ? 'text-red-600' : 'text-slate-900'
+                              }`}>
                               {task.task}
                               {new Date(task.end) > new Date('2025-06-25') && (
                                 <span className="ml-2 text-red-500 text-xs font-bold">⚠️ OVERFLOWS DEADLINE</span>
                               )}
                             </h4>
-                            <Button 
-                              size="sm" 
-                              variant="ghost" 
+                            <Button
+                              size="sm"
+                              variant="ghost"
                               onClick={() => openTaskEditor(task)}
                               className="opacity-60 hover:opacity-100"
                             >
                               <Edit className="w-4 h-4" />
                             </Button>
                           </div>
-                          
+
                           <div className="flex items-center gap-4 text-sm text-slate-600 mt-1">
                             <span className="flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
@@ -597,13 +588,13 @@ export default function Scheduler() {
                               </span>
                             )}
                           </div>
-                          
+
                           {task.conflict && (
                             <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-sm text-red-700">
                               ⚠️ <strong>AI Warning:</strong> {task.id === '3' ? 'Extending plumbing will delay tile installation by 3 days' : 'Schedule conflict detected - overlaps with other work'}
                             </div>
                           )}
-                          
+
                           {task.optimized && (
                             <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm text-green-700">
                               ✅ AI Optimized: Schedule adjusted for better flow
@@ -613,21 +604,21 @@ export default function Scheduler() {
                       </div>
                     ))}
                   </div>
-                  
+
                   <div className="mt-4 p-3 bg-slate-50 rounded-lg">
                     <h4 className="font-medium text-slate-700 mb-2">AI Schedule Insights</h4>
                     <p className="text-sm text-slate-600">
-                      💡 Total project duration: 20 days • Critical path identified • 
-                      {taskSchedule.filter(task => task.conflict).length > 0 
-                        ? ' Conflicts need resolution for optimal timeline' 
+                      💡 Total project duration: 20 days • Critical path identified •
+                      {taskSchedule.filter(task => task.conflict).length > 0
+                        ? ' Conflicts need resolution for optimal timeline'
                         : ' Schedule optimized with no conflicts'
                       }
                     </p>
                   </div>
                 </TabsContent>
-                
+
                 <TabsContent value="payments" className="mt-6">
-                  <PaymentTimeline 
+                  <PaymentTimeline
                     projectCost={currentProject?.estimatedCost || 18500}
                     startDate={currentProject?.startDate || "2025-06-01"}
                     endDate={taskSchedule.length > 0 ? taskSchedule[taskSchedule.length - 1].end : "2025-06-20"}
@@ -665,7 +656,7 @@ export default function Scheduler() {
                     onChange={(e) => setProjectForm(prev => ({ ...prev, projectName: e.target.value }))}
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="projectType">Project Type *</Label>
                   <Input
@@ -733,7 +724,7 @@ export default function Scheduler() {
                 <div className="space-y-3">
                   <Label>Major Tasks (Optional)</Label>
                   <p className="text-sm text-gray-600">Add specific tasks for your project. If left empty, AI will generate standard tasks.</p>
-                  
+
                   <div className="flex gap-2">
                     <Input
                       placeholder="Enter a task (e.g., Install cabinets)"
@@ -792,7 +783,7 @@ export default function Scheduler() {
                       Add Step
                     </Button>
                   </div>
-                  
+
                   {projectForm.projectSteps.length === 0 ? (
                     <div className="text-center py-6 border-2 border-dashed border-gray-300 rounded-lg">
                       <p className="text-gray-500">No project steps defined</p>
@@ -834,13 +825,12 @@ export default function Scheduler() {
                           )}
                         </div>
                       ))}
-                      
+
                       {(() => {
                         const payments = calculateStepPayments();
                         return (
-                          <div className={`p-3 rounded-lg text-sm ${
-                            payments.isValid ? 'bg-green-50 text-green-700' : 'bg-orange-50 text-orange-700'
-                          }`}>
+                          <div className={`p-3 rounded-lg text-sm ${payments.isValid ? 'bg-green-50 text-green-700' : 'bg-orange-50 text-orange-700'
+                            }`}>
                             Payment allocation: {payments.totalPercent}% of total budget
                             {!payments.isValid && (
                               <span className="ml-2">
@@ -854,16 +844,16 @@ export default function Scheduler() {
                   )}
                 </div>
               )}
-              
+
               <div className="flex gap-3 pt-4">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => setShowProjectForm(false)}
                   className="flex-1"
                 >
                   Cancel
                 </Button>
-                <Button 
+                <Button
                   onClick={handleCreateProject}
                   disabled={isGeneratingTimeline}
                   className="flex-1 bg-green-600 hover:bg-green-700"
@@ -913,33 +903,33 @@ export default function Scheduler() {
                       </span>
                     ))}</span>
                   </div>
-                  
+
                   <div className="flex items-center gap-2 text-sm text-slate-600">
                     <Clock className="w-4 h-4" />
                     <span>Current Phase: {schedule.phase}</span>
                   </div>
-                  
+
                   <div className="flex gap-2 pt-2">
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
+                    <Button
+                      size="sm"
+                      variant="outline"
                       className="flex-1"
                       onClick={() => openEditProject(schedule)}
                     >
                       <Edit className="w-4 h-4 mr-2" />
                       Edit
                     </Button>
-                    <Button 
-                      size="sm" 
+                    <Button
+                      size="sm"
                       className="flex-1"
                       onClick={() => openViewProject(schedule)}
                     >
                       <CheckCircle className="w-4 h-4 mr-2" />
                       View Details
                     </Button>
-                    <Button 
-                      size="sm" 
-                      variant="destructive" 
+                    <Button
+                      size="sm"
+                      variant="destructive"
                       onClick={() => openDeleteDialog(schedule.id)}
                     >
                       <AlertTriangle className="w-4 h-4" />
@@ -982,7 +972,7 @@ export default function Scheduler() {
                       </ul>
                     </div>
                   )}
-                  
+
                   {/* Improvements */}
                   {optimizationResults.improvements && optimizationResults.improvements.length > 0 && (
                     <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
@@ -1007,16 +997,16 @@ export default function Scheduler() {
                   )}
                 </>
               )}
-              
+
               <div className="flex gap-2 pt-4">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => setShowOptimizationDialog(false)}
                   className="flex-1"
                 >
                   Close
                 </Button>
-                <Button 
+                <Button
                   onClick={applyOptimizations}
                   className="flex-1 bg-purple-600 hover:bg-purple-700"
                 >
@@ -1043,7 +1033,7 @@ export default function Scheduler() {
                   <TabsTrigger value="financial">Financial Details</TabsTrigger>
                   <TabsTrigger value="payment">Payment Schedule</TabsTrigger>
                 </TabsList>
-                
+
                 <TabsContent value="basic" className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -1181,7 +1171,7 @@ export default function Scheduler() {
                       />
                     </div>
                   </div>
-                  
+
                   {projectForm.estimatedBudget > 0 && (
                     <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
                       <div className="flex items-center gap-2 mb-2">
@@ -1272,14 +1262,14 @@ export default function Scheduler() {
               </Tabs>
 
               <div className="flex gap-3 pt-4">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => setShowEditDialog(false)}
                   className="flex-1"
                 >
                   Cancel
                 </Button>
-                <Button 
+                <Button
                   onClick={saveProjectEdit}
                   className="flex-1 bg-blue-600 hover:bg-blue-700"
                 >
@@ -1361,8 +1351,8 @@ export default function Scheduler() {
                       <div>
                         <Label className="text-sm font-medium text-gray-600">Profit Margin</Label>
                         <p className="text-sm">
-                          {viewingProject.estimatedBudget > 0 ? 
-                            (((viewingProject.projectedProfit || 0) / viewingProject.estimatedBudget) * 100).toFixed(1) : 
+                          {viewingProject.estimatedBudget > 0 ?
+                            (((viewingProject.projectedProfit || 0) / viewingProject.estimatedBudget) * 100).toFixed(1) :
                             '0'}%
                         </p>
                       </div>
@@ -1457,14 +1447,14 @@ export default function Scheduler() {
                 </div>
 
                 <div className="flex gap-3 pt-4">
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     onClick={() => setShowViewDialog(false)}
                     className="flex-1"
                   >
                     Close
                   </Button>
-                  <Button 
+                  <Button
                     onClick={() => {
                       setShowViewDialog(false);
                       openEditProject(viewingProject);
@@ -1493,16 +1483,16 @@ export default function Scheduler() {
               <p className="text-sm text-gray-600">
                 Are you sure you want to delete this project? This action cannot be undone.
               </p>
-              
+
               <div className="flex gap-3">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => setShowDeleteDialog(false)}
                   className="flex-1"
                 >
                   Cancel
                 </Button>
-                <Button 
+                <Button
                   variant="destructive"
                   onClick={deleteProject}
                   className="flex-1"
@@ -1544,13 +1534,13 @@ export default function Scheduler() {
 }
 
 // Step Edit Form Component
-function StepEditForm({ 
-  step, 
-  onSave, 
-  onCancel, 
-  addSubtask, 
-  removeSubtask, 
-  projectBudget 
+function StepEditForm({
+  step,
+  onSave,
+  onCancel,
+  addSubtask,
+  removeSubtask,
+  projectBudget
 }: {
   step: any;
   onSave: (step: any) => void;
@@ -1571,14 +1561,14 @@ function StepEditForm({
 
   const addNewSubtask = () => {
     if (!newSubtaskName.trim()) return;
-    
+
     const newSubtask = {
       id: Date.now().toString(),
       name: newSubtaskName.trim(),
       completed: false,
       notes: ''
     };
-    
+
     setEditForm(prev => ({
       ...prev,
       subtasks: [...prev.subtasks, newSubtask]
@@ -1596,7 +1586,7 @@ function StepEditForm({
   const updateSubtask = (subtaskId: string, updates: any) => {
     setEditForm(prev => ({
       ...prev,
-      subtasks: prev.subtasks.map((task: any) => 
+      subtasks: prev.subtasks.map((task: any) =>
         task.id === subtaskId ? { ...task, ...updates } : task
       )
     }));
@@ -1809,8 +1799,8 @@ function StepEditForm({
             <Input
               id="step-dependencies"
               value={editForm.dependencies ? editForm.dependencies.join(', ') : ''}
-              onChange={(e) => setEditForm(prev => ({ 
-                ...prev, 
+              onChange={(e) => setEditForm(prev => ({
+                ...prev,
                 dependencies: e.target.value.split(',').map(dep => dep.trim()).filter(dep => dep)
               }))}
               placeholder="List steps that must be completed first (comma-separated)"
@@ -1823,14 +1813,14 @@ function StepEditForm({
       </Tabs>
 
       <div className="flex gap-3 pt-4">
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           onClick={onCancel}
           className="flex-1"
         >
           Cancel
         </Button>
-        <Button 
+        <Button
           onClick={handleSave}
           className="flex-1 bg-blue-600 hover:bg-blue-700"
           disabled={!editForm.name.trim()}
