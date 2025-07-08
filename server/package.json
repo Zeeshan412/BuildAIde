@@ -13,9 +13,13 @@
   "description": "",
   "dependencies": {
     "@neondatabase/serverless": "^1.0.1",
+    "cheerio": "^1.1.0",
     "connect-pg-simple": "^10.0.0",
     "cors": "^2.8.5",
+    "cross-env": "^7.0.3",
     "dotenv": "^17.0.1",
+    "drizzle-orm": "^0.44.2",
+    "drizzle-zod": "^0.8.2",
     "express": "^5.1.0",
     "express-session": "^1.18.1",
     "multer": "^2.0.1",
@@ -24,7 +28,8 @@
     "openai": "^5.8.2",
     "pg": "^8.16.3",
     "ts-node": "^10.9.2",
-    "ws": "^8.18.3"
+    "ws": "^8.18.3",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/connect-pg-simple": "^7.0.3",

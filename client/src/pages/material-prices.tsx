@@ -122,7 +122,8 @@ export default function MaterialPrices() {
   const { data: materialPrices = [], isLoading: pricesLoading, refetch: refetchPrices } = useQuery<MaterialPrice[]>({
     queryKey: ['material-prices'],
     queryFn: async () => {
-      const response = await fetch('/api/material-prices');
+      const response = await apiRequest('GET','/api/material-prices',);
+    
       if (!response.ok) {
         throw new Error('Failed to fetch material prices');
       }

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, TrendingUp, Search, Brain, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AIResultBox from "@/components/ui/ai-result-box";
+import { apiRequest } from "@/lib/queryClient";
 
 interface BenchmarkData {
   source: string;
@@ -22,11 +23,11 @@ interface BenchmarkAnalysisProps {
   zipCode?: string;
 }
 
-export default function BenchmarkAnalysis({ 
-  projectType, 
-  area, 
-  materialQuality, 
-  timeline, 
+export default function BenchmarkAnalysis({
+  projectType,
+  area,
+  materialQuality,
+  timeline,
   estimatedCost,
   zipCode = "20814" // Default to Maryland area
 }: BenchmarkAnalysisProps) {
@@ -37,14 +38,10 @@ export default function BenchmarkAnalysis({
 
   const getBenchmarksMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch("/api/get-benchmark-costs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          projectType,
-          zipCode,
-          squareFootage: area
-        }),
+      const response = await apiRequest('POST', '/api/get-benchmark-costs', {
+        projectType,
+        zipCode,
+        squareFootage: area
       });
 
       if (!response.ok) {
@@ -67,19 +64,16 @@ export default function BenchmarkAnalysis({
 
   const getAnalysisMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch("/api/analyze-estimate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          internalEstimate: estimatedCost,
-          benchmarks,
-          projectDetails: {
-            projectType,
-            area,
-            materialQuality,
-            timeline
-          }
-        }),
+
+      const response = await apiRequest('POST', '/api/analyze-estimate', {
+        internalEstimate: estimatedCost,
+        benchmarks,
+        projectDetails: {
+          projectType,
+          area,
+          materialQuality,
+          timeline
+        }
       });
 
       if (!response.ok) {
@@ -144,7 +138,7 @@ export default function BenchmarkAnalysis({
             <p className="text-slate-600 mb-6">
               Get real-time market data and AI insights to see how your estimate compares to industry standards.
             </p>
-            <Button 
+            <Button
               onClick={handleGetBenchmarks}
               disabled={getBenchmarksMutation.isPending}
               className="bg-blue-600 hover:bg-blue-700"
@@ -203,10 +197,10 @@ export default function BenchmarkAnalysis({
               variant="highlighted"
               showAnimation={true}
             />
-            
+
             {!analysis && !getAnalysisMutation.isPending && (
               <div className="text-center py-4">
-                <Button 
+                <Button
                   onClick={handleGetAnalysis}
                   className="btn-primary"
                 >

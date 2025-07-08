@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { MessageCircle, Send, Bot, User, Loader2, X, Minimize2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface SpenceBotChatProps {
   estimateData?: any;
@@ -54,14 +55,10 @@ export default function SpenceBotChat({ estimateData, isOpen, onClose }: SpenceB
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/spencebot-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: input.trim(),
-          estimateData: estimateData,
-          chatHistory: messages.slice(-5) // Send last 5 messages for context
-        }),
+      const response = await apiRequest('POST', '/api/spencebot-chat', {
+        message: input.trim(),
+        estimateData: estimateData,
+        chatHistory: messages.slice(-5) // Send last 5 messages for context
       });
 
       if (response.ok) {
@@ -125,7 +122,7 @@ export default function SpenceBotChat({ estimateData, isOpen, onClose }: SpenceB
             </div>
           </CardTitle>
         </CardHeader>
-        
+
         <CardContent className="flex flex-col h-full p-0">
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -139,20 +136,19 @@ export default function SpenceBotChat({ estimateData, isOpen, onClose }: SpenceB
                     <Bot className="h-4 w-4 text-white" />
                   </div>
                 )}
-                
+
                 <div
-                  className={`max-w-[80%] p-3 rounded-lg ${
-                    message.role === 'user'
+                  className={`max-w-[80%] p-3 rounded-lg ${message.role === 'user'
                       ? 'bg-blue-600 text-white rounded-br-sm'
                       : 'bg-slate-100 text-slate-900 rounded-bl-sm'
-                  }`}
+                    }`}
                 >
                   <p className="text-sm leading-relaxed">{message.content}</p>
                   <p className={`text-xs mt-1 opacity-70`}>
                     {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
-                
+
                 {message.role === 'user' && (
                   <div className="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <User className="h-4 w-4 text-white" />
@@ -160,7 +156,7 @@ export default function SpenceBotChat({ estimateData, isOpen, onClose }: SpenceB
                 )}
               </div>
             ))}
-            
+
             {isLoading && (
               <div className="flex gap-3 justify-start">
                 <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
@@ -174,10 +170,10 @@ export default function SpenceBotChat({ estimateData, isOpen, onClose }: SpenceB
                 </div>
               </div>
             )}
-            
+
             <div ref={messagesEndRef} />
           </div>
-          
+
           {/* Input */}
           <div className="border-t border-slate-200 p-4">
             <div className="flex gap-2">
@@ -198,7 +194,7 @@ export default function SpenceBotChat({ estimateData, isOpen, onClose }: SpenceB
                 <Send className="h-4 w-4" />
               </Button>
             </div>
-            
+
             {/* Quick suggestions */}
             <div className="flex flex-wrap gap-2 mt-2">
               <Button

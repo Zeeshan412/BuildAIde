@@ -224,6 +224,9 @@ export const advanceEstimateHandler = async (req: Request, res: Response) => {
             };
         }
 
+
+        console.log('costBreak down',costBreakdown);
+
         // Calculate individual cost breakdowns from cost engine
         let materialCost = costBreakdown.materials.amount;
         let laborCost = costBreakdown.labor.amount;

@@ -7,9 +7,9 @@ export const estimates = pgTable("estimates", {
   projectType: text("project_type").notNull(),
   area: integer("area").notNull(),
   materialQuality: text("material_quality").notNull(),
-  timeline: text("timeline"),
-  description: text("description"),
-  estimatedCost: real("estimated_cost").notNull(),
+  // timeline: text("timeline"),
+  // description: text("description"),
+  // estimatedCost: real("estimated_cost").notNull(),
 
   // Material details (JSON string)
   materials: text("materials"),

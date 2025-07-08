@@ -10,13 +10,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import FeedbackButton from "@/components/feedback-button";
-import { 
-  Target, 
-  MapPin, 
-  Building, 
-  DollarSign, 
-  TrendingUp, 
-  Users, 
+import {
+  Target,
+  MapPin,
+  Building,
+  DollarSign,
+  TrendingUp,
+  Users,
   Search,
   Phone,
   Mail,
@@ -92,7 +92,7 @@ export default function LeadFinder() {
   const [isSearching, setIsSearching] = useState(false);
   const [filterCrmStatus, setFilterCrmStatus] = useState<'all' | 'cold' | 'warm' | 'hot'>('all');
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
-  
+
   // Lead Strategy Generation State
   const [strategyLocation, setStrategyLocation] = useState("");
   const [strategyServiceType, setStrategyServiceType] = useState("");
@@ -106,11 +106,11 @@ export default function LeadFinder() {
     nextSteps: string[];
   } | null>(null);
   const [isGeneratingStrategies, setIsGeneratingStrategies] = useState(false);
-  
+
   // AI Flip Analysis State
-  const [flipAnalyses, setFlipAnalyses] = useState<{[key: string]: any}>({});
-  const [loadingFlipAnalysis, setLoadingFlipAnalysis] = useState<{[key: string]: boolean}>({});
-  
+  const [flipAnalyses, setFlipAnalyses] = useState<{ [key: string]: any }>({});
+  const [loadingFlipAnalysis, setLoadingFlipAnalysis] = useState<{ [key: string]: boolean }>({});
+
   const { toast } = useToast();
 
   const projectTypeOptions = [
@@ -275,7 +275,7 @@ export default function LeadFinder() {
 
     if (searchType === 'property' && !propertyAddress) {
       toast({
-        title: "Missing Information", 
+        title: "Missing Information",
         description: "Please enter a property address.",
         variant: "destructive"
       });
@@ -283,7 +283,7 @@ export default function LeadFinder() {
     }
 
     setIsSearching(true);
-    
+
     try {
       // Convert price range to min/max values
       let minPrice, maxPrice;
@@ -293,17 +293,11 @@ export default function LeadFinder() {
         maxPrice = max ? parseInt(max.replace(/[^\d]/g, '')) : undefined;
       }
 
-      const response = await fetch('/api/search-properties', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          zipCode,
-          minPrice,
-          maxPrice,
-          propertyTypes: projectTypes
-        })
+      const response = await apiRequest('POST', '/api/search-properties', {
+        zipCode,
+        minPrice,
+        maxPrice,
+        propertyTypes: projectTypes
       });
 
       const data = await response.json();
@@ -328,7 +322,7 @@ export default function LeadFinder() {
           marketInsights: data.marketInsights,
           totalPotentialValue: data.totalPotentialValue
         });
-        
+
         toast({
           title: "Properties Found!",
           description: `Found ${data.leads.length} properties with real market data from RealtyMole.`,
@@ -341,7 +335,7 @@ export default function LeadFinder() {
         description: "Unable to fetch property data. Please try again.",
         variant: "destructive"
       });
-      
+
       // Fall back to local data for demo purposes
       const locationResults = generatePropertiesForZip(zipCode);
       setResults(locationResults);
@@ -351,8 +345,8 @@ export default function LeadFinder() {
   };
 
   const toggleProjectType = (typeId: string) => {
-    setProjectTypes(prev => 
-      prev.includes(typeId) 
+    setProjectTypes(prev =>
+      prev.includes(typeId)
         ? prev.filter(id => id !== typeId)
         : [...prev, typeId]
     );
@@ -368,8 +362,8 @@ export default function LeadFinder() {
   };
 
   const updateLead = (leadId: string, updates: Partial<PropertyLead>) => {
-    setSavedLeads(prev => 
-      prev.map(lead => 
+    setSavedLeads(prev =>
+      prev.map(lead =>
         lead.id === leadId ? { ...lead, ...updates } : lead
       )
     );
@@ -407,7 +401,7 @@ export default function LeadFinder() {
     }
   };
 
-  const filteredSavedLeads = savedLeads.filter(lead => 
+  const filteredSavedLeads = savedLeads.filter(lead =>
     filterCrmStatus === 'all' || lead.crmStatus === filterCrmStatus
   );
 
@@ -457,13 +451,7 @@ export default function LeadFinder() {
   const generateFlipAnalysisMutation = useMutation({
     mutationFn: async (propertyData: any) => {
       try {
-        const response = await fetch('/api/get-ai-flip-opinion', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(propertyData),
-        });
+        const response = await apiRequest('POST', '/api/get-ai-flip-opinion', propertyData);
 
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -507,7 +495,7 @@ export default function LeadFinder() {
 
   const handleGetFlipOpinion = (lead: PropertyLead) => {
     const propertyId = `${lead.propertyAddress}-${lead.listingPrice}`;
-    
+
     setLoadingFlipAnalysis(prev => ({
       ...prev,
       [propertyId]: true
@@ -650,7 +638,7 @@ export default function LeadFinder() {
                     </SelectContent>
                   </Select>
                 </div>
-                
+
                 {/* Lead Source Filter */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700">Lead Source</label>
@@ -667,7 +655,7 @@ export default function LeadFinder() {
                 </div>
               </div>
 
-              <Button 
+              <Button
                 onClick={handleSearch}
                 disabled={isSearching}
                 className="w-full bg-blue-600 hover:bg-blue-700 py-3 text-lg"
@@ -860,14 +848,14 @@ export default function LeadFinder() {
                                 Score: {flipAnalyses[`${lead.propertyAddress}-${lead.listingPrice}`].flipScore}/10
                               </Badge>
                             </div>
-                            
+
                             {/* Professional Analysis */}
                             <div className="mb-4">
                               <p className="text-slate-700 leading-relaxed italic">
                                 "{flipAnalyses[`${lead.propertyAddress}-${lead.listingPrice}`].analysis}"
                               </p>
                             </div>
-                            
+
                             {/* Financial Projections */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                               <div className="bg-white p-3 rounded-lg border border-blue-100">
@@ -1015,7 +1003,7 @@ export default function LeadFinder() {
                 </div>
               </div>
 
-              <Button 
+              <Button
                 onClick={handleGenerateStrategies}
                 disabled={isGeneratingStrategies}
                 className="w-full bg-purple-600 hover:bg-purple-700 py-3 text-lg"
@@ -1235,8 +1223,8 @@ export default function LeadFinder() {
                       {/* Quick Actions */}
                       <div className="flex items-center justify-between pt-3 border-t">
                         <div className="flex gap-2">
-                          <Select 
-                            value={lead.crmStatus} 
+                          <Select
+                            value={lead.crmStatus}
                             onValueChange={(value) => updateLead(lead.id, { crmStatus: value as any })}
                           >
                             <SelectTrigger className="w-[100px] h-8">
@@ -1248,8 +1236,8 @@ export default function LeadFinder() {
                               <SelectItem value="hot">Hot</SelectItem>
                             </SelectContent>
                           </Select>
-                          <Select 
-                            value={lead.status} 
+                          <Select
+                            value={lead.status}
                             onValueChange={(value) => updateLead(lead.id, { status: value as any })}
                           >
                             <SelectTrigger className="w-[130px] h-8">

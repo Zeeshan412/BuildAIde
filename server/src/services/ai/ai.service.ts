@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import type { Estimate, Schedule } from "../../../schema/schema";
 import 'dotenv/config';
 import { bidGeneratorPrompt } from "@server/ai-prompts/bid-generator/bid-generator";
-import { openaiInstance } from '../../../openAi-intance/index';
+import { openaiInstance } from '../../../openAi-instance/index';
 import { ChatMessage } from "@server/types/types-for-prompts";
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });

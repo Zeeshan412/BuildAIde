@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Brain, Lightbulb, TrendingUp, AlertTriangle } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { format } from "date-fns";
 
 interface LiveSmartAssistantProps {
   formData: any;
@@ -22,11 +24,7 @@ export default function LiveSmartAssistant({ formData, currentField }: LiveSmart
   const generateSuggestions = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/smart-suggestions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      const response = await apiRequest('POST','/api/smart-suggestions',formData);
       
       if (response.ok) {
         const data = await response.json();

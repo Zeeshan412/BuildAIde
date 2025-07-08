@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Image, Wand2, Loader2, RefreshCw } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface AIVisualPreviewProps {
   projectData: {
@@ -22,11 +23,7 @@ export default function AIVisualPreview({ projectData, onImageGenerated }: AIVis
   const generateVisualPreview = async () => {
     setIsGenerating(true);
     try {
-      const response = await fetch("/api/generate-visual-preview", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectData }),
-      });
+      const response = await apiRequest('POST', '/api/generate-visual-preview', { projectData })
 
       if (response.ok) {
         const data = await response.json();
@@ -115,7 +112,7 @@ export default function AIVisualPreview({ projectData, onImageGenerated }: AIVis
                 </div>
               </div>
             )}
-            
+
             <div className="p-3 bg-white dark:bg-slate-800 rounded-lg border border-purple-200 dark:border-purple-700">
               <p className="text-sm text-slate-700 dark:text-slate-300">
                 <strong>Preview:</strong> {projectData.area} sq ft {projectData.projectType.toLowerCase()} with {projectData.materialQuality} finishes

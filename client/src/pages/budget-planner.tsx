@@ -8,10 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Calculator, 
-  DollarSign, 
-  TrendingUp, 
+import {
+  Calculator,
+  DollarSign,
+  TrendingUp,
   Calendar,
   PieChart,
   AlertTriangle,
@@ -25,15 +25,16 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ResultsExport } from "@/components/ui/results-export";
-import { 
-  useFieldValidation, 
-  validationRules, 
-  FormValidationWrapper, 
-  FieldError 
+import {
+  useFieldValidation,
+  validationRules,
+  FormValidationWrapper,
+  FieldError
 } from "@/components/ui/form-validation";
 import DemoFeedback from "@/components/demo-feedback";
 import FeedbackButton from "@/components/feedback-button";
 import { useDemoMode } from "@/hooks/useDemoMode";
+import { apiRequest } from "@/lib/queryClient";
 
 interface BudgetEstimate {
   totalCost: number;
@@ -68,7 +69,7 @@ export default function BudgetPlanner() {
   const [isCalculating, setIsCalculating] = useState(false);
   const [aiExplanation, setAiExplanation] = useState<string>('');
   const [isGeneratingExplanation, setIsGeneratingExplanation] = useState(false);
-  const [chatMessages, setChatMessages] = useState<Array<{type: 'user' | 'ai', content: string}>>([]);
+  const [chatMessages, setChatMessages] = useState<Array<{ type: 'user' | 'ai', content: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [isChatLoading, setIsChatLoading] = useState(false);
   const { toast } = useToast();
@@ -132,7 +133,7 @@ export default function BudgetPlanner() {
     { id: 'flooring-carpet', name: 'Carpet Installation', baseRate: 8, timeline: 1, category: 'Interior Renovations' },
     { id: 'interior-painting', name: 'Interior Painting', baseRate: 3, timeline: 2, category: 'Interior Renovations' },
     { id: 'drywall-repair', name: 'Drywall / Wall Reconfiguration', baseRate: 8, timeline: 3, category: 'Interior Renovations' },
-    
+
     // Additions & Structural
     { id: 'room-addition', name: 'Room Addition', baseRate: 180, timeline: 14, category: 'Additions & Structural' },
     { id: 'second-story', name: 'Second Story Addition', baseRate: 220, timeline: 20, category: 'Additions & Structural' },
@@ -141,7 +142,7 @@ export default function BudgetPlanner() {
     { id: 'wall-removal', name: 'Load-Bearing Wall Removal', baseRate: 125, timeline: 2, category: 'Additions & Structural' },
     { id: 'foundation-repair', name: 'Foundation Repair', baseRate: 85, timeline: 6, category: 'Additions & Structural' },
     { id: 'roof-replacement', name: 'Roof Replacement', baseRate: 12, timeline: 3, category: 'Additions & Structural' },
-    
+
     // Outdoor & Exterior Projects
     { id: 'deck-build', name: 'Deck / Patio Build', baseRate: 35, timeline: 4, category: 'Outdoor & Exterior' },
     { id: 'fence-installation', name: 'Fence Installation', baseRate: 25, timeline: 2, category: 'Outdoor & Exterior' },
@@ -151,7 +152,7 @@ export default function BudgetPlanner() {
     { id: 'garage-build', name: 'Garage Build', baseRate: 45, timeline: 8, category: 'Outdoor & Exterior' },
     { id: 'outdoor-kitchen', name: 'Outdoor Kitchen / Firepit', baseRate: 95, timeline: 6, category: 'Outdoor & Exterior' },
     { id: 'pool-installation', name: 'Pool / Hot Tub Installation', baseRate: 165, timeline: 12, category: 'Outdoor & Exterior' },
-    
+
     // Energy Efficiency & Systems
     { id: 'hvac-replacement', name: 'HVAC System Replacement', baseRate: 25, timeline: 3, category: 'Energy & Systems' },
     { id: 'window-replacement', name: 'Window / Door Replacement', baseRate: 18, timeline: 4, category: 'Energy & Systems' },
@@ -202,7 +203,7 @@ export default function BudgetPlanner() {
     try {
       const selectedProject = projectTypes.find(p => p.id === formData.projectType);
       const selectedQuality = materialQualities.find(q => q.id === formData.materialQuality);
-      
+
       if (!selectedProject || !selectedQuality) {
         throw new Error('Invalid project or quality selection');
       }
@@ -210,14 +211,14 @@ export default function BudgetPlanner() {
       const sqft = parseFloat(formData.squareFootage);
       const baseRate = selectedProject.baseRate;
       const qualityMultiplier = selectedQuality.multiplier;
-      
+
       // Calculate base costs
       const baseCost = sqft * baseRate * qualityMultiplier;
       const materials = Math.round(baseCost * 0.45);
       const labor = Math.round(baseCost * 0.35);
       const permits = Math.round(baseCost * 0.08);
       const contingency = Math.round(baseCost * 0.12);
-      
+
       // Add selected upgrades
       const upgradesCost = selectedUpgrades.reduce((total, upgradeId) => {
         const upgrade = availableUpgrades.find(u => u.id === upgradeId);
@@ -230,7 +231,7 @@ export default function BudgetPlanner() {
       // Generate monthly forecast
       const monthlyForecast = [];
       const totalMonths = Math.ceil(timeline / 4); // Convert weeks to months
-      
+
       // Planning phase
       monthlyForecast.push({
         month: 1,
@@ -242,13 +243,13 @@ export default function BudgetPlanner() {
       // Construction phases
       const remainingCost = totalCost - monthlyForecast[0].cost;
       const monthlyConstructionCost = Math.round(remainingCost / (totalMonths - 1));
-      
+
       for (let i = 2; i <= totalMonths; i++) {
         const isLastMonth = i === totalMonths;
-        const monthCost: number = isLastMonth 
+        const monthCost: number = isLastMonth
           ? totalCost - monthlyForecast[monthlyForecast.length - 1].cumulative
           : monthlyConstructionCost;
-          
+
         monthlyForecast.push({
           month: i,
           description: i === totalMonths ? 'Final Phase & Completion' : `Construction Phase ${i - 1}`,
@@ -277,10 +278,10 @@ export default function BudgetPlanner() {
       };
 
       setEstimate(budgetEstimate);
-      
+
       // Generate AI explanation
       generateAiExplanation(budgetEstimate, selectedProject, selectedQuality);
-      
+
       toast({
         title: "Budget Plan Ready!",
         description: "Your comprehensive budget and timeline have been calculated.",
@@ -298,8 +299,8 @@ export default function BudgetPlanner() {
   };
 
   const handleUpgradeToggle = (upgradeId: string) => {
-    setSelectedUpgrades(prev => 
-      prev.includes(upgradeId) 
+    setSelectedUpgrades(prev =>
+      prev.includes(upgradeId)
         ? prev.filter(id => id !== upgradeId)
         : [...prev, upgradeId]
     );
@@ -308,19 +309,15 @@ export default function BudgetPlanner() {
   const generateAiExplanation = async (budgetEstimate: BudgetEstimate, project: any, quality: any) => {
     setIsGeneratingExplanation(true);
     setAiExplanation('');
-    
+
     try {
-      const response = await fetch('/api/budget-explanation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          projectType: project.name,
-          totalCost: budgetEstimate.totalCost,
-          squareFootage: formData.squareFootage,
-          materialQuality: quality.name,
-          breakdown: budgetEstimate.breakdown,
-          timeline: budgetEstimate.timeline
-        })
+      const response = await apiRequest('POST', '/api/budget-explanation', {
+        projectType: project.name,
+        totalCost: budgetEstimate.totalCost,
+        squareFootage: formData.squareFootage,
+        materialQuality: quality.name,
+        breakdown: budgetEstimate.breakdown,
+        timeline: budgetEstimate.timeline
       });
 
       if (response.ok) {
@@ -346,14 +343,8 @@ export default function BudgetPlanner() {
     setIsChatLoading(true);
 
     try {
-      const response = await fetch('/api/homeowner-chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          question: userMessage
-        })
+      const response = await apiRequest('POST', '/api/homeowner-chat', {
+        question: userMessage
       });
 
       if (response.ok) {
@@ -364,9 +355,9 @@ export default function BudgetPlanner() {
       }
     } catch (error) {
       console.error('Chat error:', error);
-      setChatMessages(prev => [...prev, { 
-        type: 'ai', 
-        content: 'I apologize, but I\'m having trouble responding right now. Please try asking your question again or contact support if the issue persists.' 
+      setChatMessages(prev => [...prev, {
+        type: 'ai',
+        content: 'I apologize, but I\'m having trouble responding right now. Please try asking your question again or contact support if the issue persists.'
       }]);
     } finally {
       setIsChatLoading(false);
@@ -441,8 +432,8 @@ export default function BudgetPlanner() {
 
                 <div>
                   <Label htmlFor="material-quality">Material Quality</Label>
-                  <Select 
-                    value={formData.materialQuality} 
+                  <Select
+                    value={formData.materialQuality}
                     onValueChange={(value) => updateField('materialQuality', value)}
                   >
                     <SelectTrigger>
@@ -487,11 +478,10 @@ export default function BudgetPlanner() {
                   ) : (
                     chatMessages.map((message, index) => (
                       <div key={index} className={`flex gap-3 ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[80%] p-3 rounded-lg ${
-                          message.type === 'user' 
-                            ? 'bg-blue-600 text-white' 
-                            : 'bg-slate-100 text-slate-900'
-                        }`}>
+                        <div className={`max-w-[80%] p-3 rounded-lg ${message.type === 'user'
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-slate-100 text-slate-900'
+                          }`}>
                           <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                         </div>
                       </div>
@@ -502,8 +492,8 @@ export default function BudgetPlanner() {
                       <div className="bg-slate-100 p-3 rounded-lg">
                         <div className="flex items-center gap-2">
                           <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></div>
-                          <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
-                          <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                          <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                          <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                         </div>
                       </div>
                     </div>
@@ -519,7 +509,7 @@ export default function BudgetPlanner() {
                     onKeyPress={(e) => e.key === 'Enter' && !isChatLoading && handleChatSubmit()}
                     className="flex-1"
                   />
-                  <Button 
+                  <Button
                     onClick={handleChatSubmit}
                     disabled={!chatInput.trim() || isChatLoading}
                     size="sm"
@@ -683,7 +673,7 @@ export default function BudgetPlanner() {
               </Card>
 
               {/* Export Tools */}
-              <ResultsExport 
+              <ResultsExport
                 data={{
                   title: "Budget Planning Report",
                   data: estimate,
@@ -696,7 +686,7 @@ export default function BudgetPlanner() {
                   timestamp: new Date()
                 }}
               />
-              
+
               {/* AI Cost Explanation */}
               <Card>
                 <CardHeader>
@@ -718,7 +708,7 @@ export default function BudgetPlanner() {
                   ) : (
                     <div className="bg-gray-100 p-4 rounded-md">
                       <p className="text-sm text-slate-700 leading-relaxed">
-                        Your cost estimate reflects current market rates for <strong>materials, labor, and project requirements</strong>. 
+                        Your cost estimate reflects current market rates for <strong>materials, labor, and project requirements</strong>.
                         Regional variations and specific project details may affect the final total. Consider getting multiple contractor quotes for accurate pricing.
                       </p>
                     </div>
@@ -735,8 +725,8 @@ export default function BudgetPlanner() {
 
               {/* Demo Feedback */}
               {isDemoMode && (
-                <DemoFeedback 
-                  toolName="Budget Planner" 
+                <DemoFeedback
+                  toolName="Budget Planner"
                   className="mt-6"
                 />
               )}
@@ -760,7 +750,7 @@ export default function BudgetPlanner() {
           )}
         </div>
       </div>
-      
+
       {/* Feedback Button */}
       <FeedbackButton toolName="Budget Planner" />
     </div>

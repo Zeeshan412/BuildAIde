@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Shield, AlertTriangle, CheckCircle, Clock, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface AIRiskRatingProps {
   estimateData: any;
@@ -24,11 +25,7 @@ export default function AIRiskRating({ estimateData, onRiskAssessed }: AIRiskRat
   const generateRiskRating = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/risk-rating", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(estimateData),
-      });
+      const response = await apiRequest('POST','/api/risk-rating',estimateData)
       
       if (response.ok) {
         const data = await response.json();

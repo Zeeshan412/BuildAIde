@@ -7,6 +7,7 @@ import { Loader2, TrendingUp, Search, Brain, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { AIResultBox } from "@/features/shared";
 import type { BenchmarkData } from '../types';
+import { apiRequest } from "@/lib/queryClient";
 
 interface BenchmarkAnalysisProps {
   projectType: string;
@@ -17,11 +18,11 @@ interface BenchmarkAnalysisProps {
   zipCode?: string;
 }
 
-export function BenchmarkAnalysis({ 
-  projectType, 
-  area, 
-  materialQuality, 
-  timeline, 
+export function BenchmarkAnalysis({
+  projectType,
+  area,
+  materialQuality,
+  timeline,
   estimatedCost,
   zipCode = "20814" // Default to Maryland area
 }: BenchmarkAnalysisProps) {
@@ -32,15 +33,12 @@ export function BenchmarkAnalysis({
 
   const getBenchmarksMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch("/api/get-benchmark-costs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          projectType,
-          zipCode,
-          squareFootage: area
-        }),
+      const response = await apiRequest('POST', '/api/get-benchmark-costs', {
+        projectType,
+        zipCode,
+        squareFootage: area
       });
+
 
       if (!response.ok) {
         throw new Error("Failed to get benchmark data");
@@ -62,20 +60,17 @@ export function BenchmarkAnalysis({
 
   const getAnalysisMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch("/api/analyze-estimate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          internalEstimate: estimatedCost,
-          benchmarks,
-          projectDetails: {
-            projectType,
-            area,
-            materialQuality,
-            timeline
-          }
-        }),
+      const response = await apiRequest('POST', '/api/analyze-estimate', {
+        internalEstimate: estimatedCost,
+        benchmarks,
+        projectDetails: {
+          projectType,
+          area,
+          materialQuality,
+          timeline
+        }
       });
+
 
       if (!response.ok) {
         throw new Error("Failed to analyze estimate");
@@ -139,7 +134,7 @@ export function BenchmarkAnalysis({
             <p className="text-slate-600 mb-6">
               Get real-time market data and AI insights to see how your estimate compares to industry standards.
             </p>
-            <Button 
+            <Button
               onClick={handleGetBenchmarks}
               disabled={getBenchmarksMutation.isPending}
               className="bg-blue-600 hover:bg-blue-700"
@@ -197,10 +192,10 @@ export function BenchmarkAnalysis({
               isLoading={getAnalysisMutation.isPending}
               showCopyButton={true}
             />
-            
+
             {!analysis && !getAnalysisMutation.isPending && (
               <div className="text-center py-4">
-                <Button 
+                <Button
                   onClick={handleGetAnalysis}
                   className="bg-blue-600 hover:bg-blue-700"
                 >

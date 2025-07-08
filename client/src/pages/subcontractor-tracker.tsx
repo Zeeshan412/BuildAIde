@@ -131,16 +131,12 @@ export default function SubcontractorTracker() {
   // AI Email Generator Mutation
   const generateEmailMutation = useMutation({
     mutationFn: async ({ contractorName, trade }: { contractorName: string, trade: string }) => {
-      const response = await fetch('/api/generate-contractor-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contractorName,
-          trade,
-          projectMonth: 'next month',
-          projectDetails: `${trade} work for construction project`,
-          senderName: "Shall's Construction"
-        })
+      const response = await apiRequest('POST', '/api/generate-contractor-email', {
+        contractorName,
+        trade,
+        projectMonth: 'next month',
+        projectDetails: `${trade} work for construction project`,
+        senderName: "Shall's Construction"
       });
 
       if (!response.ok) {

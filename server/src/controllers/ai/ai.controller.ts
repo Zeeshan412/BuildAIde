@@ -32,7 +32,7 @@ import OpenAI from "openai";
 import 'dotenv'
 import { AIAssistantPrompt } from "@server/ai-prompts/ai-assistant/ai-assistant-prompt";
 import { permitGuidancePrompt } from "@server/ai-prompts/permit-guidance";
-import { openaiInstance } from "openAi-intance";
+import { openaiInstance } from "openAi-instance";
 import { ChatMessage } from "@server/types/types-for-prompts";
 import { permitSkip } from "@server/ai-prompts/permit-skip";
 

@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ThumbsUp, ThumbsDown, Star, MessageSquare, CheckCircle } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface AIFlipFeedbackProps {
   listingId: string;
@@ -29,11 +30,8 @@ export default function AIFlipFeedback({
 
   const submitFeedbackMutation = useMutation({
     mutationFn: async (feedbackData: any) => {
-      const response = await fetch("/api/ai-flip-feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(feedbackData),
-      });
+      const response = await apiRequest('POST','/api/ai-flip-feedback',feedbackData) 
+
       if (!response.ok) throw new Error("Failed to submit feedback");
       return response.json();
     },

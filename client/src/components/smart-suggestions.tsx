@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Lightbulb, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface SmartSuggestionsProps {
   formData: {
@@ -28,13 +29,7 @@ export default function SmartSuggestions({ formData }: SmartSuggestionsProps) {
 
       setIsLoading(true);
       try {
-        const response = await fetch("/api/smart-suggestions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
-        });
+        const response = await apiRequest('POST','/api/smart-suggestions',formData)
 
         if (response.ok) {
           const data = await response.json();

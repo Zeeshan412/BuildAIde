@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Shield, CheckCircle, Loader2, Clock, DollarSign } from "lucide-react";
 import AIResultBox from "@/components/ui/ai-result-box";
+import { apiRequest } from "@/lib/queryClient";
 
 interface RiskAssessmentProps {
   projectType: string;
@@ -63,19 +64,13 @@ export default function AIRiskAssessment({
     }, 1000);
 
     try {
-      const response = await fetch("/api/ai-risk-assessment", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          projectType,
-          area,
-          materialQuality,
-          timeline,
-          estimatedCost,
-          zipCode
-        }),
+      const response = await apiRequest('POST',"/api/ai-risk-assessment",{
+        projectType,
+        area,
+        materialQuality,
+        timeline,
+        estimatedCost,
+        zipCode
       });
 
       if (response.ok) {
