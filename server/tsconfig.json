@@ -11,7 +11,7 @@
     "outDir": "dist",
     "baseUrl": ".",
     "paths": {
-      "@server/*": ["src/*"]
+      "@server/*": ["./server/src/*"]
     }
   },
   "include": ["src/**/*"],

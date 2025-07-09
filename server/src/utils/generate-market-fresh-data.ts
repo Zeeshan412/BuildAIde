@@ -1,8 +1,8 @@
 export function generateFreshMarketData() {
     const currentDate = new Date();
     const nextRefresh = new Date();
-    nextRefresh.setDate(nextRefresh.getDate() + Number(process.env.REFRESH_INTERVAL_DAYS));
-
+    const refreshIntervalDays = Number(process.env.REFRESH_INTERVAL_DAYS);
+    nextRefresh.setDate(nextRefresh.getDate() + (isNaN(refreshIntervalDays) ? 7 : refreshIntervalDays));
     // Apply small price variations to simulate market changes
     const priceVariation = () => (Math.random() - 0.5) * 0.1; // ±5% variation
 
