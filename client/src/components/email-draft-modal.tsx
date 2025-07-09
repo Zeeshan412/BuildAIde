@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Mail, Copy, Loader2, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface EmailDraftModalProps {
   isOpen: boolean;
@@ -20,11 +21,7 @@ export default function EmailDraftModal({ isOpen, onClose, type, data }: EmailDr
 
   const draftEmailMutation = useMutation({
     mutationFn: async ({ type, data }: { type: string; data: any }) => {
-      const response = await fetch("/api/draft-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, data }),
-      });
+      const response = await apiRequest('POST', '/api/draft-email', { type, data })
 
       if (!response.ok) {
         throw new Error("Failed to generate email draft");
@@ -94,7 +91,7 @@ export default function EmailDraftModal({ isOpen, onClose, type, data }: EmailDr
               <p className="text-slate-600 mb-6">
                 Let AI create a professional email draft for your {type === 'estimate' ? 'project estimate' : 'permit update'}.
               </p>
-              <Button 
+              <Button
                 onClick={handleGenerateDraft}
                 className="bg-blue-600 hover:bg-blue-700"
               >
@@ -116,17 +113,17 @@ export default function EmailDraftModal({ isOpen, onClose, type, data }: EmailDr
               <div className="flex items-center justify-between">
                 <h4 className="font-medium text-slate-900">Generated Email Draft</h4>
                 <div className="flex gap-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={handleGenerateDraft}
                     disabled={draftEmailMutation.isPending}
                   >
                     Regenerate
                   </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={handleCopyToClipboard}
                   >
                     <Copy className="h-4 w-4 mr-1" />
@@ -144,7 +141,7 @@ export default function EmailDraftModal({ isOpen, onClose, type, data }: EmailDr
 
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <p className="text-sm text-blue-800">
-                  <strong>Tip:</strong> You can edit the email content above before copying. 
+                  <strong>Tip:</strong> You can edit the email content above before copying.
                   The AI has generated a professional template that you can customize as needed.
                 </p>
               </div>

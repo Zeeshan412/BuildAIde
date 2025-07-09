@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Brain, Sparkles, Scale, Copy, Check, Loader2 } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 
 interface AIBidEnhancerProps {
   originalText: string;
@@ -24,16 +25,12 @@ export default function AIBidEnhancer({ originalText, section, onTextImproved, c
 
   const improveMutation = useMutation({
     mutationFn: async (improvementType: string) => {
-      const response = await fetch('/api/improve-bid-text', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: originalText,
-          section,
-          improvementType
-        })
-      });
-      
+      const response = await apiRequest('POST','/api/improve-bid-text',{
+        text: originalText,
+        section,
+        improvementType
+      }) ;
+            
       if (!response.ok) {
         throw new Error('Failed to improve text');
       }

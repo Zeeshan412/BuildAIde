@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, MapPin, DollarSign, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface PastProject {
   id: number;
@@ -55,20 +56,14 @@ export default function PastProjectsComparison({
     }, 1000);
 
     try {
-      const response = await fetch("/api/similar-past-projects", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          projectType,
-          zipCode,
-          squareFootage,
-          materialQuality,
-          estimatedCost
-        }),
+      const response = await apiRequest('POST','/api/similar-past-projects',{
+        projectType,
+        zipCode,
+        squareFootage,
+        materialQuality,
+        estimatedCost
       });
-
+      
       if (response.ok) {
         const data = await response.json();
         setSimilarProjects(data.similarProjects);

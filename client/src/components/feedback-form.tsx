@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Badge } from "@/components/ui/badge";
 import { MessageCircle, Star, Send, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface FeedbackFormProps {
   isOpen?: boolean;
@@ -57,18 +58,15 @@ export default function FeedbackForm({ isOpen, onOpenChange }: FeedbackFormProps
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          rating,
-          comment,
-          usage,
-          timestamp: new Date().toISOString(),
-          userAgent: navigator.userAgent,
-          url: window.location.pathname
-        }),
+      const response = await apiRequest('POST', '/api/feedback', {
+        rating,
+        comment,
+        usage,
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+        url: window.location.pathname
       });
+
 
       if (response.ok) {
         setSubmitted(true);
@@ -76,7 +74,7 @@ export default function FeedbackForm({ isOpen, onOpenChange }: FeedbackFormProps
           title: "Thank You!",
           description: "Your feedback helps us improve the platform.",
         });
-        
+
         // Reset form after a delay
         setTimeout(() => {
           setRating(0);
@@ -152,11 +150,10 @@ export default function FeedbackForm({ isOpen, onOpenChange }: FeedbackFormProps
                 onClick={() => handleStarClick(star)}
               >
                 <Star
-                  className={`w-6 h-6 ${
-                    star <= rating
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "text-gray-300"
-                  }`}
+                  className={`w-6 h-6 ${star <= rating
+                    ? "fill-yellow-400 text-yellow-400"
+                    : "text-gray-300"
+                    }`}
                 />
               </Button>
             ))}
@@ -165,10 +162,10 @@ export default function FeedbackForm({ isOpen, onOpenChange }: FeedbackFormProps
             <Badge variant="secondary" className="mt-2">
               {rating} star{rating !== 1 ? 's' : ''} - {
                 rating === 1 ? 'Poor' :
-                rating === 2 ? 'Fair' :
-                rating === 3 ? 'Good' :
-                rating === 4 ? 'Very Good' :
-                'Excellent'
+                  rating === 2 ? 'Fair' :
+                    rating === 3 ? 'Good' :
+                      rating === 4 ? 'Very Good' :
+                        'Excellent'
               }
             </Badge>
           )}
@@ -207,7 +204,7 @@ export default function FeedbackForm({ isOpen, onOpenChange }: FeedbackFormProps
         </div>
 
         <div className="flex gap-3">
-          <Button 
+          <Button
             onClick={resetForm}
             variant="outline"
             className="flex-1"

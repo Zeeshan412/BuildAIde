@@ -5,10 +5,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import FeedbackButton from "@/components/feedback-button";
 import { useLocation } from "wouter";
-import { 
-  MessageSquare, 
-  Send, 
-  Sparkles, 
+import {
+  MessageSquare,
+  Send,
+  Sparkles,
   Home,
   DollarSign,
   Calendar,
@@ -16,10 +16,11 @@ import {
   CheckCircle,
   Clock
 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function HomeownerChat() {
   const [question, setQuestion] = useState("");
-  const [messages, setMessages] = useState<Array<{id: string, type: 'user' | 'assistant', content: string, loadTime?: string}>>([]);
+  const [messages, setMessages] = useState<Array<{ id: string, type: 'user' | 'assistant', content: string, loadTime?: string }>>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [testResult, setTestResult] = useState("");
   const [isTesting, setIsTesting] = useState(false);
@@ -50,28 +51,24 @@ export default function HomeownerChat() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/homeowner-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: question.trim() })
-      });
+      const response = await apiRequest('POST', '/api/homeowner-chat', { question: question.trim() });
 
       if (response.ok) {
         const data = await response.json();
-        const aiMessage = { 
-          id: (Date.now() + 1).toString(), 
-          type: 'assistant' as const, 
-          content: data.response 
+        const aiMessage = {
+          id: (Date.now() + 1).toString(),
+          type: 'assistant' as const,
+          content: data.response
         };
         setMessages(prev => [...prev, aiMessage]);
-        
+
         // Easter egg: Check if AI mentions Permit Tool
         if (data.response.includes("permit") || data.response.includes("Permit")) {
           setTimeout(() => {
-            const toolSuggestion = { 
-              id: (Date.now() + 2).toString(), 
-              type: 'assistant' as const, 
-              content: "💡 Want me to open the Permit Research Tool? It can help you find specific permit requirements for your city!" 
+            const toolSuggestion = {
+              id: (Date.now() + 2).toString(),
+              type: 'assistant' as const,
+              content: "💡 Want me to open the Permit Research Tool? It can help you find specific permit requirements for your city!"
             };
             setMessages(prev => [...prev, toolSuggestion]);
           }, 2000);
@@ -80,10 +77,10 @@ export default function HomeownerChat() {
         throw new Error('Failed to get response');
       }
     } catch (error) {
-      const errorMessage = { 
-        id: (Date.now() + 1).toString(), 
-        type: 'assistant' as const, 
-        content: "I'm sorry, I'm having trouble connecting right now. Please try again later or contact support if the issue persists." 
+      const errorMessage = {
+        id: (Date.now() + 1).toString(),
+        type: 'assistant' as const,
+        content: "I'm sorry, I'm having trouble connecting right now. Please try again later or contact support if the issue persists."
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
@@ -94,10 +91,10 @@ export default function HomeownerChat() {
 
   const handleExampleClick = async (prompt: string) => {
     if (isLoading) return;
-    
+
     // Set the question and immediately submit it
     setQuestion(prompt);
-    
+
     const userMessage = { id: Date.now().toString(), type: 'user' as const, content: prompt };
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
@@ -105,20 +102,16 @@ export default function HomeownerChat() {
     const startTime = Date.now();
 
     try {
-      const response = await fetch('/api/ai/homeowner-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: prompt })
-      });
+      const response = await apiRequest('POST','/api/ai/homeowner-chat',{ question: prompt });
 
       const data = await response.json();
       const endTime = Date.now();
       const loadTime = `${((endTime - startTime) / 1000).toFixed(1)}s`;
 
       if (response.ok) {
-        const assistantMessage = { 
-          id: (Date.now() + 1).toString(), 
-          type: 'assistant' as const, 
+        const assistantMessage = {
+          id: (Date.now() + 1).toString(),
+          type: 'assistant' as const,
           content: data.response,
           loadTime
         };
@@ -135,10 +128,10 @@ export default function HomeownerChat() {
         throw new Error('Failed to get response');
       }
     } catch (error) {
-      const errorMessage = { 
-        id: (Date.now() + 1).toString(), 
-        type: 'assistant' as const, 
-        content: "I'm sorry, I'm having trouble connecting right now. Please try again later or contact support if the issue persists." 
+      const errorMessage = {
+        id: (Date.now() + 1).toString(),
+        type: 'assistant' as const,
+        content: "I'm sorry, I'm having trouble connecting right now. Please try again later or contact support if the issue persists."
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
@@ -161,7 +154,7 @@ export default function HomeownerChat() {
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
             Get instant answers to all your renovation questions. From permits to best practices, ask anything!
           </p>
-          
+
           {/* AI Beta Disclaimer */}
           <div className="mt-6 p-3 bg-amber-50 border border-amber-200 rounded-lg inline-block">
             <p className="text-sm text-amber-700 italic">
@@ -214,20 +207,19 @@ export default function HomeownerChat() {
               <CardContent className="space-y-4 max-h-96 overflow-y-auto">
                 {messages.map((message) => (
                   <div key={message.id} className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                      message.type === 'user' 
-                        ? 'bg-green-600 text-white' 
-                        : 'bg-slate-100 text-slate-900'
-                    }`}>
+                    <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${message.type === 'user'
+                      ? 'bg-green-600 text-white'
+                      : 'bg-slate-100 text-slate-900'
+                      }`}>
                       {message.type === 'assistant' ? (
-                        <div 
+                        <div
                           className="text-sm whitespace-pre-wrap"
                           dangerouslySetInnerHTML={{ __html: linkifyAIResponse(message.content) }}
                         />
                       ) : (
                         <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                       )}
-                      
+
                       {/* Easter egg: Permit Tool button */}
                       {message.content.includes("Want me to open the Permit Research Tool?") && (
                         <Button
@@ -246,8 +238,8 @@ export default function HomeownerChat() {
                     <div className="bg-slate-100 text-slate-900 px-4 py-2 rounded-lg">
                       <div className="flex items-center gap-2">
                         <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse"></div>
-                        <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse" style={{animationDelay: '0.2s'}}></div>
-                        <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse" style={{animationDelay: '0.4s'}}></div>
+                        <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                        <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
                       </div>
                     </div>
                   </div>
@@ -271,8 +263,8 @@ export default function HomeownerChat() {
                   <span className="text-sm text-slate-500">
                     {question.length}/500 characters
                   </span>
-                  <Button 
-                    type="submit" 
+                  <Button
+                    type="submit"
                     disabled={!question.trim() || isLoading}
                     className="bg-green-600 hover:bg-green-700"
                   >
@@ -313,7 +305,7 @@ export default function HomeownerChat() {
           </div>
         </div>
       </div>
-      
+
       {/* Feedback Button */}
       <FeedbackButton toolName="Homeowner Chat Assistant" />
     </div>

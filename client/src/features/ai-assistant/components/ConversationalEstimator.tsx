@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MessageSquare, Send, Loader2, Lightbulb } from "lucide-react";
 import { AIResultBox } from "@/features/shared";
 import type { ChatMessage } from '../types';
+import { apiRequest } from "@/lib/queryClient";
 
 interface ConversationalEstimatorProps {
   onEstimateGenerated?: (estimate: any) => void;
@@ -33,19 +34,15 @@ export function ConversationalEstimator({ onEstimateGenerated }: ConversationalE
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/conversational-estimator", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userInput: userInput,
-          currentEstimate: estimateResult,
-          chatHistory: messages
-        }),
+      const response = await apiRequest('POST', '/api/conversational-estimator', {
+        userInput: userInput,
+        currentEstimate: estimateResult,
+        chatHistory: messages
       });
 
       if (response.ok) {
         const data = await response.json();
-        
+
         const assistantMessage: ChatMessage = {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
@@ -94,11 +91,10 @@ export function ConversationalEstimator({ onEstimateGenerated }: ConversationalE
                 className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[80%] p-3 rounded-lg ${
-                    message.role === 'user'
+                  className={`max-w-[80%] p-3 rounded-lg ${message.role === 'user'
                       ? 'bg-blue-600 text-white'
                       : 'bg-white dark:bg-gray-700 border'
-                  }`}
+                    }`}
                 >
                   <p className="text-sm">{message.content}</p>
                   <span className="text-xs opacity-70 mt-1 block">
@@ -157,8 +153,8 @@ export function ConversationalEstimator({ onEstimateGenerated }: ConversationalE
               }
             }}
           />
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             disabled={isLoading || !userInput.trim()}
             className="h-[60px] px-4"
           >

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Brain, Clock, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface PreEstimateSummaryProps {
   formData: any;
@@ -21,11 +22,7 @@ export default function PreEstimateSummary({ formData, onComplete }: PreEstimate
   const generateSummary = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/pre-estimate-summary", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      const response = await apiRequest('POST','/api/pre-estimate-summary',formData)
       
       if (response.ok) {
         const data = await response.json();

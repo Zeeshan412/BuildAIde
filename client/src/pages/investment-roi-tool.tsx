@@ -5,11 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Calculator, 
-  TrendingUp, 
-  DollarSign, 
-  Target, 
+import {
+  Calculator,
+  TrendingUp,
+  DollarSign,
+  Target,
   Home,
   Repeat,
   Clock,
@@ -19,15 +19,16 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ResultsExport } from "@/components/ui/results-export";
-import { 
-  useFieldValidation, 
-  validationRules, 
-  FormValidationWrapper, 
-  FieldError 
+import {
+  useFieldValidation,
+  validationRules,
+  FormValidationWrapper,
+  FieldError
 } from "@/components/ui/form-validation";
 import DemoFeedback from "@/components/demo-feedback";
 import FeedbackButton from "@/components/feedback-button";
 import { useDemoMode } from "@/hooks/useDemoMode";
+import { apiRequest } from "@/lib/queryClient";
 
 interface FlipAnalysis {
   purchasePrice: number;
@@ -203,7 +204,7 @@ export default function ROICalculator() {
     const netCashFlow = monthlyRent - monthlyExpenses;
     const annualNetIncome = netCashFlow * 12;
     const totalPropertyValue = purchasePrice + rehabBudget;
-    
+
     const capRate = (annualNetIncome / totalPropertyValue) * 100;
     const cashOnCashReturn = (annualNetIncome / totalInvestment) * 100;
     const onePercentRule = monthlyRent >= totalPropertyValue * 0.01;
@@ -247,9 +248,9 @@ export default function ROICalculator() {
 
   // Auto-calculate on page load in demo mode
   useEffect(() => {
-    if (isDemoMode && formData.purchasePrice && formData.rehabBudget && 
-        ((mode === 'flip' && formData.afterRepairValue) || 
-         (mode === 'rental' && formData.monthlyRent))) {
+    if (isDemoMode && formData.purchasePrice && formData.rehabBudget &&
+      ((mode === 'flip' && formData.afterRepairValue) ||
+        (mode === 'rental' && formData.monthlyRent))) {
       // Delay calculation slightly to allow form to render
       setTimeout(() => {
         handleCalculate();
@@ -259,14 +260,14 @@ export default function ROICalculator() {
 
   const handleCalculate = () => {
     setIsCalculating(true);
-    
+
     setTimeout(() => {
       if (mode === 'flip') {
         calculateFlipROI();
       } else {
         calculateRentalROI();
       }
-      
+
       toast({
         title: "Analysis Complete!",
         description: `Your ${mode} investment analysis is ready.`,
@@ -284,38 +285,34 @@ export default function ROICalculator() {
 
   const handleAIImprovements = async () => {
     if (!currentAnalysis) return;
-    
+
     setIsLoadingAI(true);
     const startTime = Date.now();
-    
+
     try {
       const analysisData = mode === 'flip' ? flipAnalysis : rentalAnalysis;
-      const roi = mode === 'flip' ? 
-        (analysisData as FlipAnalysis).roiPercentage : 
+      const roi = mode === 'flip' ?
+        (analysisData as FlipAnalysis).roiPercentage :
         (analysisData as RentalAnalysis).cashOnCashReturn;
-      
+
       const prompt = mode === 'flip' ?
         `User calculated ${roi.toFixed(1)}% ROI on a $${(analysisData as FlipAnalysis).purchasePrice.toLocaleString()} flip with $${(analysisData as FlipAnalysis).estimatedProfit.toLocaleString()} profit. Suggest 2-3 specific ways to increase return through purchase negotiation, material choice, or project timing. Include specific dollar amounts and new ROI projections.` :
         `User calculated ${roi.toFixed(1)}% cash-on-cash return on a $${(analysisData as RentalAnalysis).purchasePrice.toLocaleString()} rental property. Suggest 2-3 ways to improve returns through purchase negotiation, rent optimization, or expense reduction. Include specific dollar amounts and new return projections.`;
 
-      const response = await fetch('/api/roi-improvements', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt,
-          analysisData,
-          mode,
-          currentROI: roi
-        })
+      const response = await apiRequest('POST', '/api/roi-improvements', {
+        prompt,
+        analysisData,
+        mode,
+        currentROI: roi
       });
 
       if (response.ok) {
         const data = await response.json();
         const endTime = Date.now();
         const loadTime = ((endTime - startTime) / 1000).toFixed(1);
-        
+
         setAiImprovements(data.improvements || "I'd be happy to provide improvement suggestions, but I'm having trouble generating them right now.");
-        
+
         // Auto-scroll to improvements
         setTimeout(() => {
           const improvementsElement = document.querySelector('[data-ai-improvements]');
@@ -700,7 +697,7 @@ export default function ROICalculator() {
                     )}
 
                     {/* Export Tools */}
-                    <ResultsExport 
+                    <ResultsExport
                       data={{
                         title: `${mode === 'flip' ? 'House Flip' : 'Rental Property'} ROI Analysis`,
                         data: currentAnalysis,
@@ -713,7 +710,7 @@ export default function ROICalculator() {
                         timestamp: new Date()
                       }}
                     />
-                    
+
                     {/* AI Beta Disclaimer */}
                     <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
                       <p className="text-sm text-amber-700 italic">
@@ -723,7 +720,7 @@ export default function ROICalculator() {
 
                     {/* Demo Feedback */}
                     {isDemoMode && (
-                      <DemoFeedback 
+                      <DemoFeedback
                         toolName={`${mode === 'flip' ? 'House Flip' : 'Rental Property'} ROI Tool`}
                         className="mt-6"
                       />
@@ -751,7 +748,7 @@ export default function ROICalculator() {
           </Tabs>
         </CardContent>
       </Card>
-      
+
       {/* Feedback Button */}
       <FeedbackButton toolName={`${mode === 'flip' ? 'House Flip' : 'Rental Property'} ROI Tool`} />
     </div>

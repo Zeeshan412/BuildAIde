@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Copy, Check, Mail, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ClientNarrativeProps {
   estimateData: any;
@@ -27,12 +28,8 @@ export default function ClientNarrative({ estimateData, pastProjects, onEmailDra
   const generateNarrative = async () => {
     setIsGeneratingNarrative(true);
     try {
-      const response = await fetch("/api/explain-estimate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(estimateData),
-      });
-      
+      const response = await apiRequest('POST', '/api/explain-estimate', estimateData)
+
       if (response.ok) {
         const data = await response.json();
         setNarrative(data.explanation);
@@ -49,15 +46,11 @@ export default function ClientNarrative({ estimateData, pastProjects, onEmailDra
     setIsGeneratingEmail(true);
     setShowEmailDraft(true);
     try {
-      const response = await fetch("/api/draft-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: 'estimate',
-          data: estimateData
-        }),
+      const response = await apiRequest('POST', '/api/draft-email', {
+        type: 'estimate',
+        data: estimateData
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         setEmailDraft(data.email);
@@ -130,7 +123,7 @@ Questions? Call us anytime - we're here to help bring your project to life.`);
                   {narrative}
                 </p>
               </div>
-              
+
               <div className="flex gap-2">
                 <Button
                   variant="outline"
@@ -141,7 +134,7 @@ Questions? Call us anytime - we're here to help bring your project to life.`);
                   {copied ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
                   {copied ? "Copied!" : "Copy Text"}
                 </Button>
-                
+
                 <Button
                   variant="outline"
                   size="sm"
@@ -191,7 +184,7 @@ Questions? Call us anytime - we're here to help bring your project to life.`);
                     {emailDraft}
                   </pre>
                 </div>
-                
+
                 <div className="flex gap-2">
                   <Button
                     variant="outline"

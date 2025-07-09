@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Mail, MessageSquare, Copy, Check, Loader2, Wand2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface PersonalizedClientAssistantProps {
   estimateData: any;
@@ -25,15 +26,11 @@ export default function PersonalizedClientAssistant({ estimateData, onMessageGen
     
     setIsGenerating(true);
     try {
-      const response = await fetch("/api/generate-personalized-message", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          estimateData,
-          clientName: clientName.trim(),
-          projectLocation: projectLocation.trim(),
-          messageType
-        }),
+      const response = await apiRequest('POST','/api/generate-personalized-message',{
+        estimateData,
+        clientName: clientName.trim(),
+        projectLocation: projectLocation.trim(),
+        messageType
       });
 
       if (response.ok) {

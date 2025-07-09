@@ -52,21 +52,15 @@ export default function ProMarketInsights() {
   const aiOpinionMutation = useMutation({
     mutationFn: async ({ topic, insightData }: { topic: string; insightData: MarketInsight }) => {
       const startTime = Date.now();
-      const response = await fetch('/api/ai-opinion', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-          topic,
-          insightData: {
-            title: insightData.title,
-            value: insightData.value,
-            description: insightData.description,
-            status: insightData.status,
-            statusText: insightData.statusText
-          }
-        })
+      const response = await apiRequest('POST','/api/ai-opinion',{ 
+        topic,
+        insightData: {
+          title: insightData.title,
+          value: insightData.value,
+          description: insightData.description,
+          status: insightData.status,
+          statusText: insightData.statusText
+        }
       });
       
       if (!response.ok) {

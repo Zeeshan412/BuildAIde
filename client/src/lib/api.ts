@@ -1,16 +1,17 @@
 import { apiRequest } from "./queryClient";
-import type { InsertEstimate, InsertSchedule } from "@shared/schema";
+import type { InsertEstimate, InsertSchedule } from "server/schema/schema";
 
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 export const api = {
   estimates: {
-    list: () => fetch("/api/estimates").then(res => res.json()),
+    list: () => fetch(`${BASE_URL}/api/estimates`).then(res => res.json()),
     create: (data: InsertEstimate) => apiRequest("POST", "/api/estimates", data),
   },
   schedules: {
-    list: () => fetch("/api/schedules").then(res => res.json()),
+    list: () => fetch(`${BASE_URL}/api/schedules`).then(res => res.json()),
     create: (data: InsertSchedule) => apiRequest("POST", "/api/schedules", data),
   },
   stats: {
-    get: () => fetch("/api/stats").then(res => res.json()),
+    get: () => fetch(`${BASE_URL}/api/stats`).then(res => res.json()),
   },
 };

@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Star, ThumbsUp, MessageSquare, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ClientFeedbackProps {
   estimateData: any;
@@ -25,7 +26,7 @@ export default function ClientFeedback({ estimateData, onFeedbackSubmitted }: Cl
 
   const handleSubmitFeedback = async () => {
     if (rating === 0 && !helpfulness) return;
-    
+
     setIsSubmitting(true);
     try {
       const feedbackData = {
@@ -40,13 +41,7 @@ export default function ClientFeedback({ estimateData, onFeedbackSubmitted }: Cl
         timestamp: new Date().toISOString()
       };
 
-      const response = await fetch("/api/client-feedback", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(feedbackData),
-      });
+      const response = await apiRequest('POST', '/api/client-feedback', feedbackData)
 
       if (response.ok) {
         setHasSubmitted(true);
@@ -127,11 +122,10 @@ export default function ClientFeedback({ estimateData, onFeedbackSubmitted }: Cl
                 className="transition-colors"
               >
                 <Star
-                  className={`h-6 w-6 ${
-                    star <= rating 
-                      ? "fill-yellow-400 text-yellow-400" 
-                      : "text-gray-300 hover:text-yellow-400"
-                  }`}
+                  className={`h-6 w-6 ${star <= rating
+                    ? "fill-yellow-400 text-yellow-400"
+                    : "text-gray-300 hover:text-yellow-400"
+                    }`}
                 />
               </button>
             ))}
@@ -159,8 +153,8 @@ export default function ClientFeedback({ estimateData, onFeedbackSubmitted }: Cl
         </div>
 
         {/* Submit Button */}
-        <Button 
-          onClick={handleSubmitFeedback} 
+        <Button
+          onClick={handleSubmitFeedback}
           disabled={rating === 0 && !helpfulness || isSubmitting}
           className="w-full flex items-center gap-2"
         >

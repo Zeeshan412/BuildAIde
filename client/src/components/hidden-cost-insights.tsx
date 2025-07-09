@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, TrendingUp, Lightbulb, Eye, Loader2, DollarSign } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface HiddenCostInsightsProps {
   estimateData: any;
@@ -29,11 +30,7 @@ export default function HiddenCostInsights({ estimateData, onInsightsGenerated }
   const generateInsights = async () => {
     setIsGenerating(true);
     try {
-      const response = await fetch("/api/hidden-cost-insights", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ estimateData }),
-      });
+      const response = await apiRequest('POST','/api/hidden-cost-insights',{estimateData}) 
 
       if (response.ok) {
         const data = await response.json();

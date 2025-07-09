@@ -12,11 +12,11 @@ import FeedbackButton from "@/components/feedback-button";
 import { useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { 
-  Search, 
-  MapPin, 
-  DollarSign, 
-  Home, 
+import {
+  Search,
+  MapPin,
+  DollarSign,
+  Home,
   Sparkles,
   Building,
   TrendingUp,
@@ -114,14 +114,14 @@ function LocalMarketInsights({ zipCode }: { zipCode: string }) {
           </div>
         </div>
       </div>
-      
+
       <div className="flex items-center justify-between text-sm text-blue-600">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4" />
-          <span>Last updated: {new Date(insights.lastUpdated).toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
+          <span>Last updated: {new Date(insights.lastUpdated).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
           })}</span>
         </div>
         <Badge variant="secondary" className="bg-blue-100 text-blue-800">
@@ -222,13 +222,13 @@ const getScopeTooltip = (scope: string) => {
   }
 };
 
-function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flipScore, aiSummary }: { 
-  property: PropertyListing; 
+function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flipScore, aiSummary }: {
+  property: PropertyListing;
   isConsumerMode: boolean;
   onAIAnalysis: (property: PropertyListing) => void;
   isAnalyzed: boolean;
-  flipScore?: {score: number, explanation: string};
-  aiSummary?: {summary: string, badge: string, badgeType: 'good' | 'caution' | 'risk'};
+  flipScore?: { score: number, explanation: string };
+  aiSummary?: { summary: string, badge: string, badgeType: 'good' | 'caution' | 'risk' };
 }) {
   const pricePerSqft = Math.round(property.price / property.sqft);
   const potentialProfit = property.estimatedARV ? property.estimatedARV - property.price : 0;
@@ -280,7 +280,7 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
           <div className="flex flex-col gap-2 items-end">
             {/* Persistent AI Badge */}
             {aiSummary && (
-              <div 
+              <div
                 className={`px-3 py-1 rounded-full border text-sm font-medium ${getBadgeStyle(aiSummary.badgeType)} animate-in slide-in-from-right duration-500`}
                 title={aiSummary.summary}
               >
@@ -288,7 +288,7 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
               </div>
             )}
             {flipScore && isConsumerMode && (
-              <div 
+              <div
                 className={`px-3 py-1 rounded-full border text-sm font-medium cursor-help ${getScoreColor(flipScore.score)}`}
                 title={flipScore.explanation}
               >
@@ -296,7 +296,7 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
               </div>
             )}
             {property.renovationScope && (
-              <Badge 
+              <Badge
                 className={getScopeColor(property.renovationScope)}
                 title={getScopeTooltip(property.renovationScope)}
               >
@@ -306,7 +306,7 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
           </div>
         </div>
       </CardHeader>
-      
+
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="flex items-center gap-2">
@@ -361,7 +361,7 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
             <Sparkles className="w-4 h-4 mr-2" />
             {isConsumerMode ? 'Is this a good flip?' : 'Should I bid this job?'}
           </Button>
-          
+
           {property.listingUrl && (
             <Button variant="outline" size="sm">
               <ExternalLink className="w-4 h-4 mr-2" />
@@ -377,48 +377,48 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
 export default function Properties() {
   const [location] = useLocation();
   const isConsumerMode = sessionStorage.getItem('userMode') === 'consumer' || location.includes('consumer');
-  
+
   const [searchQuery, setSearchQuery] = useState("");
   const [propertyUrl, setPropertyUrl] = useState("");
   const [searchMode, setSearchMode] = useState<'zipcode' | 'url'>('zipcode');
   const [properties, setProperties] = useState<PropertyListing[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isAnalyzingUrl, setIsAnalyzingUrl] = useState(false);
-  const [aiAnalysis, setAiAnalysis] = useState<{property: PropertyListing, analysis: string, loadTime?: string} | null>(null);
+  const [aiAnalysis, setAiAnalysis] = useState<{ property: PropertyListing, analysis: string, loadTime?: string } | null>(null);
   const [isLoadingAI, setIsLoadingAI] = useState(false);
   const [testResult, setTestResult] = useState("");
   const [isTesting, setIsTesting] = useState(false);
   const [sortBy, setSortBy] = useState("latest");
   const [analyzedProperties, setAnalyzedProperties] = useState<Set<string>>(new Set());
   const [urlProperty, setUrlProperty] = useState<PropertyListing | null>(null);
-  
+
   // New filter states for enhanced search
   const [priceFilter, setPriceFilter] = useState({ min: "", max: "" });
   const [sqftFilter, setSqftFilter] = useState({ min: "", max: "" });
   const [daysOnMarketFilter, setDaysOnMarketFilter] = useState(365);
   const [isLoadingListings, setIsLoadingListings] = useState(false);
-  const [flipScores, setFlipScores] = useState<{[key: string]: {score: number, explanation: string}}>({});
-  const [aiSummaries, setAiSummaries] = useState<{[key: string]: {summary: string, badge: string, badgeType: 'good' | 'caution' | 'risk'}}>({});
+  const [flipScores, setFlipScores] = useState<{ [key: string]: { score: number, explanation: string } }>({});
+  const [aiSummaries, setAiSummaries] = useState<{ [key: string]: { summary: string, badge: string, badgeType: 'good' | 'caution' | 'risk' } }>({});
 
   // Enhanced filtering with advanced options
   const filteredProperties = properties.filter(property => {
     // Basic search filter
-    const matchesSearch = !searchQuery || 
+    const matchesSearch = !searchQuery ||
       property.address.toLowerCase().includes(searchQuery.toLowerCase()) ||
       property.zipCode.includes(searchQuery) ||
       property.propertyType.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     // Price filter
     const matchesPrice = (!priceFilter.min || property.price >= parseInt(priceFilter.min)) &&
-                        (!priceFilter.max || property.price <= parseInt(priceFilter.max));
-    
+      (!priceFilter.max || property.price <= parseInt(priceFilter.max));
+
     // Square footage filter
     const matchesSqft = (!sqftFilter.min || property.sqft >= parseInt(sqftFilter.min)) &&
-                       (!sqftFilter.max || property.sqft <= parseInt(sqftFilter.max));
-    
+      (!sqftFilter.max || property.sqft <= parseInt(sqftFilter.max));
+
     // Days on market filter
     const matchesDaysOnMarket = property.daysOnMarket <= daysOnMarketFilter;
-    
+
     return matchesSearch && matchesPrice && matchesSqft && matchesDaysOnMarket;
   });
 
@@ -459,7 +459,7 @@ export default function Properties() {
           renovationScope: property.renovationScope
         }
       });
-      return await response.json() as {score: number, explanation: string};
+      return await response.json() as { score: number, explanation: string };
     },
     onSuccess: (data, property) => {
       setFlipScores(prev => ({
@@ -474,7 +474,7 @@ export default function Properties() {
     if (isConsumerMode && sortedProperties.length > 0) {
       // Generate scores for first 6 properties to avoid API overload
       const propertiesToScore = sortedProperties.slice(0, 6).filter(p => !flipScores[p.id]);
-      
+
       propertiesToScore.forEach(property => {
         if (!generateFlipScore.isPending) {
           setTimeout(() => {
@@ -488,18 +488,12 @@ export default function Properties() {
   // Handle URL analysis
   const handleAnalyzeUrl = async () => {
     if (!propertyUrl.trim()) return;
-    
+
     setIsAnalyzingUrl(true);
     try {
-      const response = await fetch('/api/analyze-property-url', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          url: propertyUrl,
-          isConsumerMode
-        })
+      const response = await apiRequest('POST', '/api/analyze-property-url', {
+        url: propertyUrl,
+        isConsumerMode
       });
 
       if (response.ok) {
@@ -520,9 +514,9 @@ export default function Properties() {
           estimatedARV: data.estimatedARV || 0,
           renovationScope: data.renovationScope as any || 'Moderate'
         };
-        
+
         setUrlProperty(property);
-        
+
         // Auto-generate AI analysis for the URL property
         if (data.aiAnalysis) {
           setAiAnalysis({
@@ -546,26 +540,20 @@ export default function Properties() {
     setIsLoadingListings(true);
     try {
       const zipCode = searchQuery.match(/\b\d{5}\b/)?.[0] || '60614'; // Default to Chicago if no ZIP
-      
-      const response = await fetch('/api/fetch-local-listings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          zipCode,
-          minPrice: priceFilter.min ? parseInt(priceFilter.min) : undefined,
-          maxPrice: priceFilter.max ? parseInt(priceFilter.max) : undefined,
-          minSqft: sqftFilter.min ? parseInt(sqftFilter.min) : undefined,
-          maxSqft: sqftFilter.max ? parseInt(sqftFilter.max) : undefined,
-          maxDaysOnMarket: daysOnMarketFilter
-        })
+
+      const response = await apiRequest('POST', '/api/fetch-local-listings', {
+        zipCode,
+        minPrice: priceFilter.min ? parseInt(priceFilter.min) : undefined,
+        maxPrice: priceFilter.max ? parseInt(priceFilter.max) : undefined,
+        minSqft: sqftFilter.min ? parseInt(sqftFilter.min) : undefined,
+        maxSqft: sqftFilter.max ? parseInt(sqftFilter.max) : undefined,
+        maxDaysOnMarket: daysOnMarketFilter
       });
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const text = await response.text();
       let data;
       try {
@@ -574,9 +562,9 @@ export default function Properties() {
         console.error('Failed to parse JSON response:', text);
         throw new Error('Invalid JSON response from server');
       }
-      
+
       setProperties(data.listings || []);
-      
+
     } catch (error) {
       console.error('Error fetching local listings:', error);
       setProperties([]); // Clear on error
@@ -601,7 +589,7 @@ export default function Properties() {
 
     try {
       let prompt = '';
-      
+
       if (isConsumerMode) {
         // Consumer/Flipper Analysis
         prompt = `Analyze this property for house flipping potential. Provide investment insights, budget considerations, and risks.
@@ -652,32 +640,28 @@ Provide professional insights covering:
 Focus on technical feasibility and business opportunity for a construction professional.`;
       }
 
-      const response = await fetch('/api/property-analysis', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt,
-          isConsumerMode,
-          propertyData: property
-        })
+      const response = await apiRequest('POST', '/api/property-analysis', {
+        prompt,
+        isConsumerMode,
+        propertyData: property
       });
 
       if (response.ok) {
         const data = await response.json();
         const endTime = Date.now();
         const loadTime = ((endTime - startTime) / 1000).toFixed(1);
-        
-        setAiAnalysis({ 
-          property, 
+
+        setAiAnalysis({
+          property,
           analysis: data.analysis || "I'd be happy to provide property insights, but I'm having trouble generating the analysis right now.",
-          loadTime 
+          loadTime
         });
-        
+
         // Generate AI summary badge based on analysis
         const generateAISummary = (analysis: string, property: PropertyListing) => {
           const roi = property.estimatedARV ? ((property.estimatedARV - property.price) / property.price) * 100 : 0;
           const analysisLower = analysis.toLowerCase();
-          
+
           // Determine badge type and summary based on analysis content and ROI
           if (roi >= 25 && (analysisLower.includes('good deal') || analysisLower.includes('solid') || analysisLower.includes('recommend'))) {
             return {
@@ -705,14 +689,14 @@ Focus on technical feasibility and business opportunity for a construction profe
             };
           }
         };
-        
+
         // Set AI summary for persistent badge
         const summary = generateAISummary(data.analysis, property);
         setAiSummaries(prev => ({
           ...prev,
           [property.id]: summary
         }));
-        
+
         // Mark property as analyzed
         setAnalyzedProperties(prev => {
           const newSet = new Set(prev);
@@ -720,15 +704,15 @@ Focus on technical feasibility and business opportunity for a construction profe
           return newSet;
         });
       } else {
-        setAiAnalysis({ 
-          property, 
-          analysis: "I'm unable to analyze this property right now. Please try again later." 
+        setAiAnalysis({
+          property,
+          analysis: "I'm unable to analyze this property right now. Please try again later."
         });
       }
     } catch (error: any) {
-      setAiAnalysis({ 
-        property, 
-        analysis: "I'm having trouble connecting right now. Please check your connection and try again." 
+      setAiAnalysis({
+        property,
+        analysis: "I'm having trouble connecting right now. Please check your connection and try again."
       });
     } finally {
       setIsLoadingAI(false);
@@ -738,11 +722,7 @@ Focus on technical feasibility and business opportunity for a construction profe
   const testJSONResponse = async () => {
     setIsTesting(true);
     try {
-      const response = await fetch('/api/test-json', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({})
-      });
+      const response = await apiRequest('POST', '/api/test-json', {});
 
       const data = await response.json();
       if (data.success) {
@@ -761,11 +741,7 @@ Focus on technical feasibility and business opportunity for a construction profe
   const testOpenAIConnection = async () => {
     setIsTesting(true);
     try {
-      const response = await fetch('/api/test-openai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({})
-      });
+      const response = await apiRequest('POST', '/api/test-openai', {});
 
       const data = await response.json();
       if (data.success) {
@@ -792,34 +768,32 @@ Focus on technical feasibility and business opportunity for a construction profe
               {isConsumerMode ? 'Property Discovery' : 'Construction Lead Finder'}
             </h1>
             <p className="text-slate-600 mb-6">
-              {isConsumerMode 
+              {isConsumerMode
                 ? 'Find investment properties and analyze flip potential with AI-powered insights'
                 : 'Discover renovation projects and assess bidding opportunities'
               }
             </p>
-            
+
             {/* Enhanced Search & Filter Controls */}
             <div className="max-w-6xl mx-auto bg-white rounded-lg p-6 shadow-sm border border-gray-200">
               {/* Search Mode Tabs */}
               <div className="flex mb-6 bg-gray-100 p-1 rounded-lg">
                 <button
                   onClick={() => setSearchMode('zipcode')}
-                  className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-                    searchMode === 'zipcode'
-                      ? 'bg-white text-blue-600 shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
+                  className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${searchMode === 'zipcode'
+                    ? 'bg-white text-blue-600 shadow-sm'
+                    : 'text-gray-600 hover:text-gray-900'
+                    }`}
                 >
                   <MapPin className="w-4 h-4 inline mr-2" />
                   Search by ZIP Code
                 </button>
                 <button
                   onClick={() => setSearchMode('url')}
-                  className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-                    searchMode === 'url'
-                      ? 'bg-white text-blue-600 shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
+                  className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${searchMode === 'url'
+                    ? 'bg-white text-blue-600 shadow-sm'
+                    : 'text-gray-600 hover:text-gray-900'
+                    }`}
                 >
                   <ExternalLink className="w-4 h-4 inline mr-2" />
                   Analyze Property URL
@@ -977,7 +951,7 @@ Focus on technical feasibility and business opportunity for a construction profe
                   </select>
                 </div>
               </div>
-              
+
               {(searchQuery || priceFilter.min || priceFilter.max || sqftFilter.min || sqftFilter.max) && (
                 <div className="mt-4 pt-4 border-t border-gray-200">
                   <div className="flex items-center justify-between">
@@ -1058,7 +1032,7 @@ Focus on technical feasibility and business opportunity for a construction profe
                   )}
                 </div>
               </DialogHeader>
-              
+
               <div className="space-y-4">
                 <div className={`p-4 bg-gradient-to-r ${isConsumerMode ? 'from-green-50 to-blue-50' : 'from-blue-50 to-purple-50'} rounded-lg`}>
                   <div className="prose prose-sm max-w-none">
@@ -1067,7 +1041,7 @@ Focus on technical feasibility and business opportunity for a construction profe
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="text-xs text-gray-500 text-center">
                   ⚡ AI beta - results may vary
                 </div>
@@ -1215,7 +1189,7 @@ Focus on technical feasibility and business opportunity for a construction profe
           // Extract ZIP code from search query (5 digits) or URL property ZIP
           const zipMatch = searchQuery.match(/\b\d{5}\b/);
           const extractedZip = zipMatch ? zipMatch[0] : (urlProperty?.zipCode || null);
-          
+
           return extractedZip && (
             <div className="mt-12 mb-8">
               <Card className="border-2 border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50">
@@ -1238,7 +1212,7 @@ Focus on technical feasibility and business opportunity for a construction profe
 
 
       </div>
-      
+
       {/* Feedback Button */}
       <FeedbackButton toolName={isConsumerMode ? "Property Discovery" : "Construction Lead Finder"} />
     </div>

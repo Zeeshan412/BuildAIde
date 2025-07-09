@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TrendingUp, TrendingDown, Users, Clock, Package, ArrowRight } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface WhatIfScenariosProps {
   originalEstimate: {
@@ -77,13 +78,7 @@ export default function WhatIfScenarios({ originalEstimate }: WhatIfScenariosPro
     try {
       const modifiedEstimate = { ...originalEstimate, ...scenario.changes };
       
-      const response = await fetch("/api/calculate-scenario", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(modifiedEstimate),
-      });
+      const response = await apiRequest('POST','/api/calculate-scenario',modifiedEstimate)
 
       if (response.ok) {
         const result = await response.json();

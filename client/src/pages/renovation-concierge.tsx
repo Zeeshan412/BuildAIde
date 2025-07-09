@@ -4,17 +4,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import FeedbackButton from "@/components/feedback-button";
-import { 
-  Sparkles, 
-  Calendar, 
-  Calculator, 
-  Users, 
-  CheckCircle, 
+import {
+  Sparkles,
+  Calendar,
+  Calculator,
+  Users,
+  CheckCircle,
   Clock,
   MessageCircle,
   Lightbulb
 } from "lucide-react";
 import { useState } from "react";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function RenovationConcierge() {
   const [projectDetails, setProjectDetails] = useState("");
@@ -34,17 +35,13 @@ export default function RenovationConcierge() {
 
     setIsAnalyzing(true);
     const startTime = Date.now();
-    
+
     try {
-      const response = await fetch('/api/renovation-recommendations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          projectDetails,
-          budget,
-          timeline,
-          priorities
-        })
+      const response = await apiRequest('POST', '/api/renovation-recommendations', {
+        projectDetails,
+        budget,
+        timeline,
+        priorities
       });
 
       if (response.ok) {
@@ -52,7 +49,7 @@ export default function RenovationConcierge() {
         const endTime = Date.now();
         setLoadTime(((endTime - startTime) / 1000).toFixed(1));
         setRecommendations(data.recommendations);
-        
+
         // Scroll to recommendations after a brief delay
         setTimeout(() => {
           const recommendationsElement = document.getElementById('ai-recommendations');
@@ -73,11 +70,7 @@ export default function RenovationConcierge() {
   const testJSONResponse = async () => {
     setIsTesting(true);
     try {
-      const response = await fetch('/api/test-json', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({})
-      });
+      const response = await apiRequest('POST','/api/test-json',{});
 
       const data = await response.json();
       if (data.success) {
@@ -95,11 +88,7 @@ export default function RenovationConcierge() {
   const testOpenAIConnection = async () => {
     setIsTesting(true);
     try {
-      const response = await fetch('/api/test-openai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({})
-      });
+      const response = await apiRequest('POST','/api/test-openai',{});
 
       const data = await response.json();
       if (data.success) {
@@ -148,7 +137,7 @@ export default function RenovationConcierge() {
                   onChange={(e) => setProjectDetails(e.target.value)}
                   className="min-h-[120px] resize-none"
                 />
-                
+
                 {/* Use Example Project Button */}
                 <Button
                   variant="outline"
@@ -160,7 +149,7 @@ export default function RenovationConcierge() {
                   Use Example Project
                 </Button>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="text-sm font-medium text-slate-700 mb-2 block">Budget Range</label>
@@ -187,8 +176,8 @@ export default function RenovationConcierge() {
                   />
                 </div>
               </div>
-              
-              <Button 
+
+              <Button
                 onClick={handleGetStarted}
                 disabled={!projectDetails.trim() || isAnalyzing}
                 className="w-full bg-green-600 hover:bg-green-700"
@@ -298,12 +287,12 @@ export default function RenovationConcierge() {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Action Buttons */}
                 <div className="space-y-3 mt-6">
                   <div className="flex gap-3">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       onClick={() => setRecommendations("")}
                       className="flex-1"
                     >
@@ -313,7 +302,7 @@ export default function RenovationConcierge() {
                       Get Professional Quote
                     </Button>
                   </div>
-                  
+
                   {/* End-of-Plan CTA */}
                   <Button
                     onClick={() => toast({
@@ -344,7 +333,7 @@ export default function RenovationConcierge() {
               </div>
               <h3 className="text-2xl font-bold mb-2">Full AI Concierge Experience</h3>
               <p className="text-blue-100">
-                We're putting the finishing touches on your personal renovation AI assistant. 
+                We're putting the finishing touches on your personal renovation AI assistant.
                 Get early access by joining our waitlist!
               </p>
               <Button variant="secondary" className="mt-4 bg-white text-blue-600 hover:bg-blue-50">
@@ -352,7 +341,7 @@ export default function RenovationConcierge() {
               </Button>
             </CardContent>
           </Card>
-          
+
           {/* AI Beta Disclaimer */}
           <div className="mt-6 p-3 bg-amber-50 border border-amber-200 rounded-lg text-center">
             <p className="text-sm text-amber-700 italic">
@@ -363,7 +352,7 @@ export default function RenovationConcierge() {
 
         </div>
       </div>
-      
+
       {/* Feedback Button */}
       <FeedbackButton toolName="AI Renovation Concierge" />
     </div>
