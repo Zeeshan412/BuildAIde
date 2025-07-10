@@ -8,17 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { FileText, Calendar, DollarSign, CheckCircle, Copy, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { BidData } from "@/interfaces";
 
-interface BidData {
-  projectTitle: string;
-  client: string;
-  scopeSummary: string;
-  estimatedCost: number;
-  timeline: string;
-  paymentTerms: string;
-  legalClauses: string[];
-  signatureBlock: string;
-}
 
 export default function BidGenerator() {
   const [formData, setFormData] = useState({

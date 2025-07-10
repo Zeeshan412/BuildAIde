@@ -35,33 +35,8 @@ import DemoFeedback from "@/components/demo-feedback";
 import FeedbackButton from "@/components/feedback-button";
 import { useDemoMode } from "@/hooks/useDemoMode";
 import { apiRequest } from "@/lib/queryClient";
-
-interface BudgetEstimate {
-  totalCost: number;
-  breakdown: {
-    materials: number;
-    labor: number;
-    permits: number;
-    upgrades: number;
-    contingency: number;
-  };
-  monthlyForecast: {
-    month: number;
-    description: string;
-    cost: number;
-    cumulative: number;
-  }[];
-  recommendations: string[];
-  timeline: number; // weeks
-}
-
-interface Upgrade {
-  id: string;
-  name: string;
-  cost: number;
-  description: string;
-  category: string;
-}
+import { BudgetEstimate, Upgrade } from "@/interfaces";
+import { availableUpgrades, materialQualities, projectTypes } from "@/mock-data";
 
 export default function BudgetPlanner() {
   const [estimate, setEstimate] = useState<BudgetEstimate | null>(null);
@@ -113,70 +88,7 @@ export default function BudgetPlanner() {
     reset
   } = useFieldValidation(demoValues);
 
-  const projectTypes = [
-    // Interior Renovations
-    { id: 'kitchen-basic', name: 'Kitchen Remodel (Basic)', baseRate: 120, timeline: 6, category: 'Interior Renovations' },
-    { id: 'kitchen-midrange', name: 'Kitchen Remodel (Midrange)', baseRate: 150, timeline: 8, category: 'Interior Renovations' },
-    { id: 'kitchen-luxury', name: 'Kitchen Remodel (Luxury)', baseRate: 250, timeline: 12, category: 'Interior Renovations' },
-    { id: 'bathroom-half', name: 'Half Bathroom Remodel', baseRate: 180, timeline: 4, category: 'Interior Renovations' },
-    { id: 'bathroom-full', name: 'Full Bathroom Remodel', baseRate: 200, timeline: 6, category: 'Interior Renovations' },
-    { id: 'bathroom-ensuite', name: 'Ensuite Bathroom Remodel', baseRate: 220, timeline: 8, category: 'Interior Renovations' },
-    { id: 'full-interior', name: 'Full Interior Renovation', baseRate: 95, timeline: 16, category: 'Interior Renovations' },
-    { id: 'basement-finishing', name: 'Basement Finishing', baseRate: 75, timeline: 10, category: 'Interior Renovations' },
-    { id: 'basement-apartment', name: 'Basement Apartment', baseRate: 85, timeline: 12, category: 'Interior Renovations' },
-    { id: 'attic-conversion', name: 'Attic Conversion', baseRate: 90, timeline: 8, category: 'Interior Renovations' },
-    { id: 'garage-conversion', name: 'Garage Conversion', baseRate: 65, timeline: 6, category: 'Interior Renovations' },
-    { id: 'home-office', name: 'Home Office Build-Out', baseRate: 80, timeline: 4, category: 'Interior Renovations' },
-    { id: 'closet-expansion', name: 'Closet Expansion / Walk-In', baseRate: 45, timeline: 3, category: 'Interior Renovations' },
-    { id: 'flooring-hardwood', name: 'Hardwood Flooring', baseRate: 15, timeline: 2, category: 'Interior Renovations' },
-    { id: 'flooring-tile', name: 'Tile Flooring', baseRate: 12, timeline: 2, category: 'Interior Renovations' },
-    { id: 'flooring-carpet', name: 'Carpet Installation', baseRate: 8, timeline: 1, category: 'Interior Renovations' },
-    { id: 'interior-painting', name: 'Interior Painting', baseRate: 3, timeline: 2, category: 'Interior Renovations' },
-    { id: 'drywall-repair', name: 'Drywall / Wall Reconfiguration', baseRate: 8, timeline: 3, category: 'Interior Renovations' },
 
-    // Additions & Structural
-    { id: 'room-addition', name: 'Room Addition', baseRate: 180, timeline: 14, category: 'Additions & Structural' },
-    { id: 'second-story', name: 'Second Story Addition', baseRate: 220, timeline: 20, category: 'Additions & Structural' },
-    { id: 'sunroom', name: 'Sunroom / Enclosed Porch', baseRate: 150, timeline: 8, category: 'Additions & Structural' },
-    { id: 'adu-construction', name: 'ADU / Guest House Construction', baseRate: 200, timeline: 16, category: 'Additions & Structural' },
-    { id: 'wall-removal', name: 'Load-Bearing Wall Removal', baseRate: 125, timeline: 2, category: 'Additions & Structural' },
-    { id: 'foundation-repair', name: 'Foundation Repair', baseRate: 85, timeline: 6, category: 'Additions & Structural' },
-    { id: 'roof-replacement', name: 'Roof Replacement', baseRate: 12, timeline: 3, category: 'Additions & Structural' },
-
-    // Outdoor & Exterior Projects
-    { id: 'deck-build', name: 'Deck / Patio Build', baseRate: 35, timeline: 4, category: 'Outdoor & Exterior' },
-    { id: 'fence-installation', name: 'Fence Installation', baseRate: 25, timeline: 2, category: 'Outdoor & Exterior' },
-    { id: 'exterior-painting', name: 'Exterior Painting / Siding', baseRate: 4, timeline: 3, category: 'Outdoor & Exterior' },
-    { id: 'landscaping', name: 'Landscaping Overhaul', baseRate: 15, timeline: 4, category: 'Outdoor & Exterior' },
-    { id: 'driveway', name: 'Driveway / Walkway Resurfacing', baseRate: 8, timeline: 2, category: 'Outdoor & Exterior' },
-    { id: 'garage-build', name: 'Garage Build', baseRate: 45, timeline: 8, category: 'Outdoor & Exterior' },
-    { id: 'outdoor-kitchen', name: 'Outdoor Kitchen / Firepit', baseRate: 95, timeline: 6, category: 'Outdoor & Exterior' },
-    { id: 'pool-installation', name: 'Pool / Hot Tub Installation', baseRate: 165, timeline: 12, category: 'Outdoor & Exterior' },
-
-    // Energy Efficiency & Systems
-    { id: 'hvac-replacement', name: 'HVAC System Replacement', baseRate: 25, timeline: 3, category: 'Energy & Systems' },
-    { id: 'window-replacement', name: 'Window / Door Replacement', baseRate: 18, timeline: 4, category: 'Energy & Systems' },
-    { id: 'solar-installation', name: 'Solar Panel Installation', baseRate: 8, timeline: 2, category: 'Energy & Systems' },
-    { id: 'insulation-upgrade', name: 'Insulation Upgrade', baseRate: 5, timeline: 2, category: 'Energy & Systems' },
-    { id: 'electrical-upgrade', name: 'Electrical Panel / Rewiring', baseRate: 12, timeline: 4, category: 'Energy & Systems' },
-    { id: 'plumbing-upgrade', name: 'Plumbing Upgrade', baseRate: 15, timeline: 6, category: 'Energy & Systems' },
-    { id: 'smart-home', name: 'Smart Home System Installation', baseRate: 8, timeline: 3, category: 'Energy & Systems' }
-  ];
-
-  const materialQualities = [
-    { id: 'basic', name: 'Basic / Budget-Friendly', multiplier: 0.8, description: 'Good quality, cost-effective choices' },
-    { id: 'standard', name: 'Standard / Mid-Range', multiplier: 1.0, description: 'Quality materials, balanced approach' },
-    { id: 'premium', name: 'Premium / High-End', multiplier: 1.4, description: 'Top-tier materials and finishes' },
-    { id: 'luxury', name: 'Luxury / Custom', multiplier: 1.8, description: 'Custom work and luxury materials' }
-  ];
-
-  const availableUpgrades: Upgrade[] = [
-    { id: 'smart-home', name: 'Smart Home Integration', cost: 3500, description: 'Smart lighting, thermostats, and security', category: 'Technology' },
-    { id: 'energy-efficient', name: 'Energy Efficiency Package', cost: 5000, description: 'High-efficiency appliances and insulation', category: 'Efficiency' },
-    { id: 'premium-fixtures', name: 'Premium Fixtures Upgrade', cost: 2800, description: 'High-end plumbing and electrical fixtures', category: 'Fixtures' },
-    { id: 'custom-storage', name: 'Custom Storage Solutions', cost: 4200, description: 'Built-in storage and organization systems', category: 'Storage' },
-    { id: 'extended-warranty', name: 'Extended Warranty Package', cost: 1200, description: '5-year extended warranty on materials and labor', category: 'Protection' }
-  ];
 
   // Auto-calculate on page load in demo mode
   useEffect(() => {

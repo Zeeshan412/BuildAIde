@@ -5,14 +5,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppProvider } from "./context/AppContext";
 import { ModeProvider } from "./hooks/use-mode";
-import UnifiedLayout from "@/components/unified-layout";
 import LayoutWithSidebar from "@/components/layout-with-sidebar";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
-import ConsumerDashboard from "@/pages/consumer-dashboard";
-import ConsumerDashboardFixed from "@/pages/consumer-dashboard-fixed";
 import ConsumerDashboardEnhanced from "@/pages/consumer-dashboard-enhanced";
 import Estimator from "@/pages/estimator-new";
 import MaterialPrices from "@/pages/material-prices";
@@ -70,7 +67,7 @@ function Router() {
       {/* Demo Route - No Layout */}
       <Route path="/demo" component={() => {
         import("@/pages/demo").then(module => module.default);
-        const Demo = require("@/pages/demo").default;
+        const Demo = import("@/pages/demo").default;
         return <Demo />;
       }} />
       

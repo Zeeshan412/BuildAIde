@@ -5,19 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Link, useLocation } from "wouter";
-import { 
-  Calculator, 
-  FileSearch, 
-  Home, 
-  ArrowRight, 
-  DollarSign, 
-  TrendingUp, 
-  Users, 
-  Lightbulb, 
-  MapPin, 
-  Star, 
-  Building, 
-  Wrench, 
+import {
+  Calculator,
+  FileSearch,
+  Home,
+  ArrowRight,
+  DollarSign,
+  TrendingUp,
+  Users,
+  Lightbulb,
+  MapPin,
+  Star,
+  Building,
+  Wrench,
   Target,
   Sparkles,
   MessageSquare,
@@ -30,26 +30,37 @@ import { useFreemium } from "@/hooks/use-freemium";
 import EmailSignupModal from "@/components/email-signup-modal";
 import ToolCard from "@/components/tool-card";
 import FeedbackButton from "@/components/feedback-button";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function ConsumerDashboardEnhanced() {
   const [location, setLocation] = useLocation();
-  const { 
-    trackToolUsage, 
-    showSignupModal, 
-    handleEmailSubmitted, 
-    closeSignupModal, 
-    hasProvidedEmail, 
-    remainingUses 
+  const {
+    trackToolUsage,
+    showSignupModal,
+    handleEmailSubmitted,
+    closeSignupModal,
+    hasProvidedEmail,
+    remainingUses
   } = useFreemium();
-  
+
   // Fetch material prices for market trends
   const { data: materialPrices } = useQuery({
     queryKey: ["/api/material-prices"],
+    queryFn: async () => {
+      try {
+        const resp = await apiRequest('GET', '/api/material-prices');
+        if (!resp.ok) throw Error('Failed to get real estate listings');
+        const result = await resp.json();
+        return result
+      } catch (error) {
+        console.log("🚀 ~ queryFn: ~ error:", error)
+      }
+    }
   });
 
   // Get user's location and progress from session storage
   const [userLocation, setUserLocation] = useState("");
-  const [userProgress, setUserProgress] = useState<{completed: number, total: number} | null>(null);
+  const [userProgress, setUserProgress] = useState<{ completed: number, total: number } | null>(null);
 
   useEffect(() => {
     // Check for stored location data
@@ -194,7 +205,7 @@ export default function ConsumerDashboardEnhanced() {
             <p className="text-xl md:text-2xl text-green-100 mb-8 max-w-3xl mx-auto">
               Your complete renovation planning toolkit designed specifically for homeowners
             </p>
-            
+
             {/* Key Benefits - 3 Column Layout to Match Pro */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
               <div className="text-center">
@@ -204,7 +215,7 @@ export default function ConsumerDashboardEnhanced() {
                 <h3 className="text-xl font-semibold text-white mb-3">Plan Smarter</h3>
                 <p className="text-green-100">— Explore project costs and timelines before you commit</p>
               </div>
-              
+
               <div className="text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
                   <DollarSign className="w-8 h-8 text-green-600" />
@@ -212,7 +223,7 @@ export default function ConsumerDashboardEnhanced() {
                 <h3 className="text-xl font-semibold text-white mb-3">Budget Confidently</h3>
                 <p className="text-green-100">— Compare contractor quotes and set realistic budgets</p>
               </div>
-              
+
               <div className="text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
                   <TrendingUp className="w-8 h-8 text-green-600" />
@@ -232,7 +243,7 @@ export default function ConsumerDashboardEnhanced() {
             <h1 className="text-2xl font-bold text-green-900 dark:text-green-100">Your Renovation Toolkit</h1>
             <ModeToggle />
           </div>
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {tools.map((tool) => (
               <div key={tool.id} className="h-full">
@@ -265,14 +276,12 @@ export default function ConsumerDashboardEnhanced() {
                   <div key={index} className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-600">
                     <span className="font-medium text-slate-900 dark:text-white">{item.material}</span>
                     <div className="flex items-center gap-2">
-                      <span className={`text-sm font-semibold ${
-                        item.trend === 'up' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
-                      }`}>
+                      <span className={`text-sm font-semibold ${item.trend === 'up' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
+                        }`}>
                         {item.change}
                       </span>
-                      <div className={`w-2 h-2 rounded-full ${
-                        item.trend === 'up' ? 'bg-red-500' : 'bg-green-500'
-                      }`}></div>
+                      <div className={`w-2 h-2 rounded-full ${item.trend === 'up' ? 'bg-red-500' : 'bg-green-500'
+                        }`}></div>
                     </div>
                   </div>
                 ))}
@@ -302,8 +311,8 @@ export default function ConsumerDashboardEnhanced() {
                       {userProgress.completed}/{userProgress.total}
                     </span>
                   </div>
-                  <Progress 
-                    value={(userProgress.completed / userProgress.total) * 100} 
+                  <Progress
+                    value={(userProgress.completed / userProgress.total) * 100}
                     className="h-3"
                   />
                   <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
@@ -317,7 +326,7 @@ export default function ConsumerDashboardEnhanced() {
                   <p className="text-slate-600 dark:text-slate-300 mb-4">
                     Start using our tools to track your renovation planning progress
                   </p>
-                  <Button 
+                  <Button
                     onClick={() => handleToolClick('/budget-planner')}
                     className="bg-green-600 hover:bg-green-700"
                   >
@@ -380,7 +389,7 @@ export default function ConsumerDashboardEnhanced() {
           />
         )}
       </div>
-      
+
       {/* Feedback Button */}
       <FeedbackButton toolName="Consumer Dashboard" />
     </div>

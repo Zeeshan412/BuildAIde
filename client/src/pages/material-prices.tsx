@@ -11,11 +11,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/queryClient";
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  Minus, 
-  RefreshCw, 
+import {
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  RefreshCw,
   DollarSign,
   Calendar,
   BarChart3,
@@ -85,7 +85,7 @@ export default function MaterialPrices() {
   const [materialSearchQuery, setMaterialSearchQuery] = useState("");
   const [materialLocation, setMaterialLocation] = useState("");
   const [searchResults, setSearchResults] = useState<MaterialSearchResult | null>(null);
-  const [aiDialog, setAiDialog] = useState<{open: boolean, material: MaterialPrice | null, response: string}>({
+  const [aiDialog, setAiDialog] = useState<{ open: boolean, material: MaterialPrice | null, response: string }>({
     open: false,
     material: null,
     response: ""
@@ -96,13 +96,12 @@ export default function MaterialPrices() {
 
   // Calculate 7-day price change delta
   const calculatePriceChange = (material: MaterialPrice) => {
-    const currentPrice = material.currentPrice;
-    const previousPrice = material.previousPrice;
-    const changePercent = ((currentPrice - previousPrice) / previousPrice) * 100;
-    
+    const currentPrice = material?.currentPrice;
+    const changePercent = material?.changePercent;
+
     return {
       changePercent: changePercent.toFixed(1),
-      changeAmount: (currentPrice - previousPrice).toFixed(2),
+      currentPrice: currentPrice.toFixed(2),
       isPositive: changePercent > 0,
       isNegative: changePercent < 0
     };
@@ -122,8 +121,8 @@ export default function MaterialPrices() {
   const { data: materialPrices = [], isLoading: pricesLoading, refetch: refetchPrices } = useQuery<MaterialPrice[]>({
     queryKey: ['material-prices'],
     queryFn: async () => {
-      const response = await apiRequest('GET','/api/material-prices',);
-    
+      const response = await apiRequest('GET', '/api/material-prices',);
+
       if (!response.ok) {
         throw new Error('Failed to fetch material prices');
       }
@@ -222,6 +221,18 @@ export default function MaterialPrices() {
 
   const { data: marketInsights, isLoading: insightsLoading, refetch: refetchInsights } = useQuery<MarketInsight>({
     queryKey: ['/api/material-insights'],
+    queryFn: async () => {
+      try {
+        const response = await apiRequest('GET', '/api/material-insights');
+        if (!response.ok) throw new Error('Failed to get material insights');
+
+        const resp = await response.json();
+        return resp;
+
+      } catch (error) {
+        console.log("🚀 ~ queryFn: ~ error:", error);
+      }
+    }
   });
 
   const categories = [
@@ -264,7 +275,7 @@ export default function MaterialPrices() {
   // Filter materials based on search query and category
   const filteredMaterials = materialPrices.filter((material) => {
     const matchesSearch = material.name.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     // More flexible category matching
     let matchesCategory = selectedCategory === "all";
     if (!matchesCategory) {
@@ -292,7 +303,7 @@ export default function MaterialPrices() {
           matchesCategory = materialCat === selectedCategory;
       }
     }
-    
+
     return matchesSearch && matchesCategory;
   });
 
@@ -366,7 +377,7 @@ export default function MaterialPrices() {
               />
             </div>
           </div>
-          <Button 
+          <Button
             onClick={handleMaterialSearch}
             disabled={!materialSearchQuery.trim() || materialSearchMutation.isPending}
             className="bg-blue-600 hover:bg-blue-700 text-white"
@@ -578,14 +589,14 @@ export default function MaterialPrices() {
           </CardContent>
         </Card>
       )}
-      
+
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="text-sm text-slate-500 flex items-center">
             <Calendar className="h-4 w-4 mr-1" />
             Last updated: {lastRefresh.toLocaleTimeString()}
           </div>
-          <Button 
+          <Button
             onClick={handleRefreshData}
             variant="outline"
             size="sm"
@@ -638,7 +649,7 @@ export default function MaterialPrices() {
               <h4 className="font-semibold text-blue-900 mb-2">Market Summary</h4>
               <p className="text-blue-800">{marketInsights.summary}</p>
             </div>
-            
+
             <div>
               <h4 className="font-semibold text-blue-900 mb-2">Price Forecast</h4>
               <p className="text-blue-800">{marketInsights.forecast}</p>
@@ -665,8 +676,8 @@ export default function MaterialPrices() {
       <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
         <TabsList className="grid grid-cols-6 lg:grid-cols-11 w-full">
           {categories.map((category) => (
-            <TabsTrigger 
-              key={category.id} 
+            <TabsTrigger
+              key={category.id}
               value={category.id}
               className="text-xs px-2"
             >
@@ -702,9 +713,9 @@ export default function MaterialPrices() {
                           const priceChange = calculatePriceChange(material);
                           return (
                             <>
-                              {getTrendIcon(material.trend)}
-                              <Badge 
-                                variant="secondary" 
+                              {/* {getTrendIcon(material.trend)} */}
+                              <Badge
+                                variant="secondary"
                                 className={`${getTrendColor(material.trend)} flex items-center gap-1`}
                               >
                                 {priceChange.isPositive && <TrendingUp className="h-3 w-3" />}
@@ -712,7 +723,7 @@ export default function MaterialPrices() {
                                 {priceChange.isPositive ? '+' : ''}{priceChange.changePercent}%
                               </Badge>
                               <span className="text-xs text-slate-500">
-                                (${priceChange.isPositive ? '+' : ''}{priceChange.changeAmount})
+                                (${priceChange.isPositive ? '+' : ''}{priceChange.currentPrice})
                               </span>
                             </>
                           );
@@ -763,7 +774,7 @@ export default function MaterialPrices() {
       <Alert>
         <AlertTriangle className="h-4 w-4" />
         <AlertDescription>
-          Material prices are automatically updated daily at 12:01 AM from multiple sources including FRED API, retail pricing, and industry indices. 
+          Material prices are automatically updated daily at 12:01 AM from multiple sources including FRED API, retail pricing, and industry indices.
           Significant price changes (greater than 5%) are highlighted for immediate attention.
         </AlertDescription>
       </Alert>

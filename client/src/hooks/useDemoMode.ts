@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 
 interface DemoStatus {
   isDemoMode: boolean;
@@ -16,6 +17,11 @@ export function useDemoMode() {
 
   const { data: demoStatus, isLoading } = useQuery<DemoStatus>({
     queryKey: ['/api/demo-status'],
+    queryFn: async () => {
+      const response = await apiRequest('POST', 'api/demo-status', {});
+      if (!response.ok) throw new Error('Failed to fetch demo status');
+      return response.json();
+    },
     refetchOnWindowFocus: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });

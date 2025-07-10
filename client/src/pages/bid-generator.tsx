@@ -13,111 +13,8 @@ import { FileText, Calendar, DollarSign, CheckCircle, Copy, Download, AlertTrian
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { BidData2, BidFormData, LaborItem, MaterialItem, PaymentMilestone } from "@/interfaces";
 
-interface LaborItem {
-  category: string;
-  hours: number;
-  rate: number;
-}
-
-interface MaterialItem {
-  type: string;
-  quantity: number;
-  specs: string;
-  cost: number;
-}
-
-interface PaymentMilestone {
-  description: string;
-  percentage: number;
-  amount: number;
-}
-
-interface BidFormData {
-  // Project Details & Context
-  projectType: string;
-  squareFootage: string;
-  yearBuilt: string;
-  currentCondition: string;
-  specialRequirements: string;
-
-  // Detailed Scope Breakdown
-  laborItems: LaborItem[];
-  materialItems: MaterialItem[];
-  equipmentRentals: string[];
-  permitRequirements: string[];
-  inspectionSchedule: string[];
-
-  // Enhanced Cost Structure
-  laborRates: { [key: string]: number };
-  materialMarkup: number;
-  equipmentCost: number;
-  permitFees: number;
-  overheadPercentage: number;
-  profitMargin: number;
-
-  // Risk & Complexity Factors
-  siteAccess: string;
-  weatherRisk: string;
-  structuralComplexity: number;
-  timelineConstraints: string;
-  specialSkills: string;
-
-  // Client & Business Details
-  clientName: string;
-  clientEmail: string;
-  clientPhone: string;
-  projectAddress: string;
-  companyName: string;
-  companyPhone: string;
-  companyEmail: string;
-  licenseInfo: string;
-  insuranceInfo: string;
-  warrantyTerms: string;
-
-  // Enhanced Payment Terms
-  paymentMilestones: PaymentMilestone[];
-  changeOrderTerms: string;
-  materialAllowances: string;
-  cleanupPolicy: string;
-  walkthroughChecklist: string;
-
-  // Professional Presentation
-  companyLogo: File | null;
-  customTerms: string;
-  projectReferences: string;
-  certifications: string;
-
-  // Basic form compatibility
-  projectTitle: string;
-  location: string;
-  projectScope: string;
-  estimatedCost: string;
-  timelineEstimate: string;
-  upfrontPercent: string;
-  midProjectPercent: string;
-  completionPercent: string;
-  legalLanguagePreference: string;
-}
-
-interface BidData {
-  projectTitle: string;
-  client: string;
-  scopeSummary: string;
-  estimatedCost: number;
-  timeline: string;
-  paymentTerms: string;
-  legalClauses: string[];
-  signatureBlock: string;
-  topInsight?: string;
-  totalBid?: number;
-  summaryMarkdown?: string;
-  lineItems?: any[];
-  paymentSchedule?: any[];
-  contractClauses?: any[];
-  warnings?: any[];
-  legalDisclaimer?: string;
-}
 
 export default function BidGenerator() {
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
@@ -192,7 +89,7 @@ export default function BidGenerator() {
     legalLanguagePreference: "formal"
   });
 
-  const [bidData, setBidData] = useState<BidData | null>(null);
+  const [bidData, setBidData] = useState<BidData2 | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
 

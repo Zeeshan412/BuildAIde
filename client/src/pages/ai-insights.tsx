@@ -21,44 +21,10 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 import FeedbackButton from "@/components/feedback-button";
+import { ChatInsight, FlipInsight, ScheduleInsight, TrendInsight } from "@/interfaces";
+import { mockChatInsights, mockFlipInsights, mockScheduleInsights, mockTrendInsights } from "@/mock-data";
 
-interface FlipInsight {
-  id: string;
-  propertyAddress: string;
-  roiPercentage: number;
-  estimatedProfit: number;
-  status: 'excellent' | 'good' | 'caution' | 'warning';
-  analyzedAt: string;
-  keyPoints: string[];
-}
 
-interface ScheduleInsight {
-  id: string;
-  projectName: string;
-  issueType: 'delay' | 'optimization' | 'conflict';
-  description: string;
-  impact: string;
-  suggestion: string;
-  detectedAt: string;
-}
-
-interface ChatInsight {
-  id: string;
-  question: string;
-  category: 'flip' | 'permits' | 'materials' | 'scheduling' | 'general';
-  frequency: number;
-  lastAsked: string;
-}
-
-interface TrendInsight {
-  id: string;
-  type: 'permit' | 'pricing' | 'market';
-  title: string;
-  description: string;
-  severity: 'low' | 'medium' | 'high';
-  trend: 'up' | 'down' | 'stable';
-  updatedAt: string;
-}
 
 export default function AIInsights() {
   const [location] = useLocation();
@@ -71,93 +37,6 @@ export default function AIInsights() {
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<string>('');
 
-  // Mock data for demo (in production, this would come from API calls)
-  const mockFlipInsights: FlipInsight[] = [
-    {
-      id: '1',
-      propertyAddress: '123 Oak Street, Chicago, IL',
-      roiPercentage: 34.5,
-      estimatedProfit: 85000,
-      status: 'excellent',
-      analyzedAt: '2024-01-27T10:30:00Z',
-      keyPoints: ['Below market purchase price', 'Strong ARV potential', 'Minimal permit requirements']
-    },
-    {
-      id: '2',
-      propertyAddress: '456 Maple Avenue, Evanston, IL',
-      roiPercentage: 12.3,
-      estimatedProfit: 22000,
-      status: 'caution',
-      analyzedAt: '2024-01-26T15:45:00Z',
-      keyPoints: ['Low margin deal', 'Extended holding costs', 'Competitive market']
-    }
-  ];
-
-  const mockScheduleInsights: ScheduleInsight[] = [
-    {
-      id: '1',
-      projectName: 'Kitchen Remodel - Lincoln Park',
-      issueType: 'delay',
-      description: 'Electrical inspection delayed due to permit backlog',
-      impact: '3-day project delay, $450 additional holding costs',
-      suggestion: 'Consider expedited permit service for future projects',
-      detectedAt: '2024-01-27T09:15:00Z'
-    },
-    {
-      id: '2',
-      projectName: 'Bathroom Renovation - Wicker Park',
-      issueType: 'optimization',
-      description: 'AI detected scheduling conflict between plumbing and flooring',
-      impact: 'Potential 2-day delay avoided',
-      suggestion: 'Reschedule flooring installation after plumbing inspection',
-      detectedAt: '2024-01-26T14:20:00Z'
-    }
-  ];
-
-  const mockChatInsights: ChatInsight[] = [
-    {
-      id: '1',
-      question: 'What permits do I need for kitchen renovation?',
-      category: 'permits',
-      frequency: 23,
-      lastAsked: '2024-01-27T11:30:00Z'
-    },
-    {
-      id: '2',
-      question: 'Best ROI renovation projects under $15K?',
-      category: 'flip',
-      frequency: 18,
-      lastAsked: '2024-01-27T10:15:00Z'
-    },
-    {
-      id: '3',
-      question: 'Current lumber pricing trends?',
-      category: 'materials',
-      frequency: 15,
-      lastAsked: '2024-01-26T16:45:00Z'
-    }
-  ];
-
-  const mockTrendInsights: TrendInsight[] = [
-    {
-      id: '1',
-      type: 'pricing',
-      title: 'Lumber Prices Rising',
-      description: 'Lumber costs up 8% this month, affecting renovation budgets',
-      severity: 'medium',
-      trend: 'up',
-      updatedAt: '2024-01-27T08:00:00Z'
-    },
-    {
-      id: '2',
-      type: 'permit',
-      title: 'Electrical Permit Delays',
-      description: 'Chicago electrical permits taking 15+ days vs normal 7-10 days',
-      severity: 'high',
-      trend: 'up',
-      updatedAt: '2024-01-26T12:00:00Z'
-    }
-  ];
 
   useEffect(() => {
     // Simulate loading insights

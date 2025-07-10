@@ -3,9 +3,9 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ModeToggle } from "@/components/mode-toggle";
-import { 
+import {
   Building,
-  Calculator, 
+  Calculator,
   CalendarCheck,
   FileText,
   Users,
@@ -191,7 +191,7 @@ export default function Sidebar({ currentMode, onModeChange }: SidebarProps) {
     <>
       {/* Mobile Overlay */}
       {!isCollapsed && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={() => setIsCollapsed(true)}
         />
@@ -204,10 +204,10 @@ export default function Sidebar({ currentMode, onModeChange }: SidebarProps) {
           <div className="flex items-center justify-between">
             {!isCollapsed && (
               <div className="flex items-center gap-2">
-                <Building className={`w-6 h-6 ${currentMode === 'pro' ? 'text-blue-600' : 'text-green-600'}`} />
-                <span className="font-bold text-slate-900">BuildAIde</span>
-                <Badge 
-                  variant={currentMode === 'pro' ? 'default' : 'secondary'} 
+                < Building className={`w-6 h-6 ${currentMode === 'pro' ? 'text-blue-600' : 'text-green-600'}`} />
+                <a href="/" className="font-bold text-slate-900">BuildAIde</a>
+                <Badge
+                  variant={currentMode === 'pro' ? 'default' : 'secondary'}
                   className={`text-xs ${currentMode === 'pro' ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'}`}
                 >
                   {currentMode === 'pro' ? '🔧 Pro Tools' : '🏠 Homeowner'}
@@ -226,14 +226,13 @@ export default function Sidebar({ currentMode, onModeChange }: SidebarProps) {
         </div>
 
         {/* Navigation */}
-        <div className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-track-slate-100 scrollbar-thumb-slate-300 hover:scrollbar-thumb-slate-400" 
-             onWheel={(e) => e.stopPropagation()}>
+        <div className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-track-slate-100 scrollbar-thumb-slate-300 hover:scrollbar-thumb-slate-400"
+          onWheel={(e) => e.stopPropagation()}>
           {!isCollapsed && (
-            <div className={`text-xs font-medium uppercase tracking-wide mb-4 px-3 py-2 rounded-md ${
-              currentMode === 'pro' 
-                ? 'text-blue-700 bg-blue-100' 
-                : 'text-green-700 bg-green-100'
-            }`}>
+            <div className={`text-xs font-medium uppercase tracking-wide mb-4 px-3 py-2 rounded-md ${currentMode === 'pro'
+              ? 'text-blue-700 bg-blue-100'
+              : 'text-green-700 bg-green-100'
+              }`}>
               {currentMode === 'pro' ? '🔧 Contractor Tools' : '🏠 Homeowner Tools'}
             </div>
           )}
@@ -243,13 +242,12 @@ export default function Sidebar({ currentMode, onModeChange }: SidebarProps) {
                 key={tool.id}
                 onClick={() => handleToolClick(tool.href)}
                 title={isCollapsed ? tool.title : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${
-                  isActiveTool(tool.href)
-                    ? currentMode === 'pro' 
-                      ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                      : 'bg-green-50 text-green-700 border border-green-200'
-                    : 'text-slate-600 hover:bg-slate-50'
-                }`}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${isActiveTool(tool.href)
+                  ? currentMode === 'pro'
+                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                    : 'bg-green-50 text-green-700 border border-green-200'
+                  : 'text-slate-600 hover:bg-slate-50'
+                  }`}
               >
                 <div className="flex-shrink-0">
                   {isCollapsed ? (
@@ -346,10 +344,11 @@ export default function Sidebar({ currentMode, onModeChange }: SidebarProps) {
             </div>
           )}
         </div>
-      </div>
+      </div >
 
       {/* Main Content Spacer */}
-      <div className={`${sidebarWidth} flex-shrink-0`} />
+      < div className={`${sidebarWidth} flex-shrink-0`
+      } />
     </>
   );
 }

@@ -32,14 +32,17 @@ export default function AIClientEmailGenerator({ estimateData, onEmailGenerated 
       const response = await apiRequest("POST", "/api/generate-client-email", {
         estimateData: estimateData
       });
-      
-      const emailContent = response.email || response.content || "Unable to generate email content.";
+
+      if (!response.ok) throw new Error('Failed to generate client email');
+      const resp = await response.json();
+
+      const emailContent = resp.email || resp.content || "Unable to generate email content.";
       setGeneratedEmail(emailContent);
-      
+
       if (onEmailGenerated) {
         onEmailGenerated(emailContent);
       }
-      
+
       toast({
         title: "Email Generated!",
         description: "Professional client email ready to send.",
@@ -64,7 +67,7 @@ export default function AIClientEmailGenerator({ estimateData, onEmailGenerated 
         title: "Copied!",
         description: "Email content copied to clipboard.",
       });
-      
+
       // Reset the copied state after 2 seconds
       setTimeout(() => setIsCopied(false), 2000);
     } catch (error) {
@@ -90,7 +93,7 @@ export default function AIClientEmailGenerator({ estimateData, onEmailGenerated 
             <p className="text-slate-600 mb-4">
               Generate a professional email to send this estimate to your client.
             </p>
-            <Button 
+            <Button
               onClick={generateClientEmail}
               disabled={isGenerating}
               className="bg-blue-600 hover:bg-blue-700"
@@ -121,9 +124,9 @@ export default function AIClientEmailGenerator({ estimateData, onEmailGenerated 
                 placeholder="Email content will appear here..."
               />
             </div>
-            
+
             <div className="flex gap-2">
-              <Button 
+              <Button
                 onClick={copyToClipboard}
                 variant="outline"
                 className="flex-1"
@@ -140,8 +143,8 @@ export default function AIClientEmailGenerator({ estimateData, onEmailGenerated 
                   </>
                 )}
               </Button>
-              
-              <Button 
+
+              <Button
                 onClick={generateClientEmail}
                 disabled={isGenerating}
                 variant="outline"
@@ -153,7 +156,7 @@ export default function AIClientEmailGenerator({ estimateData, onEmailGenerated 
                 )}
               </Button>
             </div>
-            
+
             <div className="p-3 bg-blue-100 rounded-lg border border-blue-200">
               <p className="text-sm text-blue-800">
                 💡 You can edit the email content above before copying. The AI generates a professional starting point that you can customize as needed.

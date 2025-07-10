@@ -7,56 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Copy, Send, Bot, FileText, Mail, Download, History, Lightbulb } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-
-interface ChatMessage {
-  id: string;
-  question: string;
-  answer: string;
-  timestamp: Date;
-}
-
-const predefinedPrompts = [
-  {
-    icon: "📄",
-    text: "Add payment clause to contract",
-    prompt: "Write a professional payment clause for construction contracts that protects the contractor while being fair to clients. Include progress payment schedule, terms, and late payment policies."
-  },
-  {
-    icon: "⏳",
-    text: "Client delay response template",
-    prompt: "Create a professional email template to send to clients when project delays are caused by client decisions or approvals. Maintain professionalism while clearly communicating timeline impacts."
-  },
-  {
-    icon: "📐",
-    text: "Ideal profit margin for kitchen remodel?",
-    prompt: "What's the ideal profit margin for kitchen remodeling projects? Consider material costs, labor complexity, project timeline, and market positioning for residential contractors."
-  },
-  {
-    icon: "🛠",
-    text: "Why is this estimate so high?",
-    prompt: "Analyze why a construction estimate might be higher than expected. Consider factors like material costs, labor rates, timeline constraints, site conditions, and market conditions. Provide practical advice on how to communicate value to clients."
-  },
-  {
-    icon: "💬",
-    text: "Follow up with a client who hasn't replied to an estimate",
-    prompt: "Write a professional follow-up email template for clients who haven't responded to a construction estimate. Strike a balance between being persistent and respectful, and include a call to action."
-  },
-  {
-    icon: "🧑‍🔧",
-    text: "What permits do I need for a basement renovation in Maryland?",
-    prompt: "List the typical permits required for basement renovations in Maryland. Include building permits, electrical permits, plumbing permits, and any special considerations for basement conversions or finishing work."
-  },
-  {
-    icon: "🔁",
-    text: "Write a change order request for additional demo work",
-    prompt: "Create a professional change order template for additional demolition work discovered during a project. Include cost justification, timeline impact, and clear language that protects the contractor while being fair to the client."
-  },
-  {
-    icon: "📋",
-    text: "Make a punch list for a bathroom remodel",
-    prompt: "Generate a comprehensive punch list template for bathroom remodel projects. Include common items that need final touches, quality checks, and items clients typically notice during final walkthrough."
-  }
-];
+import { ChatMessage } from "@/interfaces/ai-assistant";
 
 export default function AIAssistant() {
   const [input, setInput] = useState("");

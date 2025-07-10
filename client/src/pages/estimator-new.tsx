@@ -40,7 +40,6 @@ export default function Estimator() {
   const [finalEstimate, setFinalEstimate] = useState<any>(null);
   
   // Debug logging for finalEstimate state
-  console.log("Current finalEstimate state:", finalEstimate);
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [lastCreatedEstimate, setLastCreatedEstimate] = useState<any>(null);
   const [spenceBotOpen, setSpenceBotOpen] = useState(false);

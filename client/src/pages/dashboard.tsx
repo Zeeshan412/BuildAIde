@@ -10,6 +10,7 @@ import DemoModeBanner from "@/components/demo-mode-banner";
 import { useDemoMode } from "@/hooks/useDemoMode";
 import ToolCard from "@/components/tool-card";
 import ProMarketInsights from "@/components/pro-market-insights";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -116,55 +117,107 @@ export default function Dashboard() {
       isNew: true
     }
   ];
-  
+
   const { data: stats, isLoading } = useQuery({
     queryKey: ["/api/stats"],
+    queryFn: async () => {
+      try {
+        const resp = await apiRequest('GET', '/api/stats');
+        if (!resp.ok) throw Error('Failed to get stats');
+        const result = await resp.json();
+        return result
+      } catch (error) {
+        console.log("🚀 ~ queryFn: ~ error:", error)
+
+      }
+    }
   });
 
   const { data: estimates } = useQuery({
     queryKey: ["/api/estimates"],
-  });
+    queryFn: async () => {
+      try {
+        const resp = await apiRequest('GET', '/api/estimates');
+        if (!resp.ok) throw Error('Failed to get estimates');
+        const result = await resp.json();
+        return result
+      } catch (error) {
+        console.log("🚀 ~ queryFn: ~ error:", error)
+
+      }
+    }
+  })
 
   const { data: schedules } = useQuery({
     queryKey: ["/api/schedules"],
+    queryFn: async () => {
+      try {
+        const resp = await apiRequest('GET', '/api/schedules');
+        if (!resp.ok) throw Error('Failed to get schedules');
+        const result = await resp.json();
+        return result
+      } catch (error) {
+        console.log("🚀 ~ queryFn: ~ error:", error)
+      }
+    }
   });
 
   const { data: materialPrices } = useQuery({
     queryKey: ["/api/material-prices"],
+    queryFn: async () => {
+      try {
+        const resp = await apiRequest('GET', '/api/material-prices');
+        if (!resp.ok) throw Error('Failed to get schedules');
+        const result = await resp.json();
+        return result
+      } catch (error) {
+        console.log("🚀 ~ queryFn: ~ error:", error)
+      }
+    }
   });
 
   const { data: realEstateListings } = useQuery({
     queryKey: ["/api/real-estate-listings"],
+    queryFn: async () => {
+      try {
+        const resp = await apiRequest('POST', '/api/real-estate-listings', {});
+        if (!resp.ok) throw Error('Failed to get real estate listings');
+        const result = await resp.json();
+        return result
+      } catch (error) {
+        console.log("🚀 ~ queryFn: ~ error:", error)
+      }
+    }
   });
 
   // Calculate business metrics
   const activeProjects = schedules?.filter(s => s.status === 'In Progress')?.length || 0;
-  
+
   const getNextProjectEndDate = () => {
     if (!schedules || !Array.isArray(schedules)) return null;
     const activeProjects = schedules.filter(s => s.status === 'In Progress');
     if (activeProjects.length === 0) return null;
-    
+
     const nextEndDate = activeProjects
       .map(p => new Date(p.endDate))
       .sort((a, b) => a.getTime() - b.getTime())[0];
-    
+
     return nextEndDate;
   };
 
   const calculateMaterialTrend = () => {
     if (!materialPrices || !Array.isArray(materialPrices)) return 0;
-    
+
     const totalChange = materialPrices.reduce((sum, material) => {
       return sum + (material.changePercent || 0);
     }, 0);
-    
+
     return materialPrices.length > 0 ? (totalChange / materialPrices.length).toFixed(1) : 0;
   };
 
   const getRecentFlipRecommendations = () => {
     if (!realEstateListings || !Array.isArray(realEstateListings)) return [];
-    
+
     return realEstateListings
       .filter(listing => listing.aiSummary)
       .slice(0, 3)
@@ -235,7 +288,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
       {/* Demo Mode Banner */}
       {isDemoMode && bannerVisible && (
-        <DemoModeBanner 
+        <DemoModeBanner
           onDismiss={dismissBanner}
           message="You're in demo mode. Try all features risk-free!"
         />
@@ -251,7 +304,7 @@ export default function Dashboard() {
             <p className="text-xl md:text-2xl text-blue-100 mb-8 max-w-3xl mx-auto">
               Smart project management, scheduling, and quoting for construction professionals
             </p>
-            
+
             {/* Key Benefits - 3 Column Layout to Match Consumer */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
               <div className="text-center">
@@ -261,7 +314,7 @@ export default function Dashboard() {
                 <h3 className="text-xl font-semibold text-white mb-3">Estimate Smarter</h3>
                 <p className="text-blue-100">— Fast & reliable project estimates</p>
               </div>
-              
+
               <div className="text-center">
                 <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
                   <Calendar className="w-8 h-8 text-blue-600" />
@@ -269,7 +322,7 @@ export default function Dashboard() {
                 <h3 className="text-xl font-semibold text-white mb-3">Schedule Confidently</h3>
                 <p className="text-blue-100">— Visual timelines + crew assignments</p>
               </div>
-              
+
               <div className="text-center">
                 <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
                   <Activity className="w-8 h-8 text-blue-600" />
@@ -290,7 +343,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-bold text-blue-900 dark:text-blue-100">Professional Construction Tools</h1>
             </div>
-            
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {proTools.map((tool) => (
                 <div key={tool.id} className="h-full">
@@ -312,7 +365,7 @@ export default function Dashboard() {
         <div className="text-center mb-8">
           <div className="inline-flex flex-col items-center space-y-4 p-6 bg-white rounded-xl shadow-lg border border-slate-200">
             <div className="text-sm font-medium text-slate-600 mb-2">Need simpler tools?</div>
-            <Button 
+            <Button
               onClick={() => setLocation("/consumer")}
               size="lg"
               className="bg-green-600 hover:bg-green-700 text-white font-semibold px-8 py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
