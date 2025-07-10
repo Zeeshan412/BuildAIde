@@ -49,7 +49,8 @@ export const updateScheduledProjectStatus = async (req: Request, res: Response) 
 
         const projectIndex = mockScheduledProjects.findIndex(p => p.id === id);
         if (projectIndex === -1) {
-            return res.status(404).json({ error: 'Project not found' });
+            res.status(404).json({ error: 'Project not found' });
+            return
         }
 
         mockScheduledProjects[projectIndex] = {
@@ -74,7 +75,8 @@ export const deleteScheduledProject = async (req: Request, res: Response) => {
         const projectIndex = mockScheduledProjects.findIndex(p => p.id === id);
 
         if (projectIndex === -1) {
-            return res.status(404).json({ error: 'Project not found' });
+            res.status(404).json({ error: 'Project not found' });
+            return
         }
 
         mockScheduledProjects.splice(projectIndex, 1);

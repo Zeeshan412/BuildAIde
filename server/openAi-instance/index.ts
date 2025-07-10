@@ -8,10 +8,10 @@ export const openaiInstance = async ({ messages, formatJSON = true }: { messages
         model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: messages,
         temperature: 0.2,
-        response_format: { type: formatJSON ? "json_object" : "text" }
+        response_format: { type: formatJSON ? "json_object" : "text" },
     });
 
-    const result = formatJSON ? JSON.parse(response.choices[0].message.content || '{}'):response.choices[0].message.content;
+    const result = formatJSON ? JSON.parse(response.choices[0].message.content || '{}') : response.choices[0].message.content;
     return result;
 
 }

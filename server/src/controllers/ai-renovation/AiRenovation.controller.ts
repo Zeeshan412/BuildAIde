@@ -51,7 +51,8 @@ Keep recommendations practical and actionable.`
         if (!response.ok) {
             const errorText = await response.text();
             console.error(`OpenAI API error: ${response.status} - ${errorText}`);
-            return res.json({ error: 'Unable to generate recommendations', recommendations: 'Please try again later.' });
+            res.json({ error: 'Unable to generate recommendations', recommendations: 'Please try again later.' });
+            return
         }
 
         const data = await response.json();
@@ -75,7 +76,8 @@ export const homeOwnerChatHandler = async (req: Request, res: Response) => {
         const { question } = req.body;
 
         if (!question || question.trim().length === 0) {
-            return res.json({ error: 'Question is required', response: 'Please provide a question about your renovation project.' });
+            res.json({ error: 'Question is required', response: 'Please provide a question about your renovation project.' });
+            return
         }
 
         const response = await fetch(openaiUrl, {
@@ -119,7 +121,8 @@ Keep responses friendly but professional, like a trusted contractor who's seen i
         if (!response.ok) {
             const errorText = await response.text();
             console.error(`OpenAI API error: ${response.status} - ${errorText}`);
-            return res.json({ error: 'Unable to process chat message', response: 'I apologize, but I\'m having trouble right now. Please try again later.' });
+            res.json({ error: 'Unable to process chat message', response: 'I apologize, but I\'m having trouble right now. Please try again later.' });
+            return
         }
 
         const data = await response.json();
@@ -161,7 +164,8 @@ export const AIOpinionHandler = async (req: Request, res: Response) => {
         const { topic, insightData } = req.body;
 
         if (!topic || !insightData) {
-            return res.status(400).json({ error: 'Topic and insight data are required' });
+            res.status(400).json({ error: 'Topic and insight data are required' });
+            return
         }
 
         // Generate AI opinion using GPT-4o
@@ -239,7 +243,8 @@ export const exprertHomeOwnerChatHandler = async (req: Request, res: Response) =
         const { question } = req.body;
 
         if (!question || question.trim().length === 0) {
-            return res.status(400).json({ error: 'Question is required' });
+            res.status(400).json({ error: 'Question is required' });
+            return
         }
 
         const response = await fetch(openaiUrl, {
@@ -351,7 +356,8 @@ export const analyzeQuotesHandler = async (req: Request, res: Response) => {
         const { quotes } = req.body;
 
         if (!quotes || quotes.length < 2) {
-            return res.status(400).json({ error: "Need at least 2 quotes to compare" });
+            res.status(400).json({ error: "Need at least 2 quotes to compare" });
+            return
         }
 
         const prompt = `You are a friendly home renovation advisor helping a homeowner compare contractor quotes. Analyze these quotes and provide helpful insights in simple, encouraging language.

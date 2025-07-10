@@ -56,21 +56,57 @@ export const schedules = pgTable("schedules", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertEstimateSchema = createInsertSchema(estimates).omit({
-  id: true,
-  createdAt: true,
-}).extend({
-  timeline: z.string().min(1, "Timeline is required"),
-  description: z.string().min(1, "Description is required"),
-  materials: z.string().optional(),
-  laborWorkers: z.number().min(1, "At least 1 worker required").optional(),
-  laborHours: z.number().min(1, "Labor hours required").optional(),
-  laborRate: z.number().min(1, "Labor rate required").optional(),
-  tradeType: z.string().optional(),
-  demolitionRequired: z.boolean().optional(),
-  permitNeeded: z.boolean().optional(),
-  siteAccess: z.string().optional(),
-  timelineSensitivity: z.string().optional(),
+// export const insertEstimateSchema = createInsertSchema(estimates).omit({
+//   id: true,
+//   createdAt: true,
+// }).extend({
+//   timeline: z.string().min(1, "Timeline is required"),
+//   description: z.string().min(1, "Description is required"),
+//   materials: z.string().optional(),
+//   laborWorkers: z.number().min(1, "At least 1 worker required").optional(),
+//   laborHours: z.number().min(1, "Labor hours required").optional(),
+//   laborRate: z.number().min(1, "Labor rate required").optional(),
+//   tradeType: z.string().optional(),
+//   demolitionRequired: z.boolean().optional(),
+//   permitNeeded: z.boolean().optional(),
+//   siteAccess: z.string().optional(),
+//   timelineSensitivity: z.string().optional(),
+// });
+
+
+
+export const insertEstimateSchema = z.object({
+  projectName: z.string(),
+  clientName: z.string(),
+  projectAddress: z.string(),
+  projectType: z.string(),
+  squareFootage: z.number(),
+  materialQuality: z.string().optional(),
+  timeline: z.string(),
+  laborWorkers: z.number().int(),
+  laborHours: z.number(),
+  laborRate: z.number(),
+  equipmentCost: z.number(),
+  overheadCost: z.number(),
+  scopeDetails: z.string(),
+  estimatedTimeline: z.string(),
+  laborAvailability: z.string().optional(),
+  structuralChange: z.boolean(),
+  electricalWork: z.boolean(),
+  plumbingWork: z.boolean(),
+  budgetRange: z.number(),
+  priority: z.string().optional(),
+  existingConditions: z.string().optional(),
+  financingType: z.string().optional(),
+  clientType: z.string().optional(),
+  preferredVendors: z.string().optional(),
+  area: z.number(),
+  description: z.string(),
+  materialCost: z.number(),
+  laborCost: z.number(),
+  permitCost: z.number(),
+  softCosts: z.number(),
+  estimatedCost: z.number(),
 });
 
 export const insertScheduleSchema = createInsertSchema(schedules).omit({

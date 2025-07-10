@@ -11,12 +11,9 @@
     "outDir": "dist",
     "baseUrl": ".",
     "paths": {
-      "@server/*": ["./server/src/*"]
+      "@server/*": ["./src/*"]
     }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"],
-   "paths": {
-      "@server/*":["./server/src/*"]
-    }
 }

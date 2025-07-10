@@ -7,7 +7,13 @@ import OpenAI from 'openai';
 export const getFlipOpinionHandler = async (req: Request, res: Response) => {
     try {
         const { listing } = req.body;
-        if (!listing) return res.status(400).json({ error: "Listing data is required" });
+        if (!listing) {
+
+            res.status(400).json({ error: "Listing data is required" });
+            return;
+
+
+        }
 
         const { existsSync, readFileSync, writeFileSync } = await import('fs');
         const { join } = await import('path');
@@ -27,12 +33,13 @@ export const getFlipOpinionHandler = async (req: Request, res: Response) => {
             console.log(`Cache hit for listing ${listing.id}`);
             const idx = mockListings.findIndex(l => l.id === listing.id);
             if (idx !== -1) (mockListings[idx] as any).aiSummary = cache[cacheKey].response;
-            return res.json({
+            res.json({
                 success: true,
                 message: "AI Flip Opinion retrieved from cache",
                 flipOpinion: cache[cacheKey].response,
                 cached: true
             });
+            return
         }
 
         console.log(`Cache miss for listing ${listing.id}, generating new response`);
@@ -103,8 +110,11 @@ At $${pricePerSqft}/sqft, this property ... ${listing.bathrooms < 2 ? 'Limited b
 export const submitFlipFeedbackHandler = async (req: Request, res: Response) => {
     try {
         const data = req.body;
-        if (!data.listingId || !data.listingAddress)
-            return res.status(400).json({ error: "Listing ID and address are required" });
+        if (!data.listingId || !data.listingAddress) {
+            res.status(400).json({ error: "Listing ID and address are required" });
+            return
+        }
+
 
         const feedback = {
             id: `feedback_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -186,7 +196,8 @@ export const generateFlipScoreHandler = async (req: Request, res: Response) => {
         const { property } = req.body;
 
         if (!property) {
-            return res.status(400).json({ error: "Property data is required" });
+            res.status(400).json({ error: "Property data is required" });
+            return
         }
 
         const prompt = `You are an expert real estate investment analyst. Analyze this property for house flipping potential and provide a score from 1-10 (10 being excellent).

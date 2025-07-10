@@ -192,7 +192,8 @@ export const generateLeadStrategiesHandler = async (req: Request, res: Response)
         const { location, serviceType, budget, timeframe, targetAudience } = req.body;
 
         if (!location || !serviceType) {
-            return res.status(400).json({ error: "Location and service type are required" });
+            res.status(400).json({ error: "Location and service type are required" });
+            return;
         }
 
         const strategies = await generateLeadStrategies({
@@ -216,7 +217,8 @@ export const compareSubcontractorsHandler = async (req: Request, res: Response) 
         const { subA, subB, subC, projectRequirements } = req.body;
 
         if (!subA || !subB || !projectRequirements) {
-            return res.status(400).json({ error: "subA, subB, and projectRequirements are required" });
+            res.status(400).json({ error: "subA, subB, and projectRequirements are required" });
+            return
         }
 
         // Validate subcontractor data
@@ -254,7 +256,8 @@ export const analyzeMaterialCostsHandler = async (req: Request, res: Response) =
         const { items, budget } = req.body;
 
         if (!items || !Array.isArray(items) || items.length === 0) {
-            return res.status(400).json({ error: "Items array is required" });
+            res.status(400).json({ error: "Items array is required" });
+            return;
         }
 
         // Validate items structure
@@ -267,7 +270,8 @@ export const analyzeMaterialCostsHandler = async (req: Request, res: Response) =
         );
 
         if (validItems.length === 0) {
-            return res.status(400).json({ error: "No valid items found" });
+            res.status(400).json({ error: "No valid items found" });
+            return
         }
 
         const analysis = await analyzeMaterialCosts({
@@ -288,14 +292,16 @@ export const assessProjectRisksHandler = async (req: Request, res: Response) => 
         const { projectType, scopeDetails, location, budget, timeline } = req.body;
 
         if (!projectType || !scopeDetails || !location || !budget || !timeline) {
-            return res.status(400).json({
+            res.status(400).json({
                 error: "projectType, scopeDetails, location, budget, and timeline are required"
             });
+            return
         }
 
         const budgetNumber = parseFloat(budget);
         if (isNaN(budgetNumber) || budgetNumber <= 0) {
-            return res.status(400).json({ error: "Budget must be a valid positive number" });
+            res.status(400).json({ error: "Budget must be a valid positive number" });
+            return
         }
 
         const riskAssessment = await assessProjectRisks({
@@ -318,9 +324,10 @@ export const generateProjectTimelineHandler = async (req: Request, res: Response
         const { projectType, size, startDate, majorTasks } = req.body;
 
         if (!projectType || !size || !startDate) {
-            return res.status(400).json({
+            res.status(400).json({
                 error: "projectType, size, and startDate are required"
             });
+            return
         }
 
         const tasksArray = Array.isArray(majorTasks) ? majorTasks : [];
@@ -345,9 +352,11 @@ export const generateBudgetPlanHandler = async (req: Request, res: Response) => 
         const { monthlyIncome, monthlyExpenses, renovationGoal, timeframe } = req.body;
 
         if (!monthlyIncome || !monthlyExpenses || !renovationGoal || !timeframe) {
-            return res.status(400).json({
+            res.status(400).json({
                 error: "monthlyIncome, monthlyExpenses, renovationGoal, and timeframe are required"
             });
+
+            return
         }
 
         const income = parseFloat(monthlyIncome);
@@ -356,11 +365,13 @@ export const generateBudgetPlanHandler = async (req: Request, res: Response) => 
         const months = parseInt(timeframe);
 
         if (isNaN(income) || isNaN(expenses) || isNaN(goal) || isNaN(months)) {
-            return res.status(400).json({ error: "All financial values must be valid numbers" });
+            res.status(400).json({ error: "All financial values must be valid numbers" });
+            return
         }
 
         if (income <= 0 || expenses < 0 || goal <= 0 || months <= 0) {
-            return res.status(400).json({ error: "All values must be positive numbers" });
+            res.status(400).json({ error: "All values must be positive numbers" });
+            return
         }
 
         const budgetPlan = await generateBudgetPlan({
@@ -384,7 +395,8 @@ export const calculateFlipROIHandler = async (req: Request, res: Response) => {
         const { purchasePrice, renovationCost, expectedSalePrice, holdingCost, sellingCosts, additionalExpenses } = req.body;
 
         if (!purchasePrice || !renovationCost || !expectedSalePrice || !holdingCost || !sellingCosts) {
-            return res.status(400).json({ error: "purchasePrice, renovationCost, expectedSalePrice, holdingCost, and sellingCosts are required" });
+            res.status(400).json({ error: "purchasePrice, renovationCost, expectedSalePrice, holdingCost, and sellingCosts are required" });
+            return
         }
 
         const roiAnalysis = await calculateFlipROI({
@@ -408,7 +420,8 @@ export const researchPermitsHandler = async (req: Request, res: Response) => {
         const { projectDescription, projectLocation } = req.body;
 
         if (!projectDescription || !projectLocation) {
-            return res.status(400).json({ error: "projectDescription and projectLocation are required" });
+            res.status(400).json({ error: "projectDescription and projectLocation are required" });
+            return
         }
 
         const permitResearch = await researchPermits({
@@ -428,7 +441,8 @@ export const homeownerChatHandler = async (req: Request, res: Response) => {
         const { userQuestion, context } = req.body;
 
         if (!userQuestion || typeof userQuestion !== "string") {
-            return res.status(400).json({ error: "userQuestion is required and must be a string" });
+            res.status(400).json({ error: "userQuestion is required and must be a string" });
+            return
         }
 
         let validatedContext;
@@ -458,7 +472,8 @@ export const generateProjectEstimateHandler = async (req: Request, res: Response
         const timeline = parseInt(timelineMonths) || 6;
 
         if (!projectType || !buildingType || !location || !squareFeet || !scopeOfWork || !qualityLevel || isNaN(sqft) || sqft <= 0) {
-            return res.status(400).json({ error: "Missing or invalid required fields" });
+            res.status(400).json({ error: "Missing or invalid required fields" });
+            return
         }
 
         const estimate = await generateProjectEstimate({
@@ -486,7 +501,8 @@ export const generateBidHandler = async (req: Request, res: Response) => {
 
         const cost = parseFloat(estimatedCost);
         if (!clientName || !projectTitle || !location || !projectScope || !estimatedCost || isNaN(cost) || cost <= 0) {
-            return res.status(400).json({ error: "Missing or invalid required fields" });
+            res.status(400).json({ error: "Missing or invalid required fields" });
+            return
         }
 
         const bid = await generateBid({
@@ -512,7 +528,8 @@ export const constructionAssistantHandler = async (req: Request, res: Response) 
         const { question, projectContext, buildingCodeReference } = req.body;
 
         if (!question || !projectContext) {
-            return res.status(400).json({ error: "question and projectContext are required" });
+            res.status(400).json({ error: "question and projectContext are required" });
+            return
         }
 
         const assistance = await constructionAssistant({
@@ -564,7 +581,8 @@ export const getAIFlipOpinionHandler = async (req: Request, res: Response) => {
         const { address, zipCode, price, squareFootage, bedrooms, bathrooms, daysOnMarket, description, projectType, yearBuilt } = req.body;
 
         if (!address || !price) {
-            return res.status(400).json({ error: "Address and price are required for flip analysis" });
+            res.status(400).json({ error: "Address and price are required for flip analysis" });
+            return
         }
 
         const flipOpinion = await getAIFlipOpinion({
@@ -593,7 +611,8 @@ export const marketInsightsHandler = async (req: Request, res: Response) => {
         const { zipCode } = req.body;
 
         if (!zipCode || zipCode.length !== 5) {
-            return res.status(400).json({ error: "Valid 5-digit ZIP code is required" });
+            res.status(400).json({ error: "Valid 5-digit ZIP code is required" });
+            return
         }
 
         const cacheDir = path.join(__dirname, 'cache');
@@ -614,7 +633,8 @@ export const marketInsightsHandler = async (req: Request, res: Response) => {
                 // Check if cached data is less than 7 days old
                 const oneWeekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
                 if (cachedData.cacheTimestamp > oneWeekAgo) {
-                    return res.json(cachedData);
+                    res.json(cachedData);
+                    return
                 }
             } catch (error) {
                 console.log('Invalid cache file, will regenerate');
@@ -644,7 +664,8 @@ export const analyzePropertyUrlHandler = async (req: Request, res: Response) => 
         const { url, isConsumerMode } = req.body;
 
         if (!url || !url.trim()) {
-            return res.status(400).json({ error: "Property URL is required" });
+            res.status(400).json({ error: "Property URL is required" });
+            return
         }
 
         // Use AI to analyze the property URL and extract information
@@ -663,7 +684,8 @@ export const aiAssistantHandler = async (req: Request, res: Response) => {
         const { message, context } = req.body;
 
         if (!message) {
-            return res.status(400).json({ error: "Message is required" });
+            res.status(400).json({ error: "Message is required" });
+            return
         }
 
         const OpenAI = (await import("openai")).default;
@@ -698,7 +720,8 @@ export const aiAssistantHandler = async (req: Request, res: Response) => {
         console.error("Error in AI assistant:", error);
 
         if (typeof error?.message === 'string' && error.message.toLowerCase().includes('timeout')) {
-            return res.status(504).json({ error: "AI assistant timed out. Please try again." });
+            res.status(504).json({ error: "AI assistant timed out. Please try again." });
+            return
         }
 
         res.status(500).json({ error: "Failed to get AI response" });
@@ -711,7 +734,8 @@ export const materialSearchHandler = async (req: Request, res: Response) => {
         const { materialName, location } = req.body;
 
         if (!materialName) {
-            return res.status(400).json({ error: "Material name is required" });
+            res.status(400).json({ error: "Material name is required" });
+            return
         }
 
         console.log(`Priority API handler: POST /material-search for "${materialName}"`);
@@ -791,7 +815,8 @@ export const materialAdviceHandler = async (req: Request, res: Response) => {
         const { materialName, category, currentPrice, trend, changePercent } = req.body;
 
         if (!materialName) {
-            return res.status(400).json({ error: "Material name is required" });
+            res.status(400).json({ error: "Material name is required" });
+            return
         }
 
         const prompt = `You are a construction materials expert. Provide detailed advice about ${materialName} for a home remodeling project.
@@ -851,7 +876,8 @@ export const optimizeScheduleHandler = async (req: Request, res: Response) => {
         const { tasks, projectDeadline } = req.body;
 
         if (!tasks || !Array.isArray(tasks)) {
-            return res.status(400).json({ error: "Tasks array is required" });
+            res.status(400).json({ error: "Tasks array is required" });
+            return
         }
 
         const prompt = `You are a construction project management expert. Analyze this task list and provide optimization recommendations.
@@ -939,7 +965,8 @@ export const improveBidTextHandler = async (req: Request, res: Response) => {
         const { text, section, improvementType } = req.body;
 
         if (!text || !section) {
-            return res.status(400).json({ error: "Text and section are required" });
+            res.status(400).json({ error: "Text and section are required" });
+            return
         }
 
         let prompt = "";
@@ -1031,7 +1058,8 @@ export const findBestContractorHandler = async (req: Request, res: Response) => 
         const { trade, zipCode, contractors } = req.body;
 
         if (!trade || !zipCode || !contractors) {
-            return res.status(400).json({ error: "Trade, ZIP code, and contractors list are required" });
+            res.status(400).json({ error: "Trade, ZIP code, and contractors list are required" });
+            return
         }
 
         const prompt = `You are an expert construction project manager. Analyze these subcontractors and recommend the best match for a ${trade} project in ZIP code ${zipCode}.
@@ -1105,7 +1133,8 @@ export const permitApplicationGuidanceHandler = async (req: Request, res: Respon
         const { city, projectType, permits, department } = req.body;
 
         if (!city || !projectType || !permits) {
-            return res.status(400).json({ error: "City, project type, and permits are required" });
+            res.status(400).json({ error: "City, project type, and permits are required" });
+            return
         }
 
         const prompt = permitGuidancePrompt({ city, projectType, permits, department });
@@ -1148,7 +1177,8 @@ export const permitSkipConsequencesHandler = async (req: Request, res: Response)
         const { city, projectType, permits } = req.body;
 
         if (!city || !projectType || !permits) {
-            return res.status(400).json({ error: "City, project type, and permits are required" });
+            res.status(400).json({ error: "City, project type, and permits are required" });
+            return
         }
 
         const prompt = permitSkip({ city, projectType, permits });
@@ -1186,7 +1216,8 @@ export const generateContractorEmailHandler = async (req: Request, res: Response
         const { contractorName, trade, projectMonth, projectDetails, senderName } = req.body;
 
         if (!contractorName || !trade) {
-            return res.status(400).json({ error: "Contractor name and trade are required" });
+            res.status(400).json({ error: "Contractor name and trade are required" });
+            return
         }
 
         const prompt = `You are writing a professional outreach email to a subcontractor. Write a friendly but professional email to reach out about project availability.

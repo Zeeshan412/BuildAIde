@@ -17,7 +17,8 @@ export async function createScheduleHandler(req: Request, res: Response) {
     try {
         const zipCodeRegex = /^\d{5}(-\d{4})?$/;
         if (!zipCodeRegex.test(req.body.zipCode)) {
-            return res.status(400).json({ error: "Invalid ZIP code format" });
+            res.status(400).json({ error: "Invalid ZIP code format" });
+            return
         }
 
         const validatedData = insertScheduleSchema.parse(req.body);
@@ -54,7 +55,10 @@ export async function explainEstimateHandler(req: Request, res: Response) {
     try {
         const { estimateId } = req.body;
         const estimate = await storage.getEstimate(estimateId);
-        if (!estimate) return res.status(404).json({ error: "Estimate not found" });
+        if (!estimate) {
+            res.status(404).json({ error: "Estimate not found" });
+            return
+        }
 
         const explanation = await explainEstimate(estimate);
         res.json({ explanation });
@@ -91,7 +95,8 @@ export async function draftEmailHandler(req: Request, res: Response) {
     try {
         const { type, data } = req.body;
         if (!type || !data) {
-            return res.status(400).json({ error: "Type and data are required" });
+            res.status(400).json({ error: "Type and data are required" });
+            return
         }
 
         const emailDraft = await draftEmail(type, data);

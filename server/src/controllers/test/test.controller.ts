@@ -33,7 +33,8 @@ export const testOpenAIHandler = async (req: Request, res: Response) => {
         if (!response.ok) {
             const errorText = await response.text();
             console.error(`OpenAI API error: ${response.status} - ${errorText}`);
-            return res.json({ success: false, error: `API Error ${response.status}: ${errorText}` });
+            res.json({ success: false, error: `API Error ${response.status}: ${errorText}` });
+            return
         }
 
         const data = await response.json();
@@ -92,10 +93,11 @@ export const testOpenAIHandler2 = async (req: Request, res: Response) => {
         if (!response.ok) {
             const errorText = await response.text();
             console.error(`OpenAI API test error: ${response.status} - ${errorText}`);
-            return res.status(500).json({
+            res.status(500).json({
                 success: false,
                 error: `API Error ${response.status}: ${errorText}`
             });
+            return
         }
 
         const data = await response.json();

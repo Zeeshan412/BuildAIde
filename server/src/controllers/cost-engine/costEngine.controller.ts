@@ -24,7 +24,8 @@ export const baseEstimateHandler = async (req: Request, res: Response) => {
         const zipCode = rawData.zipCode || '20895';
 
         if (area <= 0) {
-            return res.status(400).json({ error: "Square footage must be greater than 0" });
+            res.status(400).json({ error: "Square footage must be greater than 0" });
+            return
         }
 
         // Use the cost engine for accurate calculations
@@ -192,7 +193,8 @@ export const advanceEstimateHandler = async (req: Request, res: Response) => {
         const zipCode = rawData.zipCode || '20895';
 
         if (area <= 0) {
-            return res.status(400).json({ error: "Square footage must be greater than 0" });
+            res.status(400).json({ error: "Square footage must be greater than 0" });
+            return
         }
 
         // Use the cost engine for accurate calculations
@@ -225,8 +227,6 @@ export const advanceEstimateHandler = async (req: Request, res: Response) => {
         }
 
 
-        console.log('costBreak down',costBreakdown);
-
         // Calculate individual cost breakdowns from cost engine
         let materialCost = costBreakdown.materials.amount;
         let laborCost = costBreakdown.labor.amount;
@@ -256,10 +256,8 @@ export const advanceEstimateHandler = async (req: Request, res: Response) => {
         };
 
         const validatedData = insertEstimateSchema.parse(calculatedData);
-        console.log("About to save estimate with data:", validatedData);
 
         const estimate = await storage.createEstimate(validatedData);
-        console.log("Estimate returned from storage:", estimate);
 
         // Add enhanced cost breakdown to response
         const response = {
@@ -311,7 +309,7 @@ export const enhanceEstimateHandler = async (req: Request, res: Response) => {
         const { userInput, area, materialQuality, timeline, zipCode, needsPermits, permitTypes, needsEquipment, equipmentTypes, laborRate } = req.body;
 
         if (!userInput || userInput.trim().length === 0) {
-            return res.status(400).json({
+            res.status(400).json({
                 error: 'Project description is required',
                 estimate: {
                     "Materials": {},
@@ -323,6 +321,8 @@ export const enhanceEstimateHandler = async (req: Request, res: Response) => {
                     "Notes": "Please provide a project description to generate a detailed estimate."
                 }
             });
+
+            return
         }
 
         const enhancedEstimate = await generateProjectEstimate({

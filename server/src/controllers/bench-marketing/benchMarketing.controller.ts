@@ -6,7 +6,8 @@ export const getBenchMarketingCostsHandler = async (req: Request, res: Response)
         const { projectType, zipCode, squareFootage } = req.body;
 
         if (!projectType || !zipCode) {
-            return res.status(400).json({ error: "Project type and zip code are required" });
+            res.status(400).json({ error: "Project type and zip code are required" });
+            return
         }
 
         const benchmarks = await getBenchmarkCosts(projectType, zipCode, squareFootage);
@@ -23,7 +24,8 @@ export const analyzeEstimateHandler = async (req: Request, res: Response) => {
         const { internalEstimate, benchmarks, projectDetails } = req.body;
 
         if (!internalEstimate || !benchmarks || !projectDetails) {
-            return res.status(400).json({ error: "Estimate, benchmarks, and project details are required" });
+            res.status(400).json({ error: "Estimate, benchmarks, and project details are required" });
+            return
         }
 
         const analysis = await analyzeEstimate(internalEstimate, benchmarks, projectDetails);

@@ -21,7 +21,8 @@ export const getMaterialPricesFallback = async (req: Request, res: Response) => 
 
         if (fs.existsSync(dataPath)) {
             const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
-            return res.json(data.materialPrices || []);
+            res.json(data.materialPrices || []);
+            return
         }
 
         const fallbackPrices = [

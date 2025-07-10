@@ -13,7 +13,8 @@ export const addExpense = (req: Request, res: Response) => {
     try {
         const { category, description, amount, date, vendor, projectId, projectName } = req.body;
         if (!category || !description || !amount) {
-            return res.status(400).json({ error: "Category, description, and amount are required" });
+            res.status(400).json({ error: "Category, description, and amount are required" });
+            return
         }
 
         const newExpense = {
@@ -43,7 +44,8 @@ export const deleteExpense = (req: Request, res: Response) => {
         const { id } = req.params;
         const index = expenses.findIndex(expense => expense.id === id);
         if (index === -1) {
-            return res.status(404).json({ error: "Expense not found" });
+            res.status(404).json({ error: "Expense not found" });
+            return
         }
         expenses.splice(index, 1);
         res.json({ success: true });
@@ -159,7 +161,10 @@ export const getProjectComparisons = (req: Request, res: Response) => {
 
 export const getCostSavingTips = async (req: Request, res: Response) => {
     try {
-        if (expenses.length === 0) return res.json([]);
+        if (expenses.length === 0) {
+            res.json([]);
+            return
+        }
         const totalSpent = expenses.reduce((sum, e) => sum + e.amount, 0);
         const categoryBreakdown = { Materials: 0, Labor: 0, Permits: 0, Subs: 0, Misc: 0 };
         expenses.forEach(e => {

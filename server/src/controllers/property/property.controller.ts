@@ -15,7 +15,8 @@ export const propertySearchHandler = async (req: Request, res: Response) => {
     const { zipCode, minPrice, maxPrice, minSqft, maxSqft, propertyTypes }: any = req.body;
 
     if (!zipCode) {
-      return res.status(400).json({ error: "ZIP code is required" });
+      res.status(400).json({ error: "ZIP code is required" });
+      return
     }
 
     // Search for properties using RealtyMole
@@ -135,13 +136,11 @@ export const propertySearchHandler = async (req: Request, res: Response) => {
       0
     );
 
-    const marketInsights = `${zipCode} market analysis: ${marketAnalysis.investmentOutlook}. ${
-      marketAnalysis.demandLevel.charAt(0).toUpperCase() + marketAnalysis.demandLevel.slice(1)
-    } demand with ${marketAnalysis.competitionLevel.toLowerCase()}. Average days on market: ${Math.round(
-      marketAnalysis.averageDaysOnMarket
-    )} days. Price appreciation trend: ${marketAnalysis.priceAppreciationTrend > 0 ? "+" : ""}${
-      marketAnalysis.priceAppreciationTrend
-    }% expected.`;
+    const marketInsights = `${zipCode} market analysis: ${marketAnalysis.investmentOutlook}. ${marketAnalysis.demandLevel.charAt(0).toUpperCase() + marketAnalysis.demandLevel.slice(1)
+      } demand with ${marketAnalysis.competitionLevel.toLowerCase()}. Average days on market: ${Math.round(
+        marketAnalysis.averageDaysOnMarket
+      )} days. Price appreciation trend: ${marketAnalysis.priceAppreciationTrend > 0 ? "+" : ""}${marketAnalysis.priceAppreciationTrend
+      }% expected.`;
 
     res.status(200).json({
       leads: enhancedProperties,
@@ -162,10 +161,11 @@ export const propertySearchHandler = async (req: Request, res: Response) => {
 
     // Check if it's an API key issue
     if (error instanceof Error && error.message.includes("API key")) {
-      return res.status(401).json({
+      res.status(401).json({
         error: "RealtyMole API key not configured or invalid. Please check your API credentials.",
         needsApiKey: true,
       });
+      return
     }
 
     res.status(500).json({
@@ -183,10 +183,11 @@ export const getPropertyAnalysisHandler = async (req: Request, res: Response) =>
     const { prompt, isConsumerMode, propertyData } = req.body;
 
     if (!prompt || prompt.trim().length === 0) {
-      return res.json({
+      res.json({
         error: "Property data is required",
         analysis: "Please provide property details for analysis.",
       });
+      return
     }
 
     const systemContent = isConsumerMode
@@ -219,10 +220,12 @@ export const getPropertyAnalysisHandler = async (req: Request, res: Response) =>
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`OpenAI API error: ${response.status} - ${errorText}`);
-      return res.json({
+      res.json({
         error: "Unable to generate property analysis",
         analysis: "I'm having trouble analyzing this property right now. Please try again later.",
       });
+
+      return
     }
 
     const data = await response.json();
@@ -322,7 +325,8 @@ export const fetchLocalListingsHandler = async (req: Request, res: Response) => 
     const { zipCode, minPrice, maxPrice, minSqft, maxSqft, maxDaysOnMarket } = req.body;
 
     if (!zipCode) {
-      return res.status(400).json({ error: "ZIP code is required" });
+      res.status(400).json({ error: "ZIP code is required" });
+      return
     }
 
     // Note: This would integrate with real estate APIs like Zillow, Realtor.com, etc.
@@ -420,7 +424,8 @@ export const roiImprovementHandler = async (req: Request, res: Response) => {
     const { prompt, analysisData, mode, currentROI } = req.body;
 
     if (!prompt || !analysisData || !mode) {
-      return res.status(400).json({ error: "Missing required data for ROI improvements" });
+      res.status(400).json({ error: "Missing required data for ROI improvements" });
+      return
     }
 
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -467,13 +472,12 @@ Include exact dollar impacts and new cash-on-cash return calculations.`;
 Current Analysis:
 - Purchase Price: $${analysisData.purchasePrice?.toLocaleString()}
 - Total Investment: $${analysisData.totalInvestment?.toLocaleString()}
-${
-  mode === "flip"
-    ? `- Estimated Profit: $${analysisData.estimatedProfit?.toLocaleString()}
+${mode === "flip"
+        ? `- Estimated Profit: $${analysisData.estimatedProfit?.toLocaleString()}
 - After Repair Value: $${analysisData.afterRepairValue?.toLocaleString()}`
-    : `- Monthly Cash Flow: $${analysisData.netCashFlow?.toLocaleString()}
+        : `- Monthly Cash Flow: $${analysisData.netCashFlow?.toLocaleString()}
 - Monthly Rent: $${analysisData.monthlyRent?.toLocaleString()}`
-}
+      }
 
 Provide 2-3 specific improvement strategies with exact calculations. Format each suggestion like:
 "📉 If you can negotiate purchase down to $330K, ROI improves to 15%."

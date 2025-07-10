@@ -4,6 +4,7 @@ import 'dotenv/config';
 import { bidGeneratorPrompt } from "@server/ai-prompts/bid-generator/bid-generator";
 import { openaiInstance } from '../../../openAi-instance/index';
 import { ChatMessage } from "@server/types/types-for-prompts";
+import { projectTimelinePromp } from "@server/ai-prompts/project-timeline";
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -717,54 +718,23 @@ export async function generateProjectTimeline(timelineData: {
 
         const tasksToUse = majorTasks.length > 0 ? majorTasks : defaultTasks;
 
-        const response = await openai.chat.completions.create({
-            model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-            messages: [
-                {
-                    role: "system",
-                    content: "You are a construction timeline expert with deep knowledge of task sequencing, dependencies, and realistic duration estimates. Create detailed project schedules with proper task ordering and critical path analysis. Output structured JSON timelines."
-                },
-                {
-                    role: "user",
-                    content: `Create a realistic construction timeline for this project:
+        const messages = [
+            {
+                role: "system",
+                content: "You are a construction timeline expert with deep knowledge of task sequencing, dependencies, and realistic duration estimates. Create detailed project schedules with proper task ordering and critical path analysis. Output structured JSON timelines."
+            },
+            {
+                role: "user",
+                content: projectTimelinePromp({ projectType, size, startDate, tasksToUse })
 
-Project: ${projectType}
-Size: ${size}
-Start Date: ${startDate}
-Major Tasks: ${tasksToUse.join(', ')}
+            }
+        ] as ChatMessage[];
 
-Provide comprehensive timeline analysis including:
-1. Task durations (support hours, days, weeks - adapt to project scale)
-2. Sequential task ordering with proper dependencies
-3. Start and end periods for each task
-4. Task categories (structural, mechanical, finishing, etc.)
-5. Critical path identification
-6. Total project duration
-7. Project completion date
-8. Timeline optimization recommendations
-
-For small projects (under 1 week), use hours. For medium projects, use days or weeks. For large projects, use weeks or months.
-
-Return JSON with this structure:
-{
-  "timeline": [{"task": string, "duration": number, "durationUnit": string, "startPeriod": number, "endPeriod": number, "category": string, "dependencies": [string], "criticalPath": boolean}],
-  "totalDuration": number,
-  "totalDurationUnit": string,
-  "projectEndDate": string,
-  "criticalPathTasks": [string],
-  "recommendations": [string]
-}`
-                }
-            ],
-            temperature: 0.2,
-            response_format: { type: "json_object" }
-        });
-
-        const result = JSON.parse(response.choices[0].message.content || '{}');
+        const result = await openaiInstance({ messages, formatJSON: true });
 
         // Validate timeline data
         const timeline = (result.timeline || []).map((task: any, index: number) => ({
-            task: task.task || `Task ${index + 1}`,
+            task: task.task || `Task ${index + 1} `,
             durationWeeks: Math.max(1, Math.round(task.durationWeeks || 1)),
             startWeek: Math.max(1, Math.round(task.startWeek || index + 1)),
             endWeek: Math.max(1, Math.round(task.endWeek || index + 2)),
@@ -825,29 +795,29 @@ Renovation Goal: $${renovationGoal.toLocaleString()}
 Target Timeframe: ${timeframe} months
 
 Provide detailed budget analysis including:
-1. Required monthly savings amount to reach goal
-2. Realistic budget allocation across categories
-3. Feasibility analysis of the savings goal
-4. Specific actionable steps to achieve the target
-5. Financial recommendations and optimization tips
-6. Emergency fund considerations
-7. Alternative timeframe suggestions if needed
+        1. Required monthly savings amount to reach goal
+        2. Realistic budget allocation across categories
+        3. Feasibility analysis of the savings goal
+        4. Specific actionable steps to achieve the target
+        5. Financial recommendations and optimization tips
+        6. Emergency fund considerations
+        7. Alternative timeframe suggestions if needed
 
 Return JSON with this structure:
-{
-  "monthlySavings": number,
-  "monthsToSave": number,
-  "budgetAllocation": {
-    "LivingExpenses": number,
-    "RenovationSavings": number,
-    "EmergencyFund": number,
-    "DiscretionarySpending": number
-  },
-  "actionSteps": [string],
-  "feasibilityAnalysis": string,
-  "recommendations": [string],
-  "savingsRate": number
-}`
+        {
+            "monthlySavings": number,
+                "monthsToSave": number,
+                    "budgetAllocation": {
+                "LivingExpenses": number,
+                    "RenovationSavings": number,
+                        "EmergencyFund": number,
+                            "DiscretionarySpending": number
+            },
+            "actionSteps": [string],
+                "feasibilityAnalysis": string,
+                    "recommendations": [string],
+                        "savingsRate": number
+        } `
                 }
             ],
             temperature: 0.2,
@@ -940,35 +910,35 @@ Selling Costs: $${sellingCosts.toLocaleString()}
 Additional Expenses: $${additionalExpenses.toLocaleString()}
 
 Provide detailed analysis including:
-1. Net profit calculation
-2. ROI percentage (return on total investment)
-3. Profit margin percentage
-4. Investment viability analysis
-5. Risk factors and mitigation strategies
-6. Recommendations for improvement
+        1. Net profit calculation
+        2. ROI percentage(return on total investment)
+        3. Profit margin percentage
+        4. Investment viability analysis
+        5. Risk factors and mitigation strategies
+        6. Recommendations for improvement
 7. Cost breakdown validation
 
 Return JSON with this structure:
-{
-  "netProfit": number,
-  "roiPercentage": number,
-  "details": {
-    "totalInvestment": number,
-    "totalCosts": number,
-    "calculation": string,
-    "costBreakdown": {
-      "purchasePrice": number,
-      "renovationCost": number,
-      "holdingCost": number,
-      "sellingCosts": number,
-      "additionalExpenses": number
-    },
-    "profitMargin": number
-  },
-  "analysis": string,
-  "recommendations": [string],
-  "riskFactors": [string]
-}`
+        {
+            "netProfit": number,
+                "roiPercentage": number,
+                    "details": {
+                "totalInvestment": number,
+                    "totalCosts": number,
+                        "calculation": string,
+                            "costBreakdown": {
+                    "purchasePrice": number,
+                        "renovationCost": number,
+                            "holdingCost": number,
+                                "sellingCosts": number,
+                                    "additionalExpenses": number
+                },
+                "profitMargin": number
+            },
+            "analysis": string,
+                "recommendations": [string],
+                    "riskFactors": [string]
+        } `
                 }
             ],
             temperature: 0.2,
@@ -1053,24 +1023,24 @@ Project Description: ${projectDescription}
 Project Location: ${projectLocation}
 
 Provide comprehensive permit analysis including:
-1. Required permits list
-2. Estimated processing time for overall project
+        1. Required permits list
+        2. Estimated processing time for overall project
 3. Individual permit requirements and costs
-4. Inspection schedule and key milestones
-5. Important notes and considerations
-6. Contact information guidance
-7. Common pitfalls to avoid
+        4. Inspection schedule and key milestones
+        5. Important notes and considerations
+        6. Contact information guidance
+        7. Common pitfalls to avoid
 
 Return JSON with this structure:
-{
-  "permits": [string],
-  "estimatedTime": string,
-  "notes": string,
-  "requirements": [{"permit": string, "description": string, "estimatedCost": string, "processingTime": string}],
-  "inspectionSchedule": [string],
-  "additionalConsiderations": [string],
-  "contactInfo": string
-}`
+        {
+            "permits": [string],
+                "estimatedTime": string,
+                    "notes": string,
+                        "requirements": [{ "permit": string, "description": string, "estimatedCost": string, "processingTime": string }],
+                            "inspectionSchedule": [string],
+                                "additionalConsiderations": [string],
+                                    "contactInfo": string
+        } `
                 }
             ],
             temperature: 0.2,
@@ -1159,10 +1129,10 @@ export async function homeownerChat(chatData: {
         let contextString = "";
         if (context?.location || context?.renovationStage || context?.propertyType) {
             const parts = [];
-            if (context.propertyType) parts.push(`working on a ${context.propertyType}`);
-            if (context.location) parts.push(`located in ${context.location}`);
+            if (context.propertyType) parts.push(`working on a ${context.propertyType} `);
+            if (context.location) parts.push(`located in ${context.location} `);
             if (context.renovationStage) parts.push(`currently in ${context.renovationStage} stage`);
-            contextString = parts.length > 0 ? `Context: User is ${parts.join(', ')}. ` : "";
+            contextString = parts.length > 0 ? `Context: User is ${parts.join(', ')}.` : "";
         }
 
         const response = await openai.chat.completions.create({
@@ -1177,22 +1147,22 @@ export async function homeownerChat(chatData: {
                     content: `${contextString}User asks: "${userQuestion}"
 
 Provide helpful renovation advice including:
-1. Clear, friendly answer using simple language
-2. Specific actionable next steps
-3. Topic category for organization
+        1. Clear, friendly answer using simple language
+        2. Specific actionable next steps
+        3. Topic category for organization
 4. Related topics they might be interested in
-5. Follow-up question suggestions
+            5. Follow - up question suggestions
 
-Stay on topic - only answer renovation, construction, and home improvement questions. If the question is off-topic, politely redirect to renovation topics.
+Stay on topic - only answer renovation, construction, and home improvement questions.If the question is off - topic, politely redirect to renovation topics.
 
 Return JSON with this structure:
-{
-  "answer": string,
-  "nextSteps": [string],
-  "category": string,
-  "relatedTopics": [string],
-  "followUpSuggestions": [string]
-}`
+        {
+            "answer": string,
+                "nextSteps": [string],
+                    "category": string,
+                        "relatedTopics": [string],
+                            "followUpSuggestions": [string]
+        } `
                 }
             ],
             temperature: 0.4, // Slightly higher for friendly, conversational tone
@@ -1253,30 +1223,30 @@ export async function generateProjectEstimate(estimateData: {
             messages: [
                 {
                     role: "system",
-                    content: `You are a construction cost estimator working for a full-service general contractor. You handle projects ranging from kitchen remodels and basement waterproofing to structural repair, interior finishes, and additions.
+                    content: `You are a construction cost estimator working for a full - service general contractor.You handle projects ranging from kitchen remodels and basement waterproofing to structural repair, interior finishes, and additions.
 
-Your job is to take a natural-language project description and generate a detailed cost estimate with highly specific material breakdowns. Include clear subtotals for materials, labor, permits, and equipment/overhead. 
+Your job is to take a natural - language project description and generate a detailed cost estimate with highly specific material breakdowns.Include clear subtotals for materials, labor, permits, and equipment / overhead. 
 
-For materials, be extremely specific with individual line items including quantities, units, and realistic pricing. Examples:
+For materials, be extremely specific with individual line items including quantities, units, and realistic pricing.Examples:
 
 Kitchen remodel materials:
-- "36" Base Cabinets (Maple, Shaker Style)" - qty, unit price
-- "Quartz Countertops (Caesarstone, 3cm thick)" - sq ft, price per sq ft
-- "Subway Tile Backsplash (3x6 white ceramic)" - sq ft, price
-- "Undermount Stainless Sink (Kraus 32" double bowl)" - each, price
+        - "36" Base Cabinets(Maple, Shaker Style)" - qty, unit price
+            - "Quartz Countertops (Caesarstone, 3cm thick)" - sq ft, price per sq ft
+                - "Subway Tile Backsplash (3x6 white ceramic)" - sq ft, price
+                    - "Undermount Stainless Sink (Kraus 32" double bowl) " - each, price
 
 Waterproofing materials:
-- "Hydraulic Cement (Quikrete FastPlug, 50lb bags)" - qty, price per bag
-- "Basement Waterproofing Membrane (Grace Preprufe, 36" rolls)" - linear ft, price
-- "Interior French Drain System (4" perforated pipe)" - linear ft, price
-- "Sump Pump (Zoeller M53 1/3 HP)" - each, price
+        - "Hydraulic Cement (Quikrete FastPlug, 50lb bags)" - qty, price per bag
+            - "Basement Waterproofing Membrane (Grace Preprufe, 36" rolls) " - linear ft, price
+                - "Interior French Drain System (4" perforated pipe) " - linear ft, price
+                    - "Sump Pump (Zoeller M53 1/3 HP)" - each, price
 
 Structural materials:
-- "Steel I-Beam (W8x31, A36 grade, 12ft length)" - each, price per beam
-- "Concrete Anchor Bolts (Simpson Strong-Tie, 1/2" x 8")" - qty, price each
-- "Structural Steel Plates (1/2" thick, 8"x12")" - each, price
+        - "Steel I-Beam (W8x31, A36 grade, 12ft length)" - each, price per beam
+            - "Concrete Anchor Bolts (Simpson Strong-Tie, 1/2" x 8")" - qty, price each
+                - "Structural Steel Plates (1/2" thick, 8"x12") " - each, price
 
-Always provide specific product names, sizes, grades, and realistic market pricing. Use current 2024 pricing. Don't add commentary or Markdown — just output valid structured JSON with detailed line items.`
+Always provide specific product names, sizes, grades, and realistic market pricing.Use current 2024 pricing.Don't add commentary or Markdown — just output valid structured JSON with detailed line items.`
                 },
                 {
                     role: "user",
@@ -1383,7 +1353,7 @@ export async function generateBid(bidData: {
                 content: prompt
             }
         ] as ChatMessage[];
-        const result = await openaiInstance({ messages });
+        const result = await openaiInstance({ messages, formatJSON: true });
 
         return {
             projectTitle: result.projectTitle || `${projectTitle} - ${location}`,

@@ -7,7 +7,8 @@ export const compareContractorQuotesHandler = async (req: Request, res: Response
         const { quotes, zipCode, projectType } = req.body;
 
         if (!quotes || quotes.length < 2) {
-            return res.status(400).json({ error: "At least 2 quotes are required for comparison" });
+            res.status(400).json({ error: "At least 2 quotes are required for comparison" });
+            return
         }
 
         // Prepare quotes for AI analysis
@@ -87,7 +88,8 @@ export const analyzeContractorQuotesHandler = async (req: Request, res: Response
         const { quotes, zipCode, projectType } = req.body;
 
         if (!quotes || quotes.length < 2) {
-            return res.status(400).json({ error: "Need at least 2 quotes to compare" });
+            res.status(400).json({ error: "Need at least 2 quotes to compare" });
+            return
         }
 
         const prompt = `You are an expert construction consultant helping a homeowner evaluate contractor quotes. Analyze these quotes and provide detailed insights.
@@ -165,7 +167,8 @@ export const budgetExplainationHandler = async (req: Request, res: Response) => 
         const { projectType, totalCost, squareFootage, materialQuality, breakdown, timeline } = req.body;
 
         if (!projectType || !totalCost) {
-            return res.status(400).json({ error: 'Project type and total cost are required' });
+            res.status(400).json({ error: 'Project type and total cost are required' });
+            return
         }
 
         const response = await fetch(openaiUrl, {

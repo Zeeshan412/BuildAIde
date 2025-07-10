@@ -30,7 +30,8 @@ export const emailCheckListHandler = async (req: Request, res: Response) => {
         const { email, projectType, checklist, userLocation } = req.body;
 
         if (!email) {
-            return res.status(400).json({ error: "Email address required" });
+            res.status(400).json({ error: "Email address required" });
+            return
         }
 
         // In a real app, you'd use an email service like SendGrid, Mailgun, etc.
