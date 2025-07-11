@@ -12,10 +12,10 @@ import FeedbackButton from "@/components/feedback-button";
 import { useLocation } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { 
-  Receipt, 
-  DollarSign, 
-  TrendingUp, 
+import {
+  Receipt,
+  DollarSign,
+  TrendingUp,
   TrendingDown,
   Calendar,
   Upload,
@@ -329,12 +329,12 @@ export default function ExpenseTracker() {
   const filteredExpenses = expenses.filter(expense => {
     const matchesProject = selectedProject === 'all' || expense.projectId === selectedProject;
     const matchesCategory = filterCategory === 'all' || expense.category === filterCategory;
-    const matchesSearch = !searchQuery || 
+    const matchesSearch = !searchQuery ||
       expense.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       expense.vendor?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesDateRange = (!dateRange.start || expense.date >= dateRange.start) &&
-                            (!dateRange.end || expense.date <= dateRange.end);
-    
+      (!dateRange.end || expense.date <= dateRange.end);
+
     return matchesProject && matchesCategory && matchesSearch && matchesDateRange;
   });
 
@@ -380,7 +380,7 @@ export default function ExpenseTracker() {
       projectId: newExpense.projectId || undefined,
       projectName: newExpense.projectName || undefined,
       expenseType: newExpense.expenseType,
-      businessCategory: newExpense.businessCategory || undefined,
+      businessCategory: newExpense.businessCategory as any || '',
       taxDeductible: newExpense.taxDeductible,
       reimbursable: newExpense.reimbursable,
     });
@@ -455,7 +455,7 @@ export default function ExpenseTracker() {
                     <div>
                       <p className="text-sm font-medium text-gray-600">Total Spent</p>
                       <p className="text-2xl font-bold text-gray-900">
-                        ${summary?.totalSpent?.toLocaleString() || '0'}
+                        ${summary?.totalSpent ? summary?.totalSpent?.toLocaleString() : '0'}
                       </p>
                     </div>
                     <DollarSign className="w-8 h-8 text-blue-600" />
@@ -469,7 +469,7 @@ export default function ExpenseTracker() {
                     <div>
                       <p className="text-sm font-medium text-gray-600">This Month</p>
                       <p className="text-2xl font-bold text-gray-900">
-                        ${summary?.monthlyTrend?.[0]?.amount?.toLocaleString() || '0'}
+                        ${summary?.monthlyTrend[0]?.amount?.toLocaleString() || '0'}
                       </p>
                     </div>
                     <Calendar className="w-8 h-8 text-green-600" />
@@ -497,7 +497,7 @@ export default function ExpenseTracker() {
                     <div>
                       <p className="text-sm font-medium text-gray-600">Top Category</p>
                       <p className="text-lg font-bold text-gray-900">
-                        {summary && Object.entries(summary.categoryBreakdown).sort(([,a], [,b]) => b - a)[0]?.[0] || 'Materials'}
+                        {summary && Object.entries(summary.categoryBreakdown).sort(([, a], [, b]) => b - a)[0]?.[0] || 'Materials'}
                       </p>
                     </div>
                     <PieChart className="w-8 h-8 text-orange-600" />
@@ -704,7 +704,7 @@ export default function ExpenseTracker() {
                           </div>
                           <div className="flex items-center gap-4">
                             <span className="text-lg font-semibold text-gray-900">
-                              ${expense.amount.toLocaleString()}
+                              ${expense?.amount?.toLocaleString() || 0}
                             </span>
                             <Button
                               variant="ghost"
@@ -747,7 +747,7 @@ export default function ExpenseTracker() {
                             <span className="font-medium">{category}</span>
                           </div>
                           <div className="text-right">
-                            <div className="font-semibold">${amount.toLocaleString()}</div>
+                            <div className="font-semibold">${amount?.toLocaleString() || 0}</div>
                             <div className="text-sm text-gray-500">{percentage.toFixed(1)}%</div>
                           </div>
                         </div>
@@ -772,14 +772,14 @@ export default function ExpenseTracker() {
                         <span className="font-medium">{month.month}</span>
                         <div className="flex items-center gap-2">
                           <div className="w-32 bg-gray-200 rounded-full h-2">
-                            <div 
+                            <div
                               className="bg-blue-600 h-2 rounded-full"
-                              style={{ 
-                                width: `${summary.monthlyTrend.length > 0 ? (month.amount / Math.max(...summary.monthlyTrend.map(m => m.amount))) * 100 : 0}%` 
+                              style={{
+                                width: `${summary.monthlyTrend.length > 0 ? (month.amount / Math.max(...summary.monthlyTrend.map(m => m.amount))) * 100 : 0}%`
                               }}
                             />
                           </div>
-                          <span className="font-semibold">${month.amount.toLocaleString()}</span>
+                          <span className="font-semibold">${month?.amount?.toLocaleString() || 0}</span>
                         </div>
                       </div>
                     ))}
@@ -802,7 +802,7 @@ export default function ExpenseTracker() {
                         <Badge variant="secondary">#{index + 1}</Badge>
                       </div>
                       <div className="text-sm text-gray-600">
-                        ${vendor.amount.toLocaleString()} • {vendor.count} transactions
+                        ${vendor?.amount?.toLocaleString() || 0} • {vendor.count} transactions
                       </div>
                     </div>
                   ))}
@@ -851,19 +851,19 @@ export default function ExpenseTracker() {
                       <div className="text-center">
                         <p className="text-sm text-gray-600">Estimated</p>
                         <p className="text-xl font-bold text-gray-900">
-                          ${project.estimated.total.toLocaleString()}
+                          ${project?.estimated?.total?.toLocaleString() || '0'}
                         </p>
                       </div>
                       <div className="text-center">
                         <p className="text-sm text-gray-600">Actual</p>
                         <p className="text-xl font-bold text-gray-900">
-                          ${project.actual.total.toLocaleString()}
+                          ${project?.actual?.total?.toLocaleString() || '0'}
                         </p>
                       </div>
                       <div className="text-center">
                         <p className="text-sm text-gray-600">Variance</p>
                         <p className={`text-xl font-bold ${project.variance.total >= 0 ? 'text-red-600' : 'text-green-600'}`}>
-                          {project.variance.total >= 0 ? '+' : ''}${project.variance.total.toLocaleString()}
+                          {project.variance.total >= 0 ? '+' : ''}${project?.variance?.total?.toLocaleString() || '0'}
                         </p>
                         <p className={`text-sm ${project.variancePercent.total >= 0 ? 'text-red-600' : 'text-green-600'}`}>
                           ({project.variancePercent.total >= 0 ? '+' : ''}{project.variancePercent.total.toFixed(1)}%)
@@ -878,7 +878,7 @@ export default function ExpenseTracker() {
                         const variance = project.variance[category as keyof typeof project.variance];
                         const variancePercent = project.variancePercent[category as keyof typeof project.variancePercent];
                         const CategoryIcon = categoryIcons[category as keyof typeof categoryIcons];
-                        
+
                         return (
                           <div key={category} className="flex items-center justify-between p-3 bg-white rounded border">
                             <div className="flex items-center gap-3">
@@ -887,22 +887,22 @@ export default function ExpenseTracker() {
                             </div>
                             <div className="grid grid-cols-4 gap-4 text-sm">
                               <div className="text-right">
-                                <div className="text-gray-600">Est: ${estimated.toLocaleString()}</div>
+                                <div className="text-gray-600">Est: ${estimated?.toLocaleString() || '0'}</div>
                               </div>
                               <div className="text-right">
-                                <div className="text-gray-900">Act: ${actual.toLocaleString()}</div>
+                                <div className="text-gray-900">Act: ${actual?.toLocaleString() || '0'}</div>
                               </div>
                               <div className="text-right">
                                 <div className={variance >= 0 ? 'text-red-600' : 'text-green-600'}>
-                                  {variance >= 0 ? '+' : ''}${variance.toLocaleString()}
+                                  {variance >= 0 ? '+' : ''}${variance?.toLocaleString() || '0'}
                                 </div>
                               </div>
                               <div className="text-right">
-                                <Badge 
+                                <Badge
                                   className={
                                     variancePercent <= 0 ? 'bg-green-100 text-green-800' :
-                                    variancePercent <= 20 ? 'bg-yellow-100 text-yellow-800' :
-                                    'bg-red-100 text-red-800'
+                                      variancePercent <= 20 ? 'bg-yellow-100 text-yellow-800' :
+                                        'bg-red-100 text-red-800'
                                   }
                                 >
                                   {variancePercent >= 0 ? '+' : ''}{variancePercent.toFixed(1)}%
@@ -963,7 +963,7 @@ export default function ExpenseTracker() {
           </TabsContent>
         </Tabs>
       </div>
-      
+
       {/* Add Expense Dialog */}
       <Dialog open={showAddExpense} onOpenChange={setShowAddExpense}>
         <DialogContent className="max-w-2xl">
@@ -973,7 +973,7 @@ export default function ExpenseTracker() {
               Record a new expense for your project or business operations
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="space-y-4">
             {/* Expense Type Selection */}
             <div className="space-y-2">
@@ -1149,14 +1149,14 @@ export default function ExpenseTracker() {
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => setShowAddExpense(false)}
               className="flex-1"
             >
               Cancel
             </Button>
-            <Button 
+            <Button
               onClick={handleAddExpense}
               disabled={addExpenseMutation.isPending}
               className="flex-1"
@@ -1179,7 +1179,7 @@ export default function ExpenseTracker() {
               Create a new project to track expenses and budget allocation
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="projectName">Project Name *</Label>
@@ -1244,14 +1244,14 @@ export default function ExpenseTracker() {
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => setShowAddProjectDialog(false)}
               className="flex-1"
             >
               Cancel
             </Button>
-            <Button 
+            <Button
               onClick={handleAddProject}
               disabled={addProjectMutation.isPending}
               className="flex-1 bg-blue-600 hover:bg-blue-700"

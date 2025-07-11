@@ -1,4 +1,21 @@
 import { ChatInsight, FlipInsight, ScheduleInsight, TrendInsight, Upgrade } from "@/interfaces";
+import {
+    Calculator,
+    FileCheck,
+    Building,
+    DollarSign,
+    Bot,
+    Users,
+    Target,
+    TrendingUp,
+    Sparkles,
+    Home,
+    FileSearch,
+    MessageSquare,
+
+} from "lucide-react";
+
+
 
 export const predefinedPrompts = [
     {
@@ -195,4 +212,438 @@ export const availableUpgrades: Upgrade[] = [
     { id: 'premium-fixtures', name: 'Premium Fixtures Upgrade', cost: 2800, description: 'High-end plumbing and electrical fixtures', category: 'Fixtures' },
     { id: 'custom-storage', name: 'Custom Storage Solutions', cost: 4200, description: 'Built-in storage and organization systems', category: 'Storage' },
     { id: 'extended-warranty', name: 'Extended Warranty Package', cost: 1200, description: '5-year extended warranty on materials and labor', category: 'Protection' }
+];
+
+
+export const professionalTools = [
+    {
+        href: "/estimator",
+        icon: Calculator,
+        class: "w-6 h-6 text-blue-600 dark:text-blue-400 mr-3",
+        title: "🧮 Project Estimator",
+        description:
+            "Generate detailed project estimates with AI-powered cost analysis and comprehensive breakdowns.",
+    },
+    {
+        href: "/bid-generator",
+        icon: FileCheck,
+        class: "w-6 h-6 text-green-600 dark:text-green-400",
+        title: "📝 Bid Generator",
+        description:
+            "Create professional bid proposals with AI-powered writing and legal compliance features.",
+    },
+    {
+        href: "/scheduler",
+        icon: Building,
+        class: "w-6 h-6 text-purple-600 dark:text-purple-400",
+        title: "📅 Schedule Builder",
+        description:
+            "Plan and optimize project timelines with intelligent scheduling and resource management.",
+    },
+    {
+        href: "/material-prices",
+        icon: DollarSign,
+        class: "w-6 h-6 text-orange-600 dark:text-orange-400",
+        title: "📦 Material Price Center",
+        description:
+            "Track material costs with real-time pricing data and AI-powered cost optimization suggestions.",
+    },
+    {
+        href: "/ai-assistant",
+        icon: Bot,
+        class: "w-6 h-6 text-blue-600 dark:text-blue-400",
+        title: "🤖 Construction AI Assistant",
+        description:
+            "Get instant expert guidance at a fraction of the cost with AI-powered construction advice and project insights.",
+    },
+    {
+        href: "/subcontractor-tracker",
+        icon: Users,
+        class: "w-6 h-6 text-indigo-600 dark:text-indigo-400",
+        title: "🔍 Subcontractor Tracker",
+        description:
+            "Manage subcontractors with AI-powered matching by location, trade, and performance history.",
+    },
+    {
+        href: "/lead-finder",
+        icon: Target,
+        class: "w-6 h-6 text-red-600 dark:text-red-400",
+        title: "📬 Lead Finder",
+        description:
+            "Discover profitable project leads with AI analysis of investment potential and market opportunities.",
+    },
+    {
+        href: "/expense-tracker",
+        icon: DollarSign,
+        class: "w-6 h-6 text-green-600 dark:text-green-400",
+        title: "💰 AI Expense Tracker",
+        description:
+            "Track project expenses in real-time with intelligent cost analysis and budget monitoring for both pros and homeowners.",
+        badgeText: "NEW",
+    },
+];
+
+export const homeownerTools = [
+    {
+        href: "/budget-planner",
+        icon: Calculator,
+        class: "w-6 h-6 text-emerald-600 dark:text-emerald-400",
+        title: "🧮 Budget Planner",
+        description:
+            "Plan your renovation costs with smart budget breakdowns and AI-powered recommendations.",
+    },
+    {
+        href: "/investment-roi-tool",
+        icon: TrendingUp,
+        class: "w-6 h-6 text-green-600 dark:text-green-400",
+        title: "📈 ROI Calculator",
+        description:
+            "Calculate investment returns and profit margins with comprehensive ROI analysis and market insights.",
+    },
+    {
+        href: "/permit-research",
+        icon: FileCheck,
+        class: "w-6 h-6 text-purple-600 dark:text-purple-400",
+        title: "🗺️ Permit Research Tool",
+        description:
+            "Research permit requirements for your project with AI-powered location and project type analysis.",
+    },
+    {
+        href: "/renovation-concierge",
+        icon: Sparkles,
+        class: "w-6 h-6 text-pink-600 dark:text-pink-400",
+        title: "🧞 Renovation Concierge",
+        description:
+            "Get comprehensive project planning with AI-generated timelines, budgets, and step-by-step guidance.",
+    },
+    {
+        href: "/homeowner-chat",
+        icon: Bot,
+        class: "w-6 h-6 text-blue-600 dark:text-blue-400",
+        title: "💬 Homeowner AI Chat",
+        description:
+            "Ask questions about renovation projects and get expert AI advice in real-time conversations.",
+    },
+    {
+        href: "/properties",
+        icon: Home,
+        class: "w-6 h-6 text-indigo-600 dark:text-indigo-400",
+        title: "🏘️ Property Search and Flip Analyzer",
+        description:
+            "Analyze investment properties with AI-powered market insights and renovation opportunity assessments.",
+    },
+    {
+        href: "/contractor-comparison",
+        icon: Users,
+        class: "w-6 h-6 text-orange-600 dark:text-orange-400",
+        title: "🧾 Contractor Quote Comparison",
+        description:
+            "Compare contractor quotes with AI analysis to identify the best value and potential red flags.",
+    },
+    {
+        href: "/expense-tracker",
+        icon: DollarSign,
+        class: "w-6 h-6 text-green-600 dark:text-green-400",
+        title: "💰 AI Expense Tracker",
+        description:
+            "Track renovation expenses in real-time with intelligent cost analysis and budget monitoring.",
+        badgeText: "NEW",
+    },
+];
+
+
+// data/feature-cards.ts
+export const featureCards = [
+    {
+        title: "Smart Estimating",
+        description: "AI-powered cost calculations with real market data. No more guessing on bids.",
+        Icon: Calculator,
+        className: "w-6 h-6 text-blue-600 dark:text-blue-400",
+        iconBg: "bg-blue-100 dark:bg-blue-900",
+        hoverBorderColor: "hover:border-blue-300",
+    },
+    {
+        title: "ROI Analysis",
+        description: "Instant profit projections and market insights for every project decision.",
+        Icon: TrendingUp,
+        className: "w-6 h-6 text-green-600 dark:text-green-400",
+        iconBg: "bg-green-100 dark:bg-green-900",
+        hoverBorderColor: "hover:border-green-300",
+    },
+    {
+        title: "Permit Planning",
+        description: "Automated permit research and requirements for any location.",
+        Icon: FileCheck,
+        className: "w-6 h-6 text-purple-600 dark:text-purple-400",
+        iconBg: "bg-purple-100 dark:bg-purple-900",
+        hoverBorderColor: "hover:border-purple-300",
+    },
+    {
+        title: "AI Assistant",
+        description: "Expert construction advice and insights, available 24/7.",
+        Icon: Bot,
+        className: "w-6 h-6 text-orange-600 dark:text-orange-400",
+        iconBg: "bg-orange-100 dark:bg-orange-900",
+        hoverBorderColor: "hover:border-orange-300",
+    },
+];
+
+
+export const professionalToolsData = [
+    {
+        id: "smart-project-manager",
+        title: "Smart Project Manager",
+        subtitle: "Complete Project Control",
+        description: "Manage projects, schedules, and teams with AI-powered insights and automated tracking",
+        icon: Building,
+        href: "/project-manager",
+        emoji: "🏗️",
+        tagline: "Manage projects like a pro",
+        features: ["Project tracking", "Team coordination", "Progress insights"],
+        estimatedTime: "2-3 minutes",
+        isPro: true
+    },
+    {
+        id: "budget-planner",
+        title: "Budget Planner",
+        subtitle: "Smart Cost Management",
+        description: "Advanced cost estimation and budget forecasting with material price tracking",
+        icon: Calculator,
+        href: "/budget-planner",
+        emoji: "💰",
+        tagline: "Estimate smarter, profit more",
+        features: ["Cost estimation", "Budget forecasting", "Price tracking"],
+        estimatedTime: "3-5 minutes"
+    },
+    {
+        id: "investment-roi-tool",
+        title: "Investment ROI Tool",
+        subtitle: "Property Investment Analysis",
+        description: "Comprehensive flip and rental ROI analysis with market data integration",
+        icon: TrendingUp,
+        href: "/investment-roi-tool",
+        emoji: "📈",
+        tagline: "Maximize investment returns",
+        features: ["Flip analysis", "Rental ROI", "Market insights"],
+        estimatedTime: "4-6 minutes"
+    },
+    {
+        id: "ai-assistant",
+        title: "AI Construction Assistant",
+        subtitle: "Expert Guidance 24/7",
+        description: "Get professional advice from Spencer, your AI construction consultant with industry expertise",
+        icon: Bot,
+        href: "/ai-assistant",
+        emoji: "🤖",
+        tagline: "Your smart construction advisor",
+        features: ["Expert advice", "Code compliance", "Best practices"],
+        estimatedTime: "1-2 minutes"
+    }
+];
+
+export const proTools = [
+    {
+        id: 'estimator',
+        title: 'Project Estimator',
+        subtitle: 'Generate accurate project estimates with AI-powered cost analysis and regional pricing insights',
+        description: 'Input project details and receive comprehensive cost breakdowns with AI-driven insights and regional pricing data.',
+        href: '/estimator',
+        emoji: '🏗',
+        tagline: 'AI Insight: Reduces estimate variance by 73%',
+        features: ['Cost Breakdown', 'AI Analysis', 'Regional Data'],
+        isPro: true,
+        estimatedTime: '5-8 minutes'
+    },
+    {
+        id: 'bid-generator',
+        title: 'Bid Generator',
+        subtitle: 'Create professional bid proposals with AI-polished language for higher win rates',
+        description: 'Quickly build proposals for clients and get AI-polished language for professional delivery and higher win rates.',
+        href: '/bid-generator',
+        emoji: '📝',
+        tagline: 'AI Insight: Increases win rate by 31%',
+        features: ['AI Polish', 'Templates', 'PDF Export'],
+        isPro: true,
+        estimatedTime: '10-15 minutes'
+    },
+    {
+        id: 'scheduler',
+        title: 'Schedule Builder',
+        subtitle: 'Plan project timelines with resource allocation and milestone tracking for optimal flow',
+        description: 'Plan project timelines with resource allocation, milestone tracking, and conflict detection for optimal project flow.',
+        href: '/scheduler',
+        emoji: '📅',
+        tagline: 'AI Insight: Reduces project delays by 42%',
+        features: ['Timeline Planning', 'Resources', 'Milestones'],
+        isPro: true,
+        estimatedTime: '15-20 minutes'
+    },
+    {
+        id: 'material-prices',
+        title: 'Material Price Center',
+        subtitle: 'Track material costs and price trends with real-time market data and automated alerts',
+        description: 'Access current material pricing with AI-powered trend analysis and cost-saving recommendations.',
+        href: '/material-prices',
+        emoji: '📦',
+        tagline: 'AI Insight: Saves average 12% on material costs',
+        features: ['Live Pricing', 'Trend Analysis', 'AI Suggestions'],
+        isPro: true,
+        estimatedTime: '3-5 minutes'
+    },
+    {
+        id: 'ai-assistant',
+        title: 'Construction AI Assistant',
+        subtitle: 'Get instant answers to construction questions and industry best practices from AI',
+        description: 'Get instant answers to construction questions, code requirements, and industry best practices from AI.',
+        href: '/ai-assistant',
+        emoji: '💬',
+        tagline: 'AI Insight: Resolves 89% of queries instantly',
+        features: ['Expert Guidance', 'Code Help', 'Best Practices'],
+        isPro: true,
+        estimatedTime: 'Instant responses'
+    },
+    {
+        id: 'subcontractors',
+        title: 'Subcontractor Tracker',
+        subtitle: 'Track subcontractor performance and get AI recommendations for project matching',
+        description: 'Track subcontractor performance, manage contacts, and get AI recommendations for project matching.',
+        href: '/subcontractors',
+        emoji: '🔍',
+        tagline: 'AI Insight: Improves project completion by 28%',
+        features: ['Contact Management', 'AI Matching', 'Performance Tracking'],
+        isPro: true,
+        estimatedTime: '5-10 minutes'
+    },
+    {
+        id: 'lead-finder',
+        title: 'Lead Finder',
+        subtitle: 'Find potential projects and clients using AI-powered market analysis and lead generation',
+        description: 'Find potential projects and clients in your area using AI-powered market analysis and lead generation.',
+        href: '/lead-finder',
+        emoji: '🎯',
+        tagline: 'AI Insight: Generates 40% more qualified leads',
+        features: ['Market Analysis', 'Lead Generation', 'Opportunity Tracking'],
+        isPro: true,
+        estimatedTime: '3-5 minutes'
+    },
+    {
+        id: 'expense-tracker',
+        title: 'AI Expense Tracker',
+        subtitle: 'Track project expenses in real-time with intelligent cost analysis and budget monitoring',
+        description: 'Monitor project costs, compare against budgets, and get AI-powered recommendations for cost optimization.',
+        href: '/expense-tracker',
+        emoji: '💰',
+        tagline: 'AI Insight: Reduces cost overruns by 45%',
+        features: ['Real-time Tracking', 'Budget Variance', 'Cost Optimization'],
+        isPro: true,
+        estimatedTime: '2-3 minutes',
+        isNew: true
+    }
+];
+
+export const tools = [
+    {
+        id: 'budget-planner',
+        title: 'Budget Planner',
+        subtitle: 'Plan your renovation budget with AI-powered cost forecasts',
+        description: 'Get accurate renovation cost estimates with AI-powered analysis, timeline planning, and local market data integration.',
+        href: '/budget-planner',
+        icon: Calculator,
+        emoji: '🧮',
+        tagline: 'Plan smarter with AI insights',
+        features: ['AI Cost Forecasting', 'Timeline & Labor Estimation', 'Budget Range Breakdown', 'Room-by-Room Inputs', 'Instant Updates'],
+        estimatedTime: '2-3 minutes'
+    },
+    {
+        id: 'investment-roi',
+        title: 'ROI Calculator',
+        subtitle: 'Analyze flip and rental property returns with market data',
+        description: 'Comprehensive analysis of house flip profitability and rental property ROI with real market trends and cost projections.',
+        href: '/investment-roi-tool',
+        icon: TrendingUp,
+        emoji: '📈',
+        tagline: 'Maximize your investment returns',
+        features: ['Flip Profit Calculator', 'Rental Cash Flow Analysis', 'Market Trend Data', 'ROI Comparisons', 'Risk Assessment'],
+        estimatedTime: '4-6 minutes'
+    },
+    {
+        id: 'permit-research',
+        title: 'Permit Research Tool',
+        subtitle: 'Find required permits and approval processes for your area',
+        description: 'Research local permit requirements, fees, and approval timelines for your renovation project with comprehensive database access.',
+        href: '/permit-research',
+        icon: FileSearch,
+        emoji: '🗺',
+        tagline: 'Navigate permits with confidence',
+        features: ['Local Permit Database', 'Fee Calculator', 'Timeline Estimates', 'Application Guidance', 'Code Requirements'],
+        estimatedTime: '3-4 minutes'
+    },
+    {
+        id: 'renovation-concierge',
+        title: 'Renovation Concierge',
+        subtitle: 'Guided planning assistant with personalized recommendations',
+        description: 'Step-by-step guided planning with personalized recommendations, tool suggestions, and expert advice tailored to your project.',
+        href: '/renovation-concierge',
+        icon: Target,
+        emoji: '🧞',
+        tagline: 'Your guided renovation planner',
+        features: ['Guided Planning', 'Personalized Recommendations', 'Tool Suggestions', 'Expert Advice', 'Step-by-Step Process'],
+        estimatedTime: '3-5 minutes'
+    },
+    {
+        id: 'homeowner-chat',
+        title: 'Homeowner AI Chat',
+        subtitle: 'AI-powered Q&A for all your renovation questions',
+        description: 'Get instant answers to any renovation question with our GPT-powered assistant. From permits to best practices, ask anything!',
+        href: '/homeowner-chat',
+        icon: MessageSquare,
+        emoji: '💬',
+        tagline: 'Ask anything about renovation',
+        features: ['Instant AI Responses', 'Permit Questions', 'Best Practices', 'Cost Guidance', 'Timeline Advice'],
+        estimatedTime: '1-2 minutes'
+    },
+    {
+        id: 'properties',
+        title: 'Property Search + Flip Analyzer',
+        subtitle: 'Discover and analyze properties for renovation and flipping',
+        description: 'Find properties with flip potential using AI-powered analysis. Get instant insights on investment viability and renovation opportunities.',
+        href: '/properties',
+        icon: Building,
+        emoji: '🏠',
+        tagline: 'Discover your next investment',
+        features: ['Property Search', 'AI Flip Analysis', 'Market Insights', 'ROI Predictions', 'Investment Scoring'],
+        estimatedTime: '3-5 minutes'
+    },
+    {
+        id: 'compare-contractors',
+        title: 'Contractor Quote Comparison',
+        subtitle: 'Compare multiple contractor quotes with AI-powered analysis',
+        description: 'Upload or input multiple contractor quotes and get AI recommendations on which option offers the best value based on market pricing and project scope.',
+        href: '/compare-contractors',
+        icon: Users,
+        emoji: '🧾',
+        tagline: 'Choose contractors with confidence',
+        features: ['Multi-Quote Analysis', 'Red Flag Detection', 'Market Price Comparison', 'AI Recommendations', 'Value Assessment'],
+        estimatedTime: '3-4 minutes'
+    },
+    {
+        id: 'expense-tracker',
+        title: 'AI Expense Tracker',
+        subtitle: 'Track renovation expenses with smart budget monitoring',
+        description: 'Monitor your renovation costs in real-time, compare against budgets, and get AI-powered tips for cost optimization and savings.',
+        href: '/expense-tracker',
+        icon: DollarSign,
+        emoji: '💰',
+        tagline: 'Stay on budget with AI insights',
+        features: ['Real-time Tracking', 'Budget Comparison', 'Cost Analysis', 'Savings Tips', 'Expense Reports'],
+        estimatedTime: '2-3 minutes',
+        isNew: true
+    }
+];
+
+export const marketTrends = [
+    { material: 'Lumber', change: '+3.2%', trend: 'up' as const },
+    { material: 'Steel', change: '-1.8%', trend: 'down' as const },
+    { material: 'Concrete', change: '+0.5%', trend: 'up' as const },
+    { material: 'Electrical', change: '+2.1%', trend: 'up' as const }
 ];

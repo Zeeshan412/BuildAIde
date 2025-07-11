@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  PlayCircle, 
-  X, 
-  Users, 
-  Hammer, 
-  TrendingUp, 
+import {
+  PlayCircle,
+  X,
+  Users,
+  Hammer,
+  TrendingUp,
   ChevronRight,
   BarChart3,
   Eye
@@ -15,7 +15,7 @@ import {
 import { getIsDemoMode, disableDemoMode } from '@/lib/demo-mode';
 import { useDemoUser, logUserInteraction, type DemoUserType } from '@/hooks/useDemoUser';
 
-export default function DemoModeBanner() {
+export default function DemoModeBanner({ onDismiss }: any) {
   const [isVisible, setIsVisible] = useState(true);
   const isDemoMode = getIsDemoMode();
   const { demoState, startDemoUser, nextStep, getCurrentUserData, getCurrentStepData } = useDemoUser();
@@ -88,7 +88,7 @@ export default function DemoModeBanner() {
                     Investor Demo
                   </Button>
                 </div>
-                
+
                 <div className="flex items-center gap-1">
                   <Button
                     size="sm"
@@ -119,7 +119,7 @@ export default function DemoModeBanner() {
                     DEMO ACTIVE
                   </Badge>
                 </div>
-                
+
                 {currentUser && (
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-medium">
@@ -148,7 +148,7 @@ export default function DemoModeBanner() {
                     </Button>
                   </div>
                 )}
-                
+
                 <Button
                   size="sm"
                   variant="ghost"
