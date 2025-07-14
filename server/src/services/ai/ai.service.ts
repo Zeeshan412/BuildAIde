@@ -5,6 +5,7 @@ import { bidGeneratorPrompt } from "@server/ai-prompts/bid-generator/bid-generat
 import { openaiInstance } from '../../../openAi-instance/index';
 import { ChatMessage } from "@server/types/types-for-prompts";
 import { projectTimelinePromp } from "@server/ai-prompts/project-timeline";
+import { BidProposal } from "@server/interfaces/bid-proposal";
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -1319,18 +1320,18 @@ export async function generateBid(bidData: {
     timelineEstimate: string;
     paymentStructure: string;
     legalLanguagePreference: string;
-}): Promise<{
-    projectTitle: string;
-    client: string;
-    scopeSummary: string;
-    estimatedCost: number;
-    timeline: string;
-    paymentTerms: string;
-    legalClauses: string[];
-    signatureBlock: string;
-}> {
+}): Promise<BidProposal> {
     try {
-        const { clientName, projectTitle, location, projectScope, estimatedCost, timelineEstimate, paymentStructure, legalLanguagePreference } = bidData;
+        const {
+            clientName,
+            projectTitle,
+            location,
+            projectScope,
+            estimatedCost,
+            timelineEstimate,
+            paymentStructure,
+            legalLanguagePreference
+        } = bidData;
 
         const prompt = bidGeneratorPrompt({
             clientName,
@@ -1346,34 +1347,48 @@ export async function generateBid(bidData: {
         const messages = [
             {
                 role: "system",
-                content: "You are a senior construction bid writer and contract consultant. Your role is to create polished, client-facing bid proposals for general contractors. These must be clear and legally sound, include all critical elements of a proposal (title, scope, payment terms, legal clauses), adapt to formal or casual tone based on user preference, and include a signature section. You must always return a valid, well-formatted JSON object. Do not include commentary or explanation — just output structured JSON."
+                content:
+                    "You are a senior construction bid writer and contract consultant. Your role is to create polished, client-facing bid proposals for general contractors. These must be clear and legally sound, include all critical elements of a proposal (title, scope, payment terms, legal clauses), adapt to formal or casual tone based on user preference, and include a signature section. You must always return a valid, well-formatted JSON object. Do not include commentary or explanation — just output structured JSON."
             },
             {
                 role: "user",
                 content: prompt
             }
         ] as ChatMessage[];
-        const result = await openaiInstance({ messages, formatJSON: true });
 
+        const result = await openaiInstance({ messages, formatJSON: true });
         return {
             projectTitle: result.projectTitle || `${projectTitle} - ${location}`,
             client: result.client || clientName,
+            topInsight: result.topInsight || "This project proposal covers a full construction scope with a strong focus on budget, timeline, and quality.",
             scopeSummary: result.scopeSummary || projectScope,
+            totalBid: result.totalBid || estimatedCost,
             estimatedCost: result.estimatedCost || estimatedCost,
-            timeline: result.timeline || timelineEstimate,
-            paymentTerms: result.paymentTerms || paymentStructure,
-            legalClauses: Array.isArray(result.legalClauses) ? result.legalClauses : [
-                "Contractor shall not be liable for delays due to weather or supply chain interruptions.",
-                "Client agrees to provide site access during regular work hours.",
-                "Change orders must be documented in writing and may incur additional cost."
-            ],
-            signatureBlock: result.signatureBlock || "Accepted by: _______________  Date: ___________"
+            summaryMarkdown: result.summaryMarkdown || "",
+            lineItems: Array.isArray(result.lineItems) ? result.lineItems : [],
+            paymentSchedule: Array.isArray(result.paymentSchedule)
+                ? result.paymentSchedule : [],
+            contractClauses: Array.isArray(result.contractClauses)
+                ? result.contractClauses
+                : [
+                    "Contractor is not liable for delays caused by uncontrollable events.",
+                    "Any project changes must be approved in writing by both parties.",
+                    "Client must ensure timely site access and material availability."
+                ],
+            warnings: Array.isArray(result.warnings) ? result.warnings : [],
+            legalDisclaimer:
+                result.legalDisclaimer ||
+                "This is a non-binding estimate subject to change based on final scope and site conditions.",
+            signatureBlock:
+                result.signatureBlock ||
+                "______________________________\nClient Signature\n\n______________________________\nContractor Signature\n\nDate: _________________________"
         };
     } catch (error) {
-        console.error('Error generating bid:', error);
-        throw new Error('Failed to generate bid');
+        console.error("Error generating bid:", error);
+        throw new Error("Failed to generate bid");
     }
 }
+
 
 export async function constructionAssistant(assistantData: {
     question: string;

@@ -2,16 +2,16 @@ import { BidInput } from "@server/types/types-for-prompts"
 
 
 export const bidGeneratorPrompt = ({
-    clientName,
-    projectTitle,
-    location,
-    projectScope,
-    estimatedCost,
-    timelineEstimate,
-    paymentStructure,
-    legalLanguagePreference
+  clientName,
+  projectTitle,
+  location,
+  projectScope,
+  estimatedCost,
+  timelineEstimate,
+  paymentStructure,
+  legalLanguagePreference
 }: BidInput) => {
-    return `Generate a complete bid proposal document using the following details:
+  return `Generate a structured bid proposal using the following details:
 
 Client Name: ${clientName}
 Project Title: ${projectTitle}
@@ -22,22 +22,39 @@ Timeline: ${timelineEstimate}
 Preferred Payment Structure: ${paymentStructure}
 Legal Language Style: ${legalLanguagePreference} (formal or casual)
 
-The output should include:
-- A professional title
-- A summarized project scope section (rewrite the project scope into polished form)
-- A payment terms paragraph
-- At least 3 legal disclaimers or contract clauses
-- A signature section (blank lines for signing)
+Return the response in **JSON format** with these sections matching the frontend:
 
-Return JSON in this exact format:
 {
   "projectTitle": "string",
-  "client": "string", 
-  "scopeSummary": "string",
-  "estimatedCost": number,
-  "timeline": "string",
-  "paymentTerms": "string",
-  "legalClauses": ["string", "string", "string"],
-  "signatureBlock": "string"
-}`
+  "client": "string",
+  "topInsight": "string",                  // Short summary of the proposal
+  "scopeSummary": "string",                // Refined version of the project scope
+  "totalBid": number,                      // Total cost as number
+  "summaryMarkdown": "string",             // Optional detailed summary
+  "lineItems": [                           // Detailed cost breakdown
+    {
+      "description": "string",
+      "category": "string",
+      "amount": number
+    }
+  ],
+  "paymentSchedule": [                     // Installment milestones
+    {
+      "milestone": "string",
+      "dueDate": "string",
+      "amount": "string",                  // e.g. "$8,000"
+      "percentage": number                 // e.g. 50
+    }
+  ],
+  "contractClauses": [                     // Must include at least 3 legal points
+    "string", "string", "string"
+  ],
+  "warnings": [                            // Optional risk notices or alerts
+    "string", "string"
+  ],
+  "legalDisclaimer": "string",             // Footer-style legal disclaimer
+  "signatureBlock": "string"               // Signature section with blank lines
+}
+`
+
 }

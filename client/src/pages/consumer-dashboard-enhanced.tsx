@@ -2,36 +2,18 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import {
-  Calculator,
-  FileSearch,
-  Home,
-  ArrowRight,
-  DollarSign,
-  TrendingUp,
-  Users,
   Lightbulb,
-  MapPin,
-  Star,
-  Building,
-  Wrench,
   Target,
-  Sparkles,
-  MessageSquare,
-  Calendar,
   CheckCircle,
   PieChart
 } from "lucide-react";
-import { ModeToggle } from "@/components/mode-toggle";
 import { useFreemium } from "@/hooks/use-freemium";
 import EmailSignupModal from "@/components/email-signup-modal";
-import ToolCard from "@/components/tool-card";
 import FeedbackButton from "@/components/feedback-button";
 import { apiRequest } from "@/lib/queryClient";
-import { marketTrends, tools } from "@/mock-data";
 import ConsumerHero from "@/sections/consumer-hero-section";
 import RenovationToolkit from "@/sections/renovation-toolkit";
 import MarketTrends from "@/components/market-trends";
@@ -43,7 +25,6 @@ export default function ConsumerDashboardEnhanced() {
     showSignupModal,
     handleEmailSubmitted,
     closeSignupModal,
-    hasProvidedEmail,
     remainingUses
   } = useFreemium();
 

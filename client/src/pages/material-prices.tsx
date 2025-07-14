@@ -32,6 +32,7 @@ import {
   ShoppingCart,
   TrendingUpIcon
 } from "lucide-react";
+import { SwipeableTabs } from "@/components/swipeable-tabs";
 
 interface MaterialPrice {
   id: string;
@@ -246,7 +247,13 @@ export default function MaterialPrices() {
     { id: "finishes", name: "Finishes & Interior" },
     { id: "windows", name: "Windows & Doors" },
     { id: "exterior", name: "Exterior" },
-    { id: "misc", name: "Miscellaneous" }
+    { id: "misc", name: "Miscellaneous" },
+
+    { id: "hvac", name: "HVAC & Ventilation" },
+    { id: "flooring", name: "Flooring & Tiles" },
+    { id: "paint", name: "Paint & Coatings" },
+    { id: "hardware", name: "Hardware & Fasteners" },
+    { id: "landscape", name: "Landscape & Sitework" }
   ];
 
 
@@ -674,18 +681,14 @@ export default function MaterialPrices() {
 
       {/* Category Tabs */}
       <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-        <TabsList className="grid grid-cols-6 lg:grid-cols-11 w-full">
-          {categories.map((category) => (
-            <TabsTrigger
-              key={category.id}
-              value={category.id}
-              className="text-xs px-2"
-            >
-              {category.name}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        {/* Make tabs horizontally scrollable */}
+        <SwipeableTabs
+          categories={categories}
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+        />
 
+        {/* Tab content */}
         <TabsContent value={selectedCategory} className="mt-6">
           {filteredMaterials.length === 0 ? (
             <Alert>
@@ -701,11 +704,9 @@ export default function MaterialPrices() {
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-slate-900 mb-1">
-                          {material.name}
-                        </h3>
+                        <h3 className="font-semibold text-slate-900 mb-1">{material.name}</h3>
                         <p className="text-sm text-slate-500">
-                          {categories.find(c => c.id === material.category)?.name}
+                          {categories.find((c) => c.id === material.category)?.name}
                         </p>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -713,17 +714,18 @@ export default function MaterialPrices() {
                           const priceChange = calculatePriceChange(material);
                           return (
                             <>
-                              {/* {getTrendIcon(material.trend)} */}
                               <Badge
                                 variant="secondary"
                                 className={`${getTrendColor(material.trend)} flex items-center gap-1`}
                               >
                                 {priceChange.isPositive && <TrendingUp className="h-3 w-3" />}
                                 {priceChange.isNegative && <TrendingDown className="h-3 w-3" />}
-                                {priceChange.isPositive ? '+' : ''}{priceChange.changePercent}%
+                                {priceChange.isPositive ? '+' : ''}
+                                {priceChange.changePercent}%
                               </Badge>
                               <span className="text-xs text-slate-500">
-                                (${priceChange.isPositive ? '+' : ''}{priceChange.currentPrice})
+                                (${priceChange.isPositive ? '+' : ''}
+                                {priceChange.currentPrice})
                               </span>
                             </>
                           );
@@ -737,9 +739,7 @@ export default function MaterialPrices() {
                           <span className="text-2xl font-bold text-slate-900">
                             ${material.currentPrice.toFixed(2)}
                           </span>
-                          <span className="text-sm text-slate-500">
-                            per {material.unit}
-                          </span>
+                          <span className="text-sm text-slate-500">per {material.unit}</span>
                         </div>
                         {material.previousPrice && material.previousPrice !== material.currentPrice && (
                           <div className="text-sm text-slate-500">
@@ -750,9 +750,7 @@ export default function MaterialPrices() {
 
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate-500">Source:</span>
-                        <span className="font-medium text-slate-700">
-                          {material.source}
-                        </span>
+                        <span className="font-medium text-slate-700">{material.source}</span>
                       </div>
 
                       <div className="flex items-center justify-between text-sm">
@@ -769,6 +767,7 @@ export default function MaterialPrices() {
           )}
         </TabsContent>
       </Tabs>
+
 
       {/* Price Alerts Info */}
       <Alert>
