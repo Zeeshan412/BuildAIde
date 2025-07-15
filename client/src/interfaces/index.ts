@@ -158,28 +158,50 @@ export interface BidData2 {
 
 
 export interface BudgetEstimate {
-  totalCost: number;
-  breakdown: {
-    materials: number;
-    labor: number;
-    permits: number;
-    upgrades: number;
-    contingency: number;
-  };
-  monthlyForecast: {
-    month: number;
-    description: string;
-    cost: number;
-    cumulative: number;
-  }[];
-  recommendations: string[];
-  timeline: number; // weeks
+    totalCost: number;
+    breakdown: {
+        materials: number;
+        labor: number;
+        permits: number;
+        upgrades: number;
+        contingency: number;
+    };
+    monthlyForecast: {
+        month: number;
+        description: string;
+        cost: number;
+        cumulative: number;
+    }[];
+    recommendations: string[];
+    timeline: number; // weeks
 }
 
 export interface Upgrade {
-  id: string;
-  name: string;
-  cost: number;
-  description: string;
-  category: string;
+    id: string;
+    name: string;
+    cost: number;
+    description: string;
+    category: string;
+}
+
+interface ProgressData {
+    completed: number
+    total: number
+}
+
+export interface ProgressCardProps {
+    userProgress?: ProgressData | null
+    onStart?: () => void
+    startUrl?: string
+    title?: string
+    description?: string
+    ctaText?: string
+}
+
+
+export interface TipsCardProps {
+    title?: string;
+    description?: string;
+    leftTips: string[];
+    rightTips: string[];
 }
