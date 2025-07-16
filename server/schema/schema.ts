@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, real } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, real, varchar, numeric } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -162,6 +162,23 @@ export const insertLeadSchema = createInsertSchema(leads).omit({
   id: true,
   createdAt: true,
 });
+
+export const material_categories = pgTable("material_categories", {
+  id: varchar("id", { length: 64 }).primaryKey(), // e.g., "plumbing", "roofing"
+  name: text("name").notNull(),                          // e.g., "Plumbing"
+});
+
+export const material_prices = pgTable("material_prices", {
+  id: serial("id").primaryKey(),
+  category: varchar("category", { length: 64 }).notNull().references(() => material_categories.id),
+  name: text("name").notNull(),
+  trend: varchar("trend", { length: 16 }).notNull(),
+  unit: varchar("unit", { length: 32 }).notNull(),
+  changePercent: numeric("change_percentage", { precision: 10, scale: 2 }),
+  currentPrice: numeric("current_price", { precision: 10, scale: 2 }), // e.g., 5.45
+  lastUpdate: timestamp("last_update", { withTimezone: true }).defaultNow()
+});
+
 
 export const insertInternalIdeaSchema = createInsertSchema(internalIdeas).omit({
   id: true,

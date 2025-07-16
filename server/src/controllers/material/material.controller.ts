@@ -1,5 +1,9 @@
+import { db } from "@server/database";
 import { generateSpenceTheBuilderResponse } from "@server/services/ai/ai.service";
 import { getMarketData } from "@server/services/market-data/marketData.service";
+import { checkCategoryExistence, createCategory, createMaterialPrice, deleteAllCategories, deleteAllMaterialPrices, deleteMaterialPrice, getAllMaterialPrices, getMaterialCategories, getMaterialPriceById, handleDeleteCategory, updateMaterialPrice } from "@server/services/material";
+import { ApiError } from "@server/utils/ApiError";
+import { ApiResponse } from "@server/utils/ApiResponse";
 import { Request, Response } from "express";
 import fs from "fs";
 import path from "path";
@@ -94,5 +98,173 @@ Current trends: Lumber and OSB prices up 5-6%, copper surging 10% due to supply 
             ],
             updatedAt: new Date().toISOString()
         });
+    }
+};
+
+
+export const handleGetMaterialCategories = async (req: Request, res: Response) => {
+    try {
+        const resp = await getMaterialCategories();
+        res.status(200).json(new ApiResponse(resp, 'Fetch categories successful'));
+        return;
+    } catch (error) {
+        console.log("🚀 ~ getMaterialCategories ~ error:", error);
+        res.status(500).json(new ApiError(500, 'Failed to fetch categories', error));
+    }
+};
+
+export const handleDeleteAllMaterialCategories = async (req: Request, res: Response) => {
+    try {
+
+        const resp = await getMaterialCategories();
+        if (resp.length === 0) {
+            res.json(new ApiResponse(null, 'No categories exist'));
+            return;
+        }
+
+        const result = await deleteAllCategories();
+
+        if (!result) throw new Error('Failed to delete all categories');
+
+        res.json(new ApiResponse(
+            null,
+            'All material categories deleted successfully'
+        ));
+    } catch (error) {
+        console.log("🚀 ~ handleDeleteAllMaterialCategories ~ error:", error);
+        res.status(500).json(new ApiError(500, 'Failed to delete all categories', error));
+    }
+};
+
+export const handleDeleteMaterialCategory = async (req: Request, res: Response) => {
+    try {
+        const { category } = req.params;
+
+        if (!category) {
+            res.status(400).json(new ApiError(400, 'Category value is required'));
+            return;
+        }
+
+        // Check if the category exists
+        const existing = await checkCategoryExistence(category)
+
+        if (existing.length === 0) {
+            res.status(404).json(new ApiResponse(null, `Category "${category}" not found`));
+            return;
+        }
+
+        // Delete the category
+        const deleted = await handleDeleteCategory(category);
+
+        if (deleted.rowCount === 0) {
+            res
+                .status(404)
+                .json(new ApiResponse(null, `No category found with value "${category}"`));
+            return;
+        }
+
+        res.json(new ApiResponse(null, `Category "${category}" deleted successfully`));
+    } catch (error) {
+        console.error('❌ Error deleting category:', error);
+        res.status(500).json(new ApiError(500, 'Failed to delete category', error));
+    }
+};
+
+
+export const handleGetAllMaterialPrices = async (_: Request, res: Response) => {
+    try {
+        const prices = await getAllMaterialPrices();
+        res.json(new ApiResponse(prices, 'Material prices fetched successfully'));
+    } catch (error) {
+        res.status(500).json(new ApiError(500, 'Failed to fetch prices', error));
+    }
+};
+
+export const handleGetMaterialPriceById = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const price = await getMaterialPriceById(Number(id));
+
+        if (!price) {
+            res.status(404).json(new ApiResponse(null, `Price ID ${id} not found`));
+            return
+        }
+
+        res.json(new ApiResponse(price, 'Material price fetched'));
+    } catch (error) {
+        res.status(500).json(new ApiError(500, 'Failed to fetch price', error));
+    }
+};
+
+export const handleCreateMaterialPrice = async (req: Request, res: Response) => {
+    try {
+        const { category } = req.body;
+
+        // Check if category exists
+        const exists = await checkCategoryExistence(category);
+
+        if (!exists.length) {
+            // Create the category if it doesn't exist (capitalize name)
+            await createCategory({
+                id: category,
+                name: category.charAt(0).toUpperCase() + category.slice(1)
+            });
+        }
+
+        // Now create the price
+        const price = await createMaterialPrice(req.body);
+
+        res.status(201).json(new ApiResponse(price, 'Material price created'));
+    } catch (error) {
+        console.log("🚀 ~ handleCreateMaterialPrice ~ error:", error);
+        res.status(500).json(new ApiError(500, 'Failed to create price', error));
+    }
+};
+
+export const handleUpdateMaterialPrice = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const updated = await updateMaterialPrice(Number(id), req.body);
+
+        if (!updated) {
+            res.status(404).json(new ApiResponse(null, `Price ID ${id} not found`));
+            return
+        }
+
+        res.json(new ApiResponse(updated, 'Material price updated'));
+    } catch (error) {
+        res.status(500).json(new ApiError(500, 'Failed to update price', error));
+    }
+};
+
+export const handleDeleteMaterialPrice = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const deleted = await deleteMaterialPrice(Number(id));
+
+        if (!deleted) {
+            res.status(404).json(new ApiResponse(null, `Price ID ${id} not found`));
+            return
+        }
+
+        res.json(new ApiResponse(null, `Price ID ${id} deleted`));
+    } catch (error) {
+        res.status(500).json(new ApiError(500, 'Failed to delete price', error));
+    }
+};
+
+export const handleDeleteAllMaterialPrices = async (_: Request, res: Response) => {
+    try {
+        const all = await getAllMaterialPrices();
+
+        if (all.length === 0) {
+            res.json(new ApiResponse(null, 'No material prices to delete'));
+            return
+        }
+
+        await deleteAllMaterialPrices();
+        res.json(new ApiResponse(null, 'All material prices deleted'));
+    } catch (error) {
+        res.status(500).json(new ApiError(500, 'Failed to delete all prices', error));
     }
 };

@@ -42,3 +42,4 @@ export async function getMarketData(): Promise<MarketData> {
         return generateFreshMarketData();
     }
 }
+

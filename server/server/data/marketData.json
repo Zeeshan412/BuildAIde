@@ -4,21 +4,21 @@
       "id": "lumber-2x4",
       "name": "Lumber 2x4x8",
       "category": "framing",
-      "currentPrice": 9.06,
+      "currentPrice": 8.98,
       "unit": "board",
-      "trend": "down",
-      "changePercent": 0,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "trend": "up",
+      "changePercent": 2.6,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "osb-sheathing",
       "name": "OSB Sheathing 7/16\"",
       "category": "framing",
-      "currentPrice": 44.8,
+      "currentPrice": 48.03,
       "unit": "sheet",
       "trend": "stable",
-      "changePercent": 3.6,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": 3.7,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "plywood-half",
@@ -27,90 +27,90 @@
       "currentPrice": 51.25,
       "unit": "sheet",
       "trend": "down",
-      "changePercent": -5.6,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": -4.1,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "ready-mix",
       "name": "Ready Mix Concrete",
       "category": "concrete",
-      "currentPrice": 163.49,
+      "currentPrice": 169.45,
       "unit": "cubic yard",
       "trend": "stable",
-      "changePercent": 3.5,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": 0.9,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "concrete-blocks",
       "name": "8\" CMU Block",
       "category": "concrete",
-      "currentPrice": 2.93,
+      "currentPrice": 2.87,
       "unit": "block",
       "trend": "up",
-      "changePercent": -0.6,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": 1.5,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "drywall-half-inch",
       "name": "Drywall 4x8 1/2\"",
       "category": "drywall",
-      "currentPrice": 14.43,
+      "currentPrice": 14.79,
       "unit": "sheet",
       "trend": "up",
-      "changePercent": -1.4,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": 0.3,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "insulation-fiberglass",
       "name": "Fiberglass R-13",
       "category": "insulation",
-      "currentPrice": 1.31,
+      "currentPrice": 1.23,
       "unit": "sq ft",
       "trend": "stable",
-      "changePercent": -0.1,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": 0.9,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "shingles-asphalt",
       "name": "Asphalt Shingles",
       "category": "roofing",
-      "currentPrice": 120.76,
+      "currentPrice": 127.11,
       "unit": "square",
       "trend": "stable",
-      "changePercent": -1.7,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": 3.7,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "wire-12-gauge",
       "name": "Romex 12-2 Wire",
       "category": "electrical",
-      "currentPrice": 1.77,
+      "currentPrice": 1.87,
       "unit": "linear foot",
       "trend": "up",
-      "changePercent": -1.6,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": 2.1,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "pipe-copper-half",
       "name": "Copper Pipe 1/2\"",
       "category": "plumbing",
-      "currentPrice": 3.2,
+      "currentPrice": 3.19,
       "unit": "linear foot",
       "trend": "down",
-      "changePercent": -0.8,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "changePercent": -3.2,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     },
     {
       "id": "paint-interior",
       "name": "Interior Paint Gallon",
       "category": "paint",
-      "currentPrice": 49.66,
+      "currentPrice": 51.33,
       "unit": "gallon",
-      "trend": "up",
-      "changePercent": 0.1,
-      "lastUpdated": "2025-07-14T17:17:43.218Z"
+      "trend": "stable",
+      "changePercent": 2.5,
+      "lastUpdated": "2025-07-16T17:18:57.715Z"
     }
   ],
-  "lastRefreshDate": "2025-07-14T17:17:43.218Z",
-  "nextRefreshDate": "2025-07-16T17:17:43.218Z"
+  "lastRefreshDate": "2025-07-16T17:18:57.715Z",
+  "nextRefreshDate": "2025-07-18T17:18:57.715Z"
 }
