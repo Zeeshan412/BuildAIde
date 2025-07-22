@@ -119,10 +119,10 @@ export default function SubcontractorTracker() {
         description: `Found the best match for ${selectedTrade} work`,
       });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Analysis Failed",
-        description: "Unable to analyze contractors. Please try again.",
+        description: error?.message || "Unable to analyze contractors. Please try again.",
         variant: "destructive"
       });
     }

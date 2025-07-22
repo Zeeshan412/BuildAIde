@@ -1,4 +1,4 @@
-import { AnalysisResponse, BenchmarkData, BenchmarkResponse } from "@server/interfaces/bench-marketing/benchMarketing.interface";
+import { AnalysisResponse, BenchmarkData, BenchmarkResponse } from "../../interfaces/bench-marketing/benchMarketing.interface.js";
 import * as cheerio from "cheerio";
 import OpenAI from "openai";
 
@@ -174,25 +174,28 @@ export async function analyzeEstimate(internalEstimate: number, benchmarks: Benc
     try {
         const benchmarkText = benchmarks.map(b => `${b.source}: ${b.range}`).join('\n');
 
-        const prompt = `You are a construction cost analyst for Shall's Construction, a family-owned residential construction business in Maryland. 
+        const prompt = `You are a construction cost analyst at Shall's Construction, a family-owned residential building company based in Maryland.
 
-Analyze how our internal estimate compares to market benchmarks:
+Your task is to analyze how our internal project estimate compares to current market benchmarks.
 
-Internal Estimate: $${internalEstimate.toLocaleString()}
-Project Type: ${projectDetails.projectType}
-Area: ${projectDetails.area} sq ft
-Material Quality: ${projectDetails.materialQuality}
-Timeline: ${projectDetails.timeline || 'Standard'}
+Project Details:
+- Internal Estimate: $${internalEstimate.toLocaleString()}
+- Project Type: ${projectDetails.projectType}
+- Area: ${projectDetails.area} sq ft
+- Material Quality: ${projectDetails.materialQuality}
+- Timeline: ${projectDetails.timeline || 'Standard'}
 
 Market Benchmarks:
 ${benchmarkText}
 
-Provide a professional analysis in 2-3 sentences that explains:
-1. How our estimate compares to market rates (higher/lower/within range)
-2. Key factors that might explain any differences (material quality, timeline, overhead, etc.)
-3. Why this positioning makes sense for our business
+Instructions:
+Provide a concise, professional analysis (2–3 sentences) that includes:
+1. Whether our estimate is higher, lower, or within typical market range
+2. Key reasons behind the difference (e.g., higher quality materials, shorter timeline, local overhead)
+3. Why this pricing is justified for our brand and clients
 
-Keep it professional and client-friendly, focusing on value proposition.`;
+Tone: Professional, confident, and client-friendly — focus on value and transparency.`;
+
 
         const response = await openai.chat.completions.create({
             model: "gpt-4o",

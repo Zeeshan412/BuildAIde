@@ -184,7 +184,7 @@ export interface Upgrade {
     category: string;
 }
 
-interface ProgressData {
+export interface ProgressData {
     completed: number
     total: number
 }

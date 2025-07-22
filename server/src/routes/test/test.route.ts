@@ -1,4 +1,4 @@
-import { demoStatusHandler, testJsonHandler, testJsonHandler2, testOpenAIHandler, testOpenAIHandler2 } from '@server/controllers/test/test.controller';
+import { demoStatusHandler, testJsonHandler, testJsonHandler2, testOpenAIHandler, testOpenAIHandler2 } from '../../controllers/test/test.controller.js';
 import express from 'express';
 
 const testRoute = express.Router();

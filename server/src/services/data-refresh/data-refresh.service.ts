@@ -1,5 +1,5 @@
-import { BASE_MATERIAL_PRICES } from '@server/constants/material-prices.constant';
-import { MarketData, MaterialPrice } from '@server/interfaces/data-refresh/dataRefresh.interface';
+import { BASE_MATERIAL_PRICES } from '../../constants/material-prices.constant.js';
+import { MarketData, MaterialPrice } from '../../interfaces/data-refresh/dataRefresh.interface.js';
 
 
 const REFRESH_INTERVAL_DAYS = 2;

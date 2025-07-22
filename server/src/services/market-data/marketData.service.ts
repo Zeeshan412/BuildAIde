@@ -1,5 +1,5 @@
-import { MarketData } from '@server/interfaces/market/market.interface';
-import { generateFreshMarketData } from '@server/utils/generate-market-fresh-data';
+import { MarketData } from '../../interfaces/market/market.interface.js';
+import { generateFreshMarketData } from '../../utils/generate-market-fresh-data.js';
 
 const REFRESH_INTERVAL_DAYS = Number(process.env.REFRESH_INTERVAL_DAYS);
 

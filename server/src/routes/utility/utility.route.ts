@@ -1,4 +1,4 @@
-import { emailCheckListHandler, lookupZipCodeHandler, sendNotificationEmailHandler } from '@server/controllers/utility/utility.controller';
+import { emailCheckListHandler, lookupZipCodeHandler, sendNotificationEmailHandler } from '../../controllers/utility/utility.controller.js';
 import express from 'express';
 
 const utilityRoutes = express.Router();

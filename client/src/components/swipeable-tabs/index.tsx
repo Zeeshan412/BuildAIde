@@ -1,7 +1,5 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRef, useState } from "react";
-
-const isTouchDevice = () => typeof window !== "undefined" && "ontouchstart" in window;
 
 export function SwipeableTabs({
     categories,

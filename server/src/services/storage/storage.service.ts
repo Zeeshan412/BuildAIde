@@ -1,4 +1,4 @@
-import { IStorage } from "@server/interfaces/storage/storage.interface";
+import { IStorage } from "../../interfaces/storage/storage.interface.js";
 import {
   estimates,
   schedules,
@@ -8,7 +8,7 @@ import {
   type InsertSchedule,
   type User,
   type InsertUser,
-} from "../../../schema/schema";
+} from "../../schema/schema.js";
 
 export class MemStorage implements IStorage {
   private users: Map<number, User>;

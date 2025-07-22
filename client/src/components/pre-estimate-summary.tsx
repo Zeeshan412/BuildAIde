@@ -22,8 +22,8 @@ export default function PreEstimateSummary({ formData, onComplete }: PreEstimate
   const generateSummary = async () => {
     setIsLoading(true);
     try {
-      const response = await apiRequest('POST','/api/pre-estimate-summary',formData)
-      
+      const response = await apiRequest('POST', '/api/pre-estimate-summary', formData)
+
       if (response.ok) {
         const data = await response.json();
         setSummary(data.summary);

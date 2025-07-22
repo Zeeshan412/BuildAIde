@@ -7,7 +7,7 @@ import {
     addFlipProjectHandler,
     analyzeFlipProjectHandler,
     generateFlipScoreHandler
-} from '../../controllers/flip/flip.controller';
+} from '../../controllers/flip/flip.controller.js';
 
 const flipRoutes = Router();
 

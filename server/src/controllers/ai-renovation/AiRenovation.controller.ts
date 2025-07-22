@@ -1,5 +1,5 @@
-import { MARKET_INSIGHTS } from "@server/constants/market-insight.constant";
-import { generateSpenceTheBuilderResponse } from "@server/services/ai/ai.service";
+import { MARKET_INSIGHTS } from "../../constants/market-insight.constant.js";
+import { generateSpenceTheBuilderResponse } from "../../services/ai/ai.service.js";
 import { Request, Response } from "express";
 
 const openaiUrl = process.env.OPENAI_URL ?? '';
@@ -10,6 +10,39 @@ export const renovationRecommendationsHandler = async (req: Request, res: Respon
 
     try {
         const { projectDetails, budget, timeline, priorities } = req.body;
+
+        const prompt = `
+You are a seasoned renovation consultant. Based on the provided renovation project data, generate a structured JSON object with actionable, budget-conscious recommendations.
+
+The JSON must have the following keys:
+
+1. **keyPriorities**: An array of 3-5 objects. Each object must have:
+   - **title**: Short name of the priority (e.g., "Paint Refresh").
+   - **budgetRange**: A string like "$500–$700".
+   - **goal**: The purpose or benefit of this priority.
+   - **recommendation**: A short paragraph with practical advice for this renovation task.
+
+2. **budgetBreakdown**: An array of objects:
+   - **category**: e.g., "Paint", "Lighting", etc.
+   - **range**: A string representing cost range (e.g., "$500–$700").
+
+3. **timeline**: A structured array where each item has:
+   - **phase**: e.g., "Week 1-2"
+   - **tasks**: An array of tasks to complete in that time.
+
+4. **note** *(optional)*: A final string with any special tips or guidance.
+
+Use this input:
+Project Details: ${projectDetails}
+Budget: ${budget}
+Timeline: ${timeline}
+Priorities: ${priorities}
+Style: Modern
+Goal: Provide fast, practical, budget-aware renovation guidance
+
+Output must be strictly in JSON format only.
+`;
+
 
         const response = await fetch(openaiUrl, {
             method: 'POST',
@@ -26,21 +59,7 @@ export const renovationRecommendationsHandler = async (req: Request, res: Respon
                     },
                     {
                         role: "user",
-                        content: `Please provide renovation recommendations for this project:
-
-Project Details: ${projectDetails}
-Budget: ${budget}
-Timeline: ${timeline}
-Priorities: ${priorities}
-
-Provide specific recommendations including:
-1. Key renovation priorities based on their goals
-2. Budget allocation suggestions
-3. Timeline and phasing recommendations
-4. Important considerations or potential challenges
-5. Next steps they should take
-
-Keep recommendations practical and actionable.`
+                        content: prompt
                     }
                 ],
                 max_tokens: 500,

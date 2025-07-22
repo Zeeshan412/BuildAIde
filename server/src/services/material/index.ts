@@ -1,6 +1,6 @@
-import { db } from '@server/database';
+import { db } from '../../database/index.js';
 import { eq, sql } from 'drizzle-orm';
-import { material_categories, material_prices } from 'schema/schema';
+import { material_categories, material_prices } from '../../schema/schema.js';
 
 export const getMaterialCategories = async () => {
     try {

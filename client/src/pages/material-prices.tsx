@@ -1,13 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/queryClient";
@@ -23,16 +21,14 @@ import {
   CheckCircle,
   Info,
   Filter,
-  Brain,
-  Lightbulb,
   Package,
   Search,
-  MapPin,
   Building,
   ShoppingCart,
   TrendingUpIcon
 } from "lucide-react";
 import { SwipeableTabs } from "@/components/swipeable-tabs";
+import { useToast } from "@/hooks/use-toast";
 
 interface MaterialPrice {
   id: string;
@@ -80,6 +76,7 @@ interface MaterialSearchResult {
 }
 
 export default function MaterialPrices() {
+
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [searchQuery, setSearchQuery] = useState("");
@@ -94,6 +91,7 @@ export default function MaterialPrices() {
   const [searchDialog, setSearchDialog] = useState(false);
   const [markupPercentage, setMarkupPercentage] = useState("");
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
+  const { toast } = useToast();
 
   // Calculate 7-day price change delta
   const calculatePriceChange = (material: MaterialPrice) => {
@@ -155,6 +153,13 @@ export default function MaterialPrices() {
         material,
         response: data.advice
       });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to generate material AI advice. Please try again.",
+        variant: "destructive",
+      });
     }
   });
 
@@ -169,6 +174,15 @@ export default function MaterialPrices() {
     },
     onSuccess: (data) => {
       setSearchResults(data);
+    },
+    onError: (error) => {
+      console.log("🚀 ~ MaterialPrices ~ error:", error);
+      toast({
+        title: "Error",
+        description: error?.message || "Failed to search material. Please try again.",
+        variant: "destructive",
+      });
+
     }
   });
 
@@ -180,43 +194,6 @@ export default function MaterialPrices() {
     });
   };
 
-  // Generate AI suggestions for each material
-  const getAISuggestion = (material: MaterialPrice) => {
-    const suggestions = [
-      {
-        icon: "🧠",
-        text: "Buy 10% extra for waste",
-        condition: material.category === "framing" || material.category === "drywall"
-      },
-      {
-        icon: "📈",
-        text: "Price trending up — consider early ordering",
-        condition: material.trend === "up" && material.changePercent > 3
-      },
-      {
-        icon: "📉",
-        text: "Good time to buy — prices dropping",
-        condition: material.trend === "down" && material.changePercent < -2
-      },
-      {
-        icon: "⚡",
-        text: "High demand item — secure supply early",
-        condition: material.category === "electrical" || material.category === "plumbing"
-      },
-      {
-        icon: "💡",
-        text: "Consider bulk pricing for projects >500 sqft",
-        condition: material.unit === "sheet" || material.unit === "board"
-      },
-      {
-        icon: "🔧",
-        text: "Premium grade recommended for structural use",
-        condition: material.category === "framing" && material.name.includes("Lumber")
-      }
-    ];
-
-    return suggestions.find(s => s.condition) || { icon: "💡", text: "Compare prices across suppliers" };
-  };
 
   // Filter materials based on search query and category
 
@@ -230,8 +207,13 @@ export default function MaterialPrices() {
         const resp = await response.json();
         return resp;
 
-      } catch (error) {
+      } catch (error: any) {
         console.log("🚀 ~ queryFn: ~ error:", error);
+        toast({
+          title: "Error",
+          description: error?.message || "Failed to get material insights. Please try again.",
+          variant: "destructive",
+        });
       }
     }
   });

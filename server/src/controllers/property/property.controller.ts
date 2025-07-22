@@ -1,14 +1,17 @@
-import { propertyDataService } from "../../services/property-search/propertySearch.service";
-import { propertyAnalysisService } from "../../services/property-analysis/propertyAnalysis.service";
+import { propertyDataService } from "../../services/property-search/propertySearch.service.js";
+import { propertyAnalysisService } from "../../services/property-analysis/propertyAnalysis.service.js";
 import {
   determineCrmStatus,
   determineProjectType,
   generateTags,
-} from "../../utils/helperFunctions";
+} from "../../utils/helperFunctions.js";
 import pMap from "p-map";
 import { Request, Response } from "express";
-import { generateMockAIAnalysis, mockListings, mockPermits } from "@server/constants/mock-data";
+import { generateMockAIAnalysis, mockListings, mockPermits } from "../../constants/mock-data.js"
 import OpenAI from "openai";
+import { ApiError } from "../../utils/ApiError.js";
+import { ApiResponse } from "@server/utils/ApiResponse.js";
+import { totalmem } from "os";
 
 export const propertySearchHandler = async (req: Request, res: Response) => {
   try {
@@ -512,3 +515,43 @@ Be specific with numbers and realistic about achievable improvements.`;
     res.status(500).json({ error: "Failed to generate ROI improvements" });
   }
 };
+
+
+
+/**
+ * get property listing with demography data from ATTOM
+ */
+
+export const handleGetPropertyListing = async (req: Request, resp: Response) => {
+  try {
+    const { zipCode, minPrice, maxPrice, minSqft, maxSqft, maxDaysOnMarket } = req.body;
+    const { page = 1, pageSize = 10 } = req.query;
+
+    if (!zipCode) {
+      resp.status(400).json(new ApiError(400, 'Zip code is required'));
+      return;
+    }
+
+    const params = { zipCode, minPrice, maxPrice, minSqft, maxSqft, maxDaysOnMarket, page, pageSize };
+    const { property: properties = null, status } = await propertyDataService.getATTOMProperties(params) || {};
+
+    if (!properties) {
+      resp.status(404).json(new ApiError(404, 'Failed to fetch properties'));
+    }
+
+    const propertiesAddress = properties.map((property: any) => ({
+      address1: property?.address?.line1 || "",
+      address2: property?.address?.line2 || "",
+      geoIdv4: property?.location?.geoIdV4['CO']
+    }));
+
+    const propertiesDetails = await propertyDataService.getPropertyDetails({ propertiesAddress });
+
+    resp.status(200).json(new ApiResponse({ total: status?.total || 0, properties: propertiesDetails }, 'Fetch properties successful!'));
+
+
+
+  } catch (error) {
+    resp.status(500).json(new ApiError(500, `Something went wrong`, error));
+  }
+}

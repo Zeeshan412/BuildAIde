@@ -11,6 +11,8 @@ export interface PropertySearchParams {
   maxDaysOnMarket?: number;
   propertyTypes?: string[];
   renovationPotential?: 'high' | 'medium' | 'low';
+  page?: number;
+  pageSize?: number;
 }
 
 /**

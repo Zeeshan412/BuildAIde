@@ -13,6 +13,7 @@ import InteractiveCostBreakdownEnhanced from './interactive-cost-breakdown-enhan
 import CostBreakdownChartEnhanced from './cost-breakdown-chart-enhanced';
 import AIRiskAssessmentEnhanced from './ai-risk-assessment-enhanced';
 import SimilarProjectsEnhanced from './similar-projects-enhanced';
+import { useToast } from '@/hooks/use-toast';
 
 export default function EnhancedEstimateForm() {
   const [formData, setFormData] = useState({
@@ -25,10 +26,17 @@ export default function EnhancedEstimateForm() {
     permitTypes: '',
     needsEquipment: false,
     equipmentTypes: '',
-    laborRate: ''
+    laborRate: '',
+    siteAccessDifficulty: '',
+    requiresInsurance: false,
+    buildingType: '',
+    projectUrgency: '',
   });
+
   const [estimate, setEstimate] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,13 +53,22 @@ export default function EnhancedEstimateForm() {
         permitTypes: formData.permitTypes || undefined,
         needsEquipment: formData.needsEquipment,
         equipmentTypes: formData.equipmentTypes || undefined,
-        laborRate: formData.laborRate ? Number(formData.laborRate) : undefined
+        laborRate: formData.laborRate ? Number(formData.laborRate) : undefined,
+        siteAccessDifficulty: formData?.siteAccessDifficulty || "medium",
+        requiresInsurance: formData?.requiresInsurance || false,
+        buildingType: formData?.buildingType || 'single-family',
+        projectUrgency: formData?.projectUrgency || 'low',
       });
 
       const data = await response.json();
       setEstimate(data.estimate);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating enhanced estimate:', error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to generate estimate. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -67,16 +84,16 @@ export default function EnhancedEstimateForm() {
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold">Enhanced Project Estimate</h2>
           <div className="flex items-center gap-2">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => setEstimate(null)}
               className="flex items-center gap-2"
             >
               <Calculator className="w-4 h-4" />
               Edit Inputs
             </Button>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => {
                 setEstimate(null);
                 setFormData({
@@ -89,7 +106,11 @@ export default function EnhancedEstimateForm() {
                   permitTypes: '',
                   needsEquipment: false,
                   equipmentTypes: '',
-                  laborRate: ''
+                  laborRate: '',
+                  siteAccessDifficulty: '',
+                  requiresInsurance: false,
+                  buildingType: '',
+                  projectUrgency: '',
                 });
               }}
               className="flex items-center gap-2"
@@ -99,25 +120,25 @@ export default function EnhancedEstimateForm() {
             </Button>
           </div>
         </div>
-        
+
         <div className="space-y-6">
-          <EnhancedEstimateDisplay 
+          <EnhancedEstimateDisplay
             estimate={estimate}
             projectDetails={{
               area: formData.area ? Number(formData.area) : undefined,
               timeline: formData.timeline
             }}
           />
-          
+
           {/* Interactive Cost Analysis */}
           <InteractiveCostBreakdownEnhanced estimate={estimate} />
-          
+
           {/* Visual Cost Breakdown */}
           <CostBreakdownChartEnhanced estimate={estimate} />
-          
+
           {/* AI Risk Assessment */}
           <AIRiskAssessmentEnhanced estimate={estimate} />
-          
+
           {/* Similar Projects */}
           <SimilarProjectsEnhanced estimate={estimate} />
         </div>
@@ -222,19 +243,65 @@ export default function EnhancedEstimateForm() {
                 onChange={(e) => handleInputChange('laborRate', e.target.value)}
               />
             </div>
+
+            {/* Project Urgency */}
+            <div className="space-y-2">
+              <Label htmlFor="projectUrgency">Project Urgency</Label>
+              <Select onValueChange={(value) => handleInputChange('projectUrgency', value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select urgency level" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Low</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {/* Site Access Difficulty */}
+            <div className="space-y-2">
+              <Label htmlFor="siteAccessDifficulty">Site Access Difficulty</Label>
+              <Select onValueChange={(value) => handleInputChange('siteAccessDifficulty', value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select difficulty level" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="easy">Easy</SelectItem>
+                  <SelectItem value="moderate">Moderate</SelectItem>
+                  <SelectItem value="difficult">Difficult</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Building Type */}
+            <div className="space-y-2">
+              <Label htmlFor="buildingType">Building Type</Label>
+              <Select onValueChange={(value) => handleInputChange('buildingType', value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select building type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="single-family">Single-Family</SelectItem>
+                  <SelectItem value="multi-family">Multi-Family</SelectItem>
+                  <SelectItem value="commercial">Commercial</SelectItem>
+                  <SelectItem value="mixed-use">Mixed-Use</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
           </div>
 
           {/* Project Requirements */}
           <div className="space-y-4">
             <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">Project Requirements</h3>
-            
+
             {/* Permits & Fees */}
             <div className="space-y-3">
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="needsPermits"
                   checked={formData.needsPermits}
-                  onCheckedChange={(checked) => 
+                  onCheckedChange={(checked) =>
                     handleInputChange('needsPermits', checked === true)
                   }
                 />
@@ -242,7 +309,9 @@ export default function EnhancedEstimateForm() {
                   This project requires permits or fees
                 </Label>
               </div>
-              
+
+
+
               {formData.needsPermits && (
                 <div className="ml-6 space-y-2">
                   <Label htmlFor="permitTypes" className="text-sm font-medium">
@@ -258,13 +327,29 @@ export default function EnhancedEstimateForm() {
               )}
             </div>
 
+            {/* Requires Insurance Certificate */}
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="requiresInsurance"
+                  checked={formData.requiresInsurance}
+                  onCheckedChange={(checked) =>
+                    handleInputChange('requiresInsurance', checked === true)
+                  }
+                />
+                <Label htmlFor="requiresInsurance">
+                  This project requires an insurance certificate
+                </Label>
+              </div>
+            </div>
+
             {/* Equipment & Overhead */}
             <div className="space-y-3">
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="needsEquipment"
                   checked={formData.needsEquipment}
-                  onCheckedChange={(checked) => 
+                  onCheckedChange={(checked) =>
                     handleInputChange('needsEquipment', checked === true)
                   }
                 />
@@ -272,7 +357,7 @@ export default function EnhancedEstimateForm() {
                   This project requires special equipment or overhead costs
                 </Label>
               </div>
-              
+
               {formData.needsEquipment && (
                 <div className="ml-6 space-y-2">
                   <Label htmlFor="equipmentTypes" className="text-sm font-medium">
@@ -290,8 +375,8 @@ export default function EnhancedEstimateForm() {
           </div>
 
           {/* Submit Button */}
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             disabled={isLoading || !formData.userInput.trim()}
             className="w-full flex items-center gap-2"
           >

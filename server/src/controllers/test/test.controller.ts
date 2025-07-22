@@ -1,4 +1,4 @@
-import { getMockEstimateData, getMockProjectData, getMockScheduleData, getMockTaskList, isDemoModeEnabled } from "@server/constants/demo-model.contant";
+import { getMockEstimateData, getMockProjectData, getMockScheduleData, getMockTaskList, isDemoModeEnabled } from "../../constants/demo-model.contant.js";
 import { Request, Response } from "express";
 
 export const testJsonHandler = (req: Request, res: Response) => {

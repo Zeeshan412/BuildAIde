@@ -4,7 +4,7 @@ import {
     addNewScheduledProject,
     updateScheduledProjectStatus,
     deleteScheduledProject
-} from "../../controllers/schedule/schedule.controller";
+} from "../../controllers/schedule/schedule.controller.js";
 
 const scheduleRoutes = Router();
 

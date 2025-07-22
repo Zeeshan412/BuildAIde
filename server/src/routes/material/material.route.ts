@@ -13,7 +13,7 @@ import {
   handleUpdateMaterialPrice,
   handleDeleteMaterialPrice,
   handleDeleteAllMaterialPrices,
-} from "../../controllers/material/material.controller";
+} from "../../controllers/material/material.controller.js";
 
 const materialRoutes = express.Router();
 

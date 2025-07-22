@@ -1,9 +1,9 @@
-import { db } from "@server/database";
-import { generateSpenceTheBuilderResponse } from "@server/services/ai/ai.service";
-import { getMarketData } from "@server/services/market-data/marketData.service";
-import { checkCategoryExistence, createCategory, createMaterialPrice, deleteAllCategories, deleteAllMaterialPrices, deleteMaterialPrice, getAllMaterialPrices, getMaterialCategories, getMaterialPriceById, handleDeleteCategory, updateMaterialPrice } from "@server/services/material";
-import { ApiError } from "@server/utils/ApiError";
-import { ApiResponse } from "@server/utils/ApiResponse";
+import { db } from "../../database/index.js";
+import { generateSpenceTheBuilderResponse } from "../../services/ai/ai.service.js";
+import { getMarketData } from "../../services/market-data/marketData.service.js";
+import { checkCategoryExistence, createCategory, createMaterialPrice, deleteAllCategories, deleteAllMaterialPrices, deleteMaterialPrice, getAllMaterialPrices, getMaterialCategories, getMaterialPriceById, handleDeleteCategory, updateMaterialPrice } from "../../services/material/index.js";
+import { ApiError } from "../../utils/ApiError.js";
+import { ApiResponse } from "../../utils/ApiResponse.js";
 import { Request, Response } from "express";
 import fs from "fs";
 import path from "path";
@@ -185,7 +185,7 @@ export const handleGetMaterialPriceById = async (req: Request, res: Response) =>
         const { id } = req.params;
         const price = await getMaterialPriceById(Number(id));
 
-        if (!price) {
+        if (price.length === 0) {
             res.status(404).json(new ApiResponse(null, `Price ID ${id} not found`));
             return
         }
@@ -226,7 +226,7 @@ export const handleUpdateMaterialPrice = async (req: Request, res: Response) => 
         const { id } = req.params;
         const updated = await updateMaterialPrice(Number(id), req.body);
 
-        if (!updated) {
+        if (updated.length === 0) {
             res.status(404).json(new ApiResponse(null, `Price ID ${id} not found`));
             return
         }

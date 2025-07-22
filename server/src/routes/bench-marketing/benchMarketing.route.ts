@@ -1,4 +1,4 @@
-import { analyzeEstimateHandler, getBenchMarketingCostsHandler } from '@server/controllers/bench-marketing/benchMarketing.controller';
+import { analyzeEstimateHandler, getBenchMarketingCostsHandler } from '../../controllers/bench-marketing/benchMarketing.controller.js';
 import express from 'express';
 
 const benchMarketingRoute = express.Router();

@@ -1,6 +1,6 @@
 import 'dotenv/config';
-import { db } from '@server/database';
-import { material_categories } from 'schema/schema';
+import { db } from '../database/index.js';
+import { material_categories } from '../schema/schema.js';
 const seedCategories = async () => {
     await db.transaction(async (tx) => {
         await tx.insert(material_categories).values([
@@ -13,6 +13,11 @@ const seedCategories = async () => {
             { id: 'drywall', name: 'Drywall & Insulation' },
             { id: 'paint', name: 'Paint & Coatings' },
             { id: 'misc', name: 'Miscellaneous' },
+            { id: "hvac", name: "HVAC & Ventilation" },
+            { id: "flooring", name: "Flooring & Tiles" },
+            { id: "paint", name: "Paint & Coatings" },
+            { id: "hardware", name: "Hardware & Fasteners" },
+            { id: "landscape", name: "Landscape & Sitework" }
         ]);
     });
 

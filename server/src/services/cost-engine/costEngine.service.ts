@@ -1,5 +1,5 @@
-import { BASE_COSTS_PER_SQFT, QUALITY_ADJUSTMENTS, REGIONAL_MULTIPLIERS, TIMELINE_MULTIPLIERS } from "@server/constants/region.constant";
-import { CostBreakdown, CostParameters } from "@server/interfaces/estimate/estimate.interface";
+import { BASE_COSTS_PER_SQFT, QUALITY_ADJUSTMENTS, REGIONAL_MULTIPLIERS, TIMELINE_MULTIPLIERS } from "../../constants/region.constant.js";
+import { CostBreakdown, CostParameters } from "../../interfaces/estimate/estimate.interface.js";
 
 export function calculateEnhancedEstimate(params: CostParameters): CostBreakdown {
     const {

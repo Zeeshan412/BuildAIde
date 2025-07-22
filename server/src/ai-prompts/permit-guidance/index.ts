@@ -1,4 +1,4 @@
-import { PermitGuidanceRequest } from "@server/types/types-for-prompts"
+import { PermitGuidanceRequest } from "../../types/types-for-prompts/index.js"
 
 export const permitGuidancePrompt = ({ city, projectType, permits, department }: PermitGuidanceRequest) => {
     return `You are a permit application expert. Provide step-by-step guidance for applying for permits in ${city} for a ${projectType} project.

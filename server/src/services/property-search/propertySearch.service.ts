@@ -1,11 +1,12 @@
 import fetch from 'node-fetch';
-
+import 'dotenv/config'
 //-------------------------------------------------- Interfaces imports ---------------------------------------------------
 import {
     PropertySearchParams,
     StandardizedProperty,
     PropertySearchResult
-} from '../../interfaces/property-search/propertySearch.interface';
+} from '../../interfaces/property-search/propertySearch.interface.js';
+import { get_attom_demographic, get_attom_properties_route, get_property_details_route } from '../../api-routes/index.js';
 
 export class PropertyDataService {
     private readonly cache = new Map<string, { data: any; timestamp: number }>();
@@ -81,6 +82,131 @@ export class PropertyDataService {
         return this.standardizeRealtyMoleData(data);
     }
 
+
+    async getATTOMProperties(params: PropertySearchParams): Promise<any> {
+        try {
+            const url = new URL(get_attom_properties_route);
+            url.searchParams.append('postalcode', params.zipCode);
+            url.searchParams.append('page', params.page.toString() || "1");
+            url.searchParams.append('pageSize', params.pageSize.toString() || "5");
+
+            if (params.minPrice) url.searchParams.append('price_min', params.minPrice.toString());
+            if (params.maxPrice) url.searchParams.append('price_max', params.maxPrice.toString());
+            if (params.minSqft) url.searchParams.append('sqft_min', params.minSqft.toString());
+            if (params.maxSqft) url.searchParams.append('sqft_max', params.maxSqft.toString());
+
+            const response = await fetch(url.toString(), {
+                headers: {
+                    'apiKey': process.env.ATTOM_API_KEY || "",
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`ATTOM API error: ${response.status}`);
+            }
+
+            const data = await response.json() as any;
+            return data;
+
+        } catch (error) {
+
+        }
+    }
+
+    async getPropertyDetails(params: {
+        propertiesAddress: any[]
+    }): Promise<any[]> {
+        try {
+            const { propertiesAddress } = params;
+
+
+            const results = await Promise.all(
+                propertiesAddress.map(async ({ address1, address2, geoIdv4 }) => {
+
+                    const url = new URL(get_property_details_route);
+                    url.searchParams.append("address1", address1);
+                    url.searchParams.append("address2", address2);
+
+                    const demographyUrl = new URL(get_attom_demographic);
+                    demographyUrl.searchParams.append("geoIdv4", geoIdv4);
+
+                    const response = await fetch(url.toString(), {
+                        headers: {
+                            apiKey: process.env.ATTOM_API_KEY || "",
+                            "Content-Type": "application/json",
+                        },
+                    });
+
+                    const response2 = await fetch(demographyUrl.toString(), {
+                        headers: {
+                            apiKey: process.env.ATTOM_API_KEY || "",
+                            "Content-Type": "application/json",
+                        },
+                    });
+
+
+                    if (!response.ok || !response2.ok) {
+                        throw new Error(
+                            `ATTOM API error for address: ${address1}, ${address2} - ${response.status}`
+                        );
+                    }
+
+                    const demographicRaw = await response2.json();
+                    const raw = await response.json();
+                    return this.formatAttomResponse(raw.property[0], demographicRaw.community);
+                })
+            );
+
+            return results;
+        } catch (error) {
+            console.error("🚀 ~ PropertyDataService ~ getPropertyDetails ~ error:", error);
+            throw error;
+        }
+    }
+
+    private formatAttomResponse(data: any, data2: any): any {
+        const property = {
+            attomId: data.identifier?.attomId,
+            address: data.address?.oneLine,
+            city: data.address?.locality,
+            state: data.address?.countrySubd,
+            zip: data.address?.postal1,
+            latitude: data.location?.latitude,
+            longitude: data.location?.longitude,
+            yearBuilt: data.summary?.yearBuilt,
+            propertyType: data.summary?.propertyType || "Family Property",
+            sqft: data.lot?.lotSize2,
+            buildingSqFt: data.building?.size?.livingSize,
+            bedrooms: data.building?.rooms?.beds,
+            bathrooms: data.building?.rooms?.bathsTotal,
+            owner: data.assessment?.owner?.owner1?.fullName,
+            price: data.sale?.saleAmountData?.saleAmt,
+            saleDate: data.sale?.saleTransDate,
+            lastModified: data.vintage?.lastModified,
+            geoIdV4: data.location?.geoIdV4?.['CO'],
+        };
+
+        // Using only crime, weather, population data from data2
+        const demographic = {
+            // Crime data
+            crimeRate: data2?.crime?.crime_Index,
+            // crimeIncidents: data2?.crime?.incidents,
+
+            // Weather data
+            temperaturePerAnnual: data2.climate?.annual_Avg_Temp,
+            weatherCondition: data2.naturalDisasters?.weather_Index,
+            precipitation: data2.weather?.precipitation,
+            airQuality: data2?.airQuality?.air_Pollution_Index,
+            earthQuake: data2?.naturalDisasters?.earthquake_Index,
+
+            // Current population/population data
+            population: data2.population?.currentPopulation,
+            populationDensity: data2.demographics?.population_Density_Sq_Mi,
+        };
+
+        return { property, demographic };
+    }
 
     /**
      * Fetches property listings from RentSpree API and standardizes the result.
@@ -239,7 +365,6 @@ export class PropertyDataService {
         }
         return null;
     }
-
 
 
     /**

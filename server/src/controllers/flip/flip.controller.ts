@@ -1,5 +1,5 @@
-import { generateMockAIAnalysis, mockListings } from '@server/constants/mock-data';
-import { generateSpenceTheBuilderResponse } from '@server/services/ai/ai.service';
+import { generateMockAIAnalysis, mockListings } from '../../constants/mock-data.js';
+import { generateSpenceTheBuilderResponse } from '../../services/ai/ai.service.js';
 import { Request, Response } from 'express';
 import OpenAI from 'openai';
 

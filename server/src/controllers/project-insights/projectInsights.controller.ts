@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
 import { z } from "zod";
-import { storage } from "@server/services/storage/storage.service";
-import { insertScheduleSchema } from "../../../schema/schema";
-import { explainEstimate, summarizeSchedule, getAIRecommendations, draftEmail, generateRiskAssessment, generateSmartSuggestions, calculateScenario } from "@server/services/ai/ai.service";
+import { storage } from "../../services/storage/storage.service.js";
+import { insertScheduleSchema } from "../../schema/schema.js";
+import { explainEstimate, summarizeSchedule, getAIRecommendations, draftEmail, generateRiskAssessment, generateSmartSuggestions, calculateScenario } from "../../services/ai/ai.service.js";
 
 export async function getAllSchedules(req: Request, res: Response) {
     try {

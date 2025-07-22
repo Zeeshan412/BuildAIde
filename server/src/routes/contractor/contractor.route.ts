@@ -1,4 +1,4 @@
-import { analyzeContractorQuotesHandler, budgetExplainationHandler, budgetForcasterHandler, compareContractorQuotesHandler, smartEstimateHandler } from '@server/controllers/contractor/contractor.controller';
+import { analyzeContractorQuotesHandler, budgetExplainationHandler, budgetForcasterHandler, compareContractorQuotesHandler, smartEstimateHandler } from '../../controllers/contractor/contractor.controller.js';
 import express from 'express';
 
 const contractorRoute = express.Router();

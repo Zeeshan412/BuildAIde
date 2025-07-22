@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Calculator,
   DollarSign,
@@ -35,9 +34,9 @@ import DemoFeedback from "@/components/demo-feedback";
 import FeedbackButton from "@/components/feedback-button";
 import { useDemoMode } from "@/hooks/useDemoMode";
 import { apiRequest } from "@/lib/queryClient";
-import { BudgetEstimate, Upgrade } from "@/interfaces";
+import { BudgetEstimate } from "@/interfaces";
 import { availableUpgrades, materialQualities, projectTypes } from "@/mock-data";
-import { HelpTooltip } from "@/components/tooltip/index.tsx"; // Assuming this is the path to your HelpTooltip component
+import { HelpTooltip } from "@/components/tooltip/index";
 
 export default function BudgetPlanner() {
   const [estimate, setEstimate] = useState<BudgetEstimate | null>(null);

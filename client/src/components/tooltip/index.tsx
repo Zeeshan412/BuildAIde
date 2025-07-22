@@ -9,7 +9,7 @@ export function HelpTooltip({ content }: { content: string }) {
                     <HelpCircle className="w-4 h-4 inline" />
                 </span>
             </TooltipTrigger>
-            <TooltipContent className="max-w-lg text-wrap text-sm p-2 bg-white border shadow-md rounded-md">
+            <TooltipContent className="max-w-lg whitespace-normal text-sm p-2 bg-white border shadow-md rounded-md">
                 {content}
             </TooltipContent>
         </Tooltip>

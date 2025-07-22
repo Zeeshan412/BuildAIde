@@ -2,7 +2,7 @@ import OpenAI from 'openai';
 import {
     PropertyFlipAnalysis,
     MarketAnalysis,
-} from '../../interfaces/property-analysis/propertyAnalysis.interface';
+} from '../../interfaces/property-analysis/propertyAnalysis.interface.js';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -85,15 +85,15 @@ Provide a comprehensive flip analysis including renovation scope, market positio
             const typesSet = new Set(properties.map(p => p.propertyType));
             const propertyTypes = Array.from(typesSet).join(', ');
             const analysis = await openai.chat.completions.create({
-                model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+                model: "gpt-4o",
                 messages: [
                     {
                         role: "system",
-                        content: `You are a real estate market analyst. Analyze market conditions and trends for investment opportunities. Provide realistic assessments based on property data and market indicators.
+                        content: `You are a real estate market analyst. Your job is to assess local market conditions to inform investment decisions. Use property data and inferred trends to give a clear, actionable summary.
 
-Respond with JSON in this exact format:
+Respond strictly in JSON using this exact structure:
 {
-  "priceAppreciationTrend": number (percentage),
+  "priceAppreciationTrend": number (as a percentage, e.g., 4.5),
   "demandLevel": "low" | "moderate" | "high",
   "averageDaysOnMarket": number,
   "competitionLevel": string,
@@ -103,21 +103,21 @@ Respond with JSON in this exact format:
                     },
                     {
                         role: "user",
-                        content: `Analyze the market conditions for ZIP code ${zipCode} based on this property data:
+                        content: `Analyze the market for ZIP code ${zipCode} using the following data:
 
-Properties Found: ${properties.length}
-Average Price: $${properties.reduce((sum, p) => sum + (p.price || 0), 0) / properties.length || 0}
-Average Days on Market: ${properties.reduce((sum, p) => sum + (p.daysOnMarket || 0), 0) / properties.length || 0}
-Average Square Footage: ${properties.reduce((sum, p) => sum + (p.sqft || 0), 0) / properties.length || 0}
+- Properties Found: ${properties.length}
+- Average Price: $${(properties.reduce((sum, p) => sum + (p.price || 0), 0) / properties.length || 0).toFixed(0)}
+- Average Days on Market: ${(properties.reduce((sum, p) => sum + (p.daysOnMarket || 0), 0) / properties.length || 0).toFixed(0)}
+- Average Square Footage: ${(properties.reduce((sum, p) => sum + (p.sqft || 0), 0) / properties.length || 0).toFixed(0)}
+- Property Types: ${propertyTypes}
 
-Property Types: ${propertyTypes}
-
-Provide market analysis including investment outlook, competition level, and demand trends for real estate investors.`
+Evaluate demand, competition, and overall investment outlook for this ZIP code. Focus on investor-relevant insights.`
                     }
                 ],
                 response_format: { type: "json_object" },
                 temperature: 0.2
             });
+
 
             const result = JSON.parse(analysis.choices[0].message.content || '{}');
 
@@ -138,28 +138,29 @@ Provide market analysis including investment outlook, competition level, and dem
     async generateLeadInsights(property: any, flipAnalysis: PropertyFlipAnalysis): Promise<string> {
         try {
             const response = await openai.chat.completions.create({
-                model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+                model: "gpt-4o",
                 messages: [
                     {
                         role: "system",
-                        content: "You are a real estate investment advisor. Generate concise, actionable insights for property leads that help investors make quick decisions."
+                        content: `You are a real estate investment advisor. Your job is to deliver concise, high-impact insights for property leads. Each insight should help investors quickly evaluate whether the opportunity is worth pursuing.`
                     },
                     {
                         role: "user",
-                        content: `Create a brief lead insight for this property:
+                        content: `Generate a 1–2 sentence insight for this investment lead:
 
-Property: ${property.address}
-Price: $${property.price?.toLocaleString()}
-Flip Score: ${flipAnalysis.flipScore}/100
-Estimated Profit: $${flipAnalysis.projectedProfit?.toLocaleString()}
-ROI: ${flipAnalysis.roi}%
-Risk Level: ${flipAnalysis.riskLevel}
+- Address: ${property.address}
+- Price: $${property.price?.toLocaleString()}
+- Flip Score: ${flipAnalysis.flipScore}/100
+- Estimated Profit: $${flipAnalysis.projectedProfit?.toLocaleString()}
+- ROI: ${flipAnalysis.roi}%
+- Risk Level: ${flipAnalysis.riskLevel}
 
-Write 1-2 sentences highlighting the key opportunity or concern for this property lead.`
+Highlight the most important opportunity or risk that stands out based on this data. Be clear and investor-focused.`
                     }
                 ],
                 temperature: 0.3
             });
+
 
             return response.choices[0].message.content || 'Property requires further analysis to determine investment potential.';
         } catch (error) {

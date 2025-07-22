@@ -24,17 +24,17 @@ import {
     getAIFlipOpinion,
     generateMarketInsights,
     analyzePropertyFromUrl,
-} from "@server/services/ai/ai.service";
+} from "../../services/ai/ai.service.js";
 import { Request, Response } from "express";
 import path from "path";
 import fs from 'fs';
 import OpenAI from "openai";
 import 'dotenv'
-import { AIAssistantPrompt } from "@server/ai-prompts/ai-assistant/ai-assistant-prompt";
-import { permitGuidancePrompt } from "@server/ai-prompts/permit-guidance";
-import { openaiInstance } from "openAi-instance";
-import { ChatMessage } from "@server/types/types-for-prompts";
-import { permitSkip } from "@server/ai-prompts/permit-skip";
+import { AIAssistantPrompt } from "../../ai-prompts/ai-assistant/ai-assistant-prompt.js";
+import { permitGuidancePrompt } from "../../ai-prompts/permit-guidance/index.js";
+import { openaiInstance } from "../../openAi-instance/index.js";
+import { ChatMessage } from "../../types/types-for-prompts/index.js";
+import { permitSkip } from "../../ai-prompts/permit-skip/index.js";
 
 export const preEstimateSummaryHandler = async (req: Request, res: Response) => {
     try {

@@ -1,4 +1,4 @@
-import { analyzeEstimate, getBenchmarkCosts } from "@server/services/bench-marketing/benchMarketing.service";
+import { analyzeEstimate, getBenchmarkCosts } from "../../services/bench-marketing/benchMarketing.service.js";
 import { Request, Response } from "express";
 
 export const getBenchMarketingCostsHandler = async (req: Request, res: Response) => {

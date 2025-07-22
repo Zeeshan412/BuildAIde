@@ -1,4 +1,4 @@
-import { lookupZipCode, sendNotificationEmail } from "@server/services/shared/shared.service";
+import { lookupZipCode, sendNotificationEmail } from "../../services/shared/shared.service.js";
 import { Request, Response } from "express";
 
 export const lookupZipCodeHandler = async (req: Request, res: Response) => {
