@@ -16,13 +16,15 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
+import { toast } from "@/hooks/use-toast";
 
 export default function RenovationConcierge() {
   const [projectDetails, setProjectDetails] = useState("");
   const [budget, setBudget] = useState("");
   const [timeline, setTimeline] = useState("");
   const [priorities, setPriorities] = useState("");
-  const [recommendations, setRecommendations] = useState("");
+  const [recommendations, setRecommendations] = useState<any>("");
+  console.log("🚀 ~ RenovationConcierge ~ recommendations:", recommendations)
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [testResult, setTestResult] = useState("");
   const [isTesting, setIsTesting] = useState(false);
@@ -48,7 +50,9 @@ export default function RenovationConcierge() {
         const data = await response.json();
         const endTime = Date.now();
         setLoadTime(((endTime - startTime) / 1000).toFixed(1));
-        setRecommendations(data.recommendations);
+        const parseRecommendation = JSON.parse(data.recommendations)
+
+        setRecommendations(parseRecommendation.recommendations);
 
         // Scroll to recommendations after a brief delay
         setTimeout(() => {
@@ -61,6 +65,7 @@ export default function RenovationConcierge() {
         setRecommendations('Unable to generate recommendations at this time. Please try again later.');
       }
     } catch (error) {
+      console.log("🚀 ~ handleGetStarted ~ error:", error)
       setRecommendations('Unable to generate recommendations at this time. Please check your connection and try again.');
     } finally {
       setIsAnalyzing(false);
@@ -70,7 +75,7 @@ export default function RenovationConcierge() {
   const testJSONResponse = async () => {
     setIsTesting(true);
     try {
-      const response = await apiRequest('POST','/api/test-json',{});
+      const response = await apiRequest('POST', '/api/test-json', {});
 
       const data = await response.json();
       if (data.success) {
@@ -78,7 +83,7 @@ export default function RenovationConcierge() {
       } else {
         setTestResult(`❌ ${data.error}`);
       }
-    } catch (error) {
+    } catch (error: any) {
       setTestResult(`❌ Connection failed: ${error.message}`);
     } finally {
       setIsTesting(false);
@@ -88,7 +93,7 @@ export default function RenovationConcierge() {
   const testOpenAIConnection = async () => {
     setIsTesting(true);
     try {
-      const response = await apiRequest('POST','/api/test-openai',{});
+      const response = await apiRequest('POST', '/api/test-openai', {});
 
       const data = await response.json();
       if (data.success) {
@@ -96,7 +101,7 @@ export default function RenovationConcierge() {
       } else {
         setTestResult(`❌ ${data.error}`);
       }
-    } catch (error) {
+    } catch (error: any) {
       setTestResult(`❌ Connection failed: ${error.message}`);
     } finally {
       setIsTesting(false);
@@ -282,9 +287,61 @@ export default function RenovationConcierge() {
 
                 <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-6 rounded-lg">
                   <div className="prose prose-sm max-w-none">
-                    <div className="text-slate-700 leading-relaxed whitespace-pre-wrap">
-                      {recommendations}
+                    <div className="space-y-6">
+                      {/* Key Priorities */}
+                      <div id="materials">
+                        <h3 className="text-xl font-semibold text-purple-700 mb-2">🏗️ Key Priorities</h3>
+                        <ul className="space-y-4">
+                          {recommendations.keyPriorities?.map((item: any, idx: any) => (
+                            <li key={idx} className="p-4 bg-white rounded-lg shadow border border-purple-100">
+                              <h4 className="font-bold text-purple-800">{item.title}</h4>
+                              <p className="text-sm text-slate-600"><strong>Budget:</strong> {item.budgetRange}</p>
+                              <p className="text-sm text-slate-600"><strong>Goal:</strong> {item.goal}</p>
+                              <p className="mt-1 text-slate-700">{item.recommendation}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Budget Breakdown */}
+                      <div id="budget">
+                        <h3 className="text-xl font-semibold text-green-700 mb-2">💰 Budget Breakdown</h3>
+                        <ul className="grid grid-cols-2 gap-4">
+                          {recommendations.budgetBreakdown?.map((item: any, idx: any) => (
+                            <li key={idx} className="p-3 bg-green-50 border border-green-200 rounded">
+                              <p className="font-medium text-green-900">{item.category}</p>
+                              <p className="text-sm text-green-800">{item.range}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Timeline */}
+                      <div id="timeline">
+                        <h3 className="text-xl font-semibold text-blue-700 mb-2">📅 Timeline</h3>
+                        <ul className="space-y-4">
+                          {recommendations.timeline?.map((phase: any, idx: any) => (
+                            <li key={idx} className="p-4 bg-blue-50 border border-blue-200 rounded">
+                              <p className="font-semibold text-blue-900">{phase.phase}</p>
+                              <ul className="list-disc list-inside text-sm text-blue-800 mt-1 space-y-1">
+                                {phase.tasks.map((task: any, taskIdx: any) => (
+                                  <li key={taskIdx}>{task}</li>
+                                ))}
+                              </ul>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Note */}
+                      {recommendations.note && (
+                        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded" id="permits">
+                          <p className="text-yellow-800 font-medium">📝 Note</p>
+                          <p className="text-sm text-yellow-700 mt-1">{recommendations.note}</p>
+                        </div>
+                      )}
                     </div>
+
                   </div>
                 </div>
 

@@ -551,7 +551,7 @@ export const handleGetPropertyListing = async (req: Request, resp: Response) => 
 
 
 
-  } catch (error) {
-    resp.status(500).json(new ApiError(500, `Something went wrong`, error));
+  } catch (error: any) {
+    resp.status(500).json(new ApiError(500, error?.message || `Something went wrong`, error));
   }
 }

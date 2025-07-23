@@ -148,7 +148,7 @@ export class PropertyDataService {
 
                     if (!response.ok || !response2.ok) {
                         throw new Error(
-                            `ATTOM API error for address: ${address1}, ${address2} - ${response.status}`
+                            `Failed to get property details of ${address1}, ${address2} - ${response.status}`
                         );
                     }
 

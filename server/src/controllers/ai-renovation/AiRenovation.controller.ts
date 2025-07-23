@@ -11,37 +11,93 @@ export const renovationRecommendationsHandler = async (req: Request, res: Respon
     try {
         const { projectDetails, budget, timeline, priorities } = req.body;
 
+        //         const prompt = `
+        // You are a seasoned renovation consultant. Based on the provided renovation project data, generate a structured JSON object with actionable, budget-conscious recommendations.
+
+        // The JSON must have the following keys:
+
+        // 1. **keyPriorities**: An array of 3-5 objects. Each object must have:
+        //    - **title**: Short name of the priority (e.g., "Paint Refresh").
+        //    - **budgetRange**: A string like "$500–$700".
+        //    - **goal**: The purpose or benefit of this priority.
+        //    - **recommendation**: A short paragraph with practical advice for this renovation task.
+
+        // 2. **budgetBreakdown**: An array of objects:
+        //    - **category**: e.g., "Paint", "Lighting", etc.
+        //    - **range**: A string representing cost range (e.g., "$500–$700").
+
+        // 3. **timeline**: A structured array where each item has:
+        //    - **phase**: e.g., "Week 1-2"
+        //    - **tasks**: An array of tasks to complete in that time.
+
+        // 4. **note** *(optional)*: A final string with any special tips or guidance.
+
+        // Use this input:
+        // Project Details: ${projectDetails}
+        // Budget: ${budget}
+        // Timeline: ${timeline}
+        // Priorities: ${priorities}
+        // Style: Modern
+        // Goal: Provide fast, practical, budget-aware renovation guidance
+
+        // Output must be strictly in JSON format only.
+        // `;
+
+
         const prompt = `
 You are a seasoned renovation consultant. Based on the provided renovation project data, generate a structured JSON object with actionable, budget-conscious recommendations.
 
-The JSON must have the following keys:
+IMPORTANT: 
+- Return ONLY valid JSON without any markdown formatting, code blocks, or additional text. 
+- Do NOT wrap the output in triple backticks.
+- Do NOT stringify any objects — the "recommendations" field MUST be a native JSON object, not a string.
 
-1. **keyPriorities**: An array of 3-5 objects. Each object must have:
-   - **title**: Short name of the priority (e.g., "Paint Refresh").
-   - **budgetRange**: A string like "$500–$700".
-   - **goal**: The purpose or benefit of this priority.
-   - **recommendation**: A short paragraph with practical advice for this renovation task.
+The output must follow this exact structure:
 
-2. **budgetBreakdown**: An array of objects:
-   - **category**: e.g., "Paint", "Lighting", etc.
-   - **range**: A string representing cost range (e.g., "$500–$700").
+{
+  "recommendations": {
+    "keyPriorities": [ 
+      {
+        "title": string,                  // e.g., "Paint Refresh"
+        "budgetRange": string,           // e.g., "$500–$700"
+        "goal": string,                  // What this priority achieves
+        "recommendation": string         // A short paragraph with practical advice
+      }
+    ],
+    "budgetBreakdown": [
+      {
+        "category": string,              // e.g., "Paint", "Lighting"
+        "range": string                  // e.g., "$300–$500"
+      }
+    ],
+    "timeline": [
+      {
+        "phase": string,                 // e.g., "Week 1-2"
+        "tasks": string[]                // An array of task descriptions
+      }
+    ],
+    "note": string (optional)           // Any special guidance or tips
+  }
+}
 
-3. **timeline**: A structured array where each item has:
-   - **phase**: e.g., "Week 1-2"
-   - **tasks**: An array of tasks to complete in that time.
+Instructions:
+- Generate 3–5 key priorities.
+- Keep recommendations budget-aware and practical.
+- All fields must contain proper JSON types.
+- Format must be valid JSON.
+- Return only the JSON object. No explanations, no markdown, no extra formatting, no comments.
 
-4. **note** *(optional)*: A final string with any special tips or guidance.
-
-Use this input:
+Input:
 Project Details: ${projectDetails}
 Budget: ${budget}
 Timeline: ${timeline}
 Priorities: ${priorities}
 Style: Modern
-Goal: Provide fast, practical, budget-aware renovation guidance
 
-Output must be strictly in JSON format only.
+Return only the JSON object. No text, no comments, no formatting outside the JSON.
 `;
+
+
 
 
         const response = await fetch(openaiUrl, {
@@ -62,7 +118,7 @@ Output must be strictly in JSON format only.
                         content: prompt
                     }
                 ],
-                max_tokens: 500,
+                max_tokens: 1200,
                 temperature: 0.7
             })
         });
@@ -74,7 +130,7 @@ Output must be strictly in JSON format only.
             return
         }
 
-        const data = await response.json();
+        const data: any = await response.json();
         const recommendations = data.choices[0]?.message?.content || "Based on your project details, I recommend starting with planning and getting multiple contractor quotes.";
 
         console.log('✅ Renovation recommendations generated');
@@ -144,7 +200,7 @@ Keep responses friendly but professional, like a trusted contractor who's seen i
             return
         }
 
-        const data = await response.json();
+        const data: any = await response.json();
         const aiResponse = data.choices[0]?.message?.content || "I'd be happy to help with your renovation question! Could you provide more details?";
 
         console.log('✅ Chat response generated');
@@ -231,7 +287,7 @@ Focus on practical, actionable insights that help contractors make better busine
             throw new Error(`OpenAI API error: ${response.status}`);
         }
 
-        const completion = await response.json();
+        const completion: any = await response.json();
         const aiResponse = JSON.parse(completion.choices[0].message.content || '{}');
 
         res.json({
@@ -293,7 +349,7 @@ export const exprertHomeOwnerChatHandler = async (req: Request, res: Response) =
             throw new Error(`OpenAI API error: ${response.status}`);
         }
 
-        const data = await response.json();
+        const data: any = await response.json();
         const aiResponse = data.choices[0]?.message?.content || "I'd be happy to help with your renovation question! Could you provide a bit more detail about what you're looking to accomplish?";
 
         res.json({ response: aiResponse });
