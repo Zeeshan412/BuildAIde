@@ -1,33 +1,46 @@
-import { ProjectInput } from "@server/types/types-for-prompts"
+import { ProjectInput } from "../../types/types-for-prompts/index.js"
 
 export const projectTimelinePromp = ({ projectType, size, startDate, tasksToUse }: ProjectInput) => {
-    return `Create a realistic construction timeline for this project:
+    return `You are a construction scheduling expert. Based on the following inputs, create a detailed and realistic timeline:
 
-Project: ${projectType}
-Size: ${size}
+Project Type: ${projectType}
+Project Size: ${size}
 Start Date: ${startDate}
-Major Tasks: ${tasksToUse.join(', ')
-        }
+Major Tasks: ${tasksToUse.join(', ')}
 
-Provide comprehensive timeline analysis including:
-            1. Task durations (support hours, days, weeks - adapt to project scale)
-        2. Sequential task ordering with proper dependencies
-        3. Start and end periods for each task
-4. Task categories(structural, mechanical, finishing, etc.)
-        5. Critical path identification
-        6. Total project duration
-        7. Project completion date
-        8. Timeline optimization recommendations
+Generate a timeline that includes:
+1. Estimated duration for each task (use hours, days, weeks, or months based on project size)
+2. Logical task sequencing with clear dependencies
+3. Start and end period for each task
+4. Task category (e.g., structural, mechanical, finishing)
+5. Identification of tasks on the critical path
+6. Total project duration
+7. Estimated project completion date
+8. Practical recommendations to optimize the schedule
 
-For small projects(under 1 week), use hours.For medium projects, use days or weeks.For large projects, use weeks or months.
+⚠️ For small projects (under 1 week), use *hours*.
+⚠️ For medium-sized projects, use *days or weeks*.
+⚠️ For large projects, use *weeks or months*.
 
-Return JSON with this structure:
-        {
-            "timeline": [{ "task": string, "duration": number, "durationUnit": string, "startPeriod": number, "endPeriod": number, "category": string, "dependencies": [string], "criticalPath": boolean }],
-                "totalDuration": number,
-                    "totalDurationUnit": string,
-                        "projectEndDate": string,
-                            "criticalPathTasks": [string],
-                                "recommendations": [string]
-        } `
-}
+Return only valid JSON in the following format:
+
+{
+  "timeline": [
+    {
+      "task": string,
+      "duration": number,
+      "durationUnit": string,
+      "startPeriod": number,
+      "endPeriod": number,
+      "category": string,
+      "dependencies": [string],
+      "criticalPath": boolean
+    }
+  ],
+  "totalDuration": number,
+  "totalDurationUnit": string,
+  "projectEndDate": string,
+  "criticalPathTasks": [string],
+  "recommendations": [string]
+}`;
+};

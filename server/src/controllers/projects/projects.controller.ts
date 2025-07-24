@@ -1,5 +1,5 @@
 import { Response, Request } from "express";
-import { findSimilarPastProjects } from "@server/services/projects/projects.service";
+import { findSimilarPastProjects } from "../../services/projects/projects.service.js";
 
 export const getPastProjectHandler = async (req: Request, res: Response) => {
     try {

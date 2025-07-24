@@ -3,7 +3,7 @@ import path from 'path';
 import {
     PastProject,
     SimilarProjectsResponse
-} from '@server/interfaces/projects/projects.interface';
+} from '../../interfaces/projects/projects.interface.js';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);

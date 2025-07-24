@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { AIOpinionHandler, aiRenovationChatHandler, analyzeQuotesHandler, consumerEstimateExplainationHandler, exprertHomeOwnerChatHandler, homeOwnerChatHandler, proInsightsHandler, renovationAssistantHandler, renovationRecommendationsHandler } from '@server/controllers/ai-renovation/AiRenovation.controller';
+import { AIOpinionHandler, aiRenovationChatHandler, analyzeQuotesHandler, consumerEstimateExplainationHandler, exprertHomeOwnerChatHandler, homeOwnerChatHandler, proInsightsHandler, renovationAssistantHandler, renovationRecommendationsHandler } from '../../controllers/ai-renovation/AiRenovation.controller.js';
 
 const renovationRoute = Router();
 

@@ -67,6 +67,7 @@ export default function Estimator() {
       });
     },
     onError: (error: any) => {
+      console.log("🚀 ~ Estimator ~ error:", error.message)
       toast({
         title: "Error",
         description: error.message || "Failed to generate estimate. Please try again.",

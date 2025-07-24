@@ -1,5 +1,5 @@
 import express from 'express';
-import * as ProjectInsights from "@server/controllers/project-insights/projectInsights.controller";
+import * as ProjectInsights from "../../controllers/project-insights/projectInsights.controller.js";
 
 const projectInsightsRoute = express.Router();
 

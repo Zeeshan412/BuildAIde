@@ -1,4 +1,4 @@
-import { PermitGuidanceRequest } from "@server/types/types-for-prompts"
+import { PermitGuidanceRequest } from "../../types/types-for-prompts/index.js"
 
 export const permitSkip = ({ projectType, permits, city }: PermitGuidanceRequest) => {
     return `You are a building code compliance expert. Explain the consequences of skipping required permits for a ${projectType} project in ${city}.

@@ -1,5 +1,4 @@
-// @server/controllers/expense.controller.ts
-import { generateCostSavingTips } from "@server/services/ai/ai.service";
+import { generateCostSavingTips } from "../../services/ai/ai.service.js";
 import { Request, Response } from "express";
 
 let expenses: any[] = [];

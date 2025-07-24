@@ -1,4 +1,3 @@
-// @server/routes/expense.routes.ts
 import express from "express";
 import {
     getAllExpenses,
@@ -8,7 +7,7 @@ import {
     getProjectComparisons,
     getCostSavingTips,
     exportExpenses
-} from "@server/controllers/expense/expense.controller";
+} from "../../controllers/expense/expense.controller.js";
 
 const expenseRoutes = express.Router();
 

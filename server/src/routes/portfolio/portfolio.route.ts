@@ -1,4 +1,4 @@
-import { exportPortfolioHandler } from '@server/controllers/portfolio/portfolio.controller';
+import { exportPortfolioHandler } from '../../controllers/portfolio/portfolio.controller.js';
 import express from 'express';
 
 const portfolioRoute = express.Router();

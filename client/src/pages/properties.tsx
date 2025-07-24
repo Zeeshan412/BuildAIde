@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useToast } from "@/hooks/use-toast";
+import { toast, useToast } from "@/hooks/use-toast";
 import FeedbackButton from "@/components/feedback-button";
 import { useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -382,6 +382,7 @@ export default function Properties() {
   const [propertyUrl, setPropertyUrl] = useState("");
   const [searchMode, setSearchMode] = useState<'zipcode' | 'url'>('zipcode');
   const [properties, setProperties] = useState<PropertyListing[]>([]);
+  console.log("🚀 ~ Properties ~ properties:", properties)
   const [isSearching, setIsSearching] = useState(false);
   const [isAnalyzingUrl, setIsAnalyzingUrl] = useState(false);
   const [aiAnalysis, setAiAnalysis] = useState<{ property: PropertyListing, analysis: string, loadTime?: string } | null>(null);
@@ -541,7 +542,7 @@ export default function Properties() {
     try {
       const zipCode = searchQuery.match(/\b\d{5}\b/)?.[0] || '60614'; // Default to Chicago if no ZIP
 
-      const response = await apiRequest('POST', '/api/fetch-local-listings', {
+      const response = await apiRequest('POST', '/api/filter-properties', {
         zipCode,
         minPrice: priceFilter.min ? parseInt(priceFilter.min) : undefined,
         maxPrice: priceFilter.max ? parseInt(priceFilter.max) : undefined,
@@ -565,9 +566,13 @@ export default function Properties() {
 
       setProperties(data.listings || []);
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching local listings:', error);
-      setProperties([]); // Clear on error
+      toast({
+        title: "Error",
+        description: error.message || "Failed to get properties",
+        variant: "destructive",
+      }); setProperties([]); // Clear on error
     } finally {
       setIsLoadingListings(false);
     }

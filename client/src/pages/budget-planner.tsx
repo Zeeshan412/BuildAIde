@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Calculator,
   DollarSign,
@@ -35,8 +34,9 @@ import DemoFeedback from "@/components/demo-feedback";
 import FeedbackButton from "@/components/feedback-button";
 import { useDemoMode } from "@/hooks/useDemoMode";
 import { apiRequest } from "@/lib/queryClient";
-import { BudgetEstimate, Upgrade } from "@/interfaces";
+import { BudgetEstimate } from "@/interfaces";
 import { availableUpgrades, materialQualities, projectTypes } from "@/mock-data";
+import { HelpTooltip } from "@/components/tooltip/index";
 
 export default function BudgetPlanner() {
   const [estimate, setEstimate] = useState<BudgetEstimate | null>(null);
@@ -87,8 +87,6 @@ export default function BudgetPlanner() {
     validateAllFields,
     reset
   } = useFieldValidation(demoValues);
-
-
 
   // Auto-calculate on page load in demo mode
   useEffect(() => {
@@ -288,7 +286,10 @@ export default function BudgetPlanner() {
     <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 p-3 sm:p-6">
       {/* Header */}
       <div className="text-center mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-3 px-2">💰 Unified Budget Planner</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-3 px-2">
+          💰 Unified Budget Planner
+          <HelpTooltip content="Plan your home renovation costs with detailed estimates and timelines." />
+        </h1>
         <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto px-4">
           Get detailed cost estimates and monthly budget forecasts for your renovation project in one comprehensive tool.
         </p>
@@ -303,6 +304,7 @@ export default function BudgetPlanner() {
                 <CardTitle className="flex items-center gap-2">
                   <Calculator className="w-5 h-5 text-blue-600" />
                   Project Details
+                  <HelpTooltip content="Enter details about your renovation to get a tailored budget estimate." />
                 </CardTitle>
                 <CardDescription>
                   Tell us about your project to get accurate budget planning
@@ -316,7 +318,10 @@ export default function BudgetPlanner() {
               <CardContent className="space-y-4 sm:space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2 md:col-span-1">
-                    <Label htmlFor="project-type" className="text-sm font-medium">Project Type</Label>
+                    <Label htmlFor="project-type" className="text-sm font-medium">
+                      Project Type
+                      <HelpTooltip content="Choose the type of renovation, like a kitchen remodel or home addition." />
+                    </Label>
                     <Input
                       id="project-type"
                       placeholder="e.g., Kitchen Renovation, Bathroom Remodel, Home Addition"
@@ -328,7 +333,10 @@ export default function BudgetPlanner() {
                   </div>
 
                   <div className="sm:col-span-2 md:col-span-1">
-                    <Label htmlFor="square-footage" className="text-sm font-medium">Square Footage</Label>
+                    <Label htmlFor="square-footage" className="text-sm font-medium">
+                      Square Footage
+                      <HelpTooltip content="Enter the total area (in square feet) of the space being renovated." />
+                    </Label>
                     <Input
                       id="square-footage"
                       type="number"
@@ -343,7 +351,10 @@ export default function BudgetPlanner() {
                 </div>
 
                 <div>
-                  <Label htmlFor="material-quality">Material Quality</Label>
+                  <Label htmlFor="material-quality">
+                    Material Quality
+                    <HelpTooltip content="Select the quality level of materials (Basic, Standard, or Premium) to match your budget and style." />
+                  </Label>
                   <Select
                     value={formData.materialQuality}
                     onValueChange={(value) => updateField('materialQuality', value)}
@@ -373,6 +384,7 @@ export default function BudgetPlanner() {
                 <CardTitle className="flex items-center gap-2">
                   <MessageCircle className="w-5 h-5 text-blue-600" />
                   💬 Conversational Budget Assistant
+                  <HelpTooltip content="Ask questions about your project budget, materials, or timeline for personalized advice." />
                 </CardTitle>
                 <CardDescription>
                   Describe your project in detail to get personalized budget insights and recommendations
@@ -390,10 +402,7 @@ export default function BudgetPlanner() {
                   ) : (
                     chatMessages.map((message, index) => (
                       <div key={index} className={`flex gap-3 ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[80%] p-3 rounded-lg ${message.type === 'user'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 text-slate-900'
-                          }`}>
+                        <div className={`max-w-[80%] p-3 rounded-lg ${message.type === 'user' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-900'}`}>
                           <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                         </div>
                       </div>
@@ -439,6 +448,7 @@ export default function BudgetPlanner() {
                 <CardTitle className="flex items-center gap-2">
                   <Target className="w-5 h-5 text-green-600" />
                   Optional Upgrades
+                  <HelpTooltip content="Add extra features like smart appliances or premium finishes to your project." />
                 </CardTitle>
                 <CardDescription>
                   Select additional features to include in your budget
@@ -457,6 +467,7 @@ export default function BudgetPlanner() {
                         <div className="flex items-center justify-between">
                           <Label htmlFor={upgrade.id} className="font-medium">
                             {upgrade.name}
+                            <HelpTooltip content={upgrade.description} />
                           </Label>
                           <Badge variant="outline">
                             ${upgrade.cost.toLocaleString()}
@@ -500,6 +511,7 @@ export default function BudgetPlanner() {
                   <CardTitle className="flex items-center gap-2 text-blue-800">
                     <DollarSign className="w-5 h-5" />
                     Total Project Cost
+                    <HelpTooltip content="The total estimated cost for your project, including materials, labor, permits, and upgrades." />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -520,6 +532,7 @@ export default function BudgetPlanner() {
                   <CardTitle className="flex items-center gap-2">
                     <PieChart className="w-5 h-5 text-green-600" />
                     Cost Breakdown
+                    <HelpTooltip content="Shows how your budget is split across materials, labor, permits, upgrades, and contingency." />
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -544,6 +557,7 @@ export default function BudgetPlanner() {
                   <CardTitle className="flex items-center gap-2">
                     <Calendar className="w-5 h-5 text-purple-600" />
                     Monthly Budget Forecast
+                    <HelpTooltip content="A month-by-month breakdown of your project costs over the timeline." />
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -570,6 +584,7 @@ export default function BudgetPlanner() {
                   <CardTitle className="flex items-center gap-2 text-amber-800">
                     <Lightbulb className="w-5 h-5" />
                     Recommendations
+                    <HelpTooltip content="Tips to help you plan and manage your renovation budget effectively." />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -605,6 +620,7 @@ export default function BudgetPlanner() {
                   <CardTitle className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-purple-600" />
                     AI Cost Insights
+                    <HelpTooltip content="AI-generated explanations of your budget and what to expect during the project." />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>

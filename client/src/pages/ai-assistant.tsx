@@ -109,10 +109,10 @@ export default function AIAssistant() {
           chatContainer.scrollTop = chatContainer.scrollHeight;
         }
       }, 100);
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: "Failed to get response from AI assistant. Please try again.",
+        description: error?.message || "Failed to get response from AI assistant. Please try again.",
         variant: "destructive",
       });
     } finally {

@@ -1,8 +1,8 @@
-import { calculateEnhancedEstimate } from "@server/services/cost-engine/costEngine.service";
-import { insertEstimateSchema } from "../../../schema/schema";
+import { calculateEnhancedEstimate } from "../../services/cost-engine/costEngine.service.js";
+import { insertEstimateSchema } from "../../schema/schema.js";
 import { Request, Response } from "express";
-import { generateProjectEstimate } from "../../services/ai/ai.service";
-import { storage } from "@server/services/storage/storage.service";
+import { generateProjectEstimate } from "../../services/ai/ai.service.js";
+import { storage } from "../../services/storage/storage.service.js";
 import { z } from "zod";
 
 
@@ -306,7 +306,11 @@ export const enhanceEstimateHandler = async (req: Request, res: Response) => {
     res.setHeader('Content-Type', 'application/json');
 
     try {
-        const { userInput, area, materialQuality, timeline, zipCode, needsPermits, permitTypes, needsEquipment, equipmentTypes, laborRate } = req.body;
+        const { userInput, area, materialQuality, timeline, zipCode, needsPermits, permitTypes, needsEquipment, equipmentTypes, laborRate, siteAccessDifficulty,
+            requiresInsurance,
+            buildingType,
+            projectUrgency
+        } = req.body;
 
         if (!userInput || userInput.trim().length === 0) {
             res.status(400).json({
@@ -335,7 +339,11 @@ export const enhanceEstimateHandler = async (req: Request, res: Response) => {
             permitTypes: permitTypes || undefined,
             needsEquipment: Boolean(needsEquipment),
             equipmentTypes: equipmentTypes || undefined,
-            laborRate: laborRate ? Number(laborRate) : undefined
+            laborRate: laborRate ? Number(laborRate) : undefined,
+            siteAccessDifficulty,
+            requiresInsurance,
+            buildingType,
+            projectUrgency
         });
 
         console.log('✅ Enhanced estimate generated successfully');

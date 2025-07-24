@@ -31,7 +31,7 @@ import {
     generateContractorEmailHandler,
     generateBidHandler
 
-} from "@server/controllers/ai/ai.controller";
+} from "../../controllers/ai/ai.controller.js";
 
 const AiRoute = express.Router();
 

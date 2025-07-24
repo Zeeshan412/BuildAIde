@@ -10,20 +10,37 @@ async function throwIfResNotOk(res: Response) {
 export async function apiRequest(
   method: string,
   url: string,
-  data?: unknown | undefined,
+  data?: unknown
 ): Promise<Response> {
-
   const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-  const res = await fetch(`${BASE_URL}${url}`, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
 
-  await throwIfResNotOk(res);
-  return res;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+
+  try {
+    const res = await fetch(`${BASE_URL}${url}`, {
+      method,
+      headers: data ? { "Content-Type": "application/json" } : {},
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: "include",
+      signal: controller.signal,
+    });
+
+    await throwIfResNotOk(res);
+    return res;
+  } catch (error: any) {
+
+    if (error.name === 'AbortError') {
+      throw new Error("AI took too long to respond. Please try again later.");
+    }
+
+
+    throw new Error(error.message || "Something went wrong. Please try again.");
+  } finally {
+    clearTimeout(timeout);
+  }
 }
+
 
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {

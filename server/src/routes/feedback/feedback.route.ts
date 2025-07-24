@@ -1,4 +1,4 @@
-import { getFeedbackStatsHandler, submitFeedbackHandler } from '@server/controllers/feedback/feedback.controller';
+import { getFeedbackStatsHandler, submitFeedbackHandler } from '../../controllers/feedback/feedback.controller.js';
 import express from 'express';
 
 const feedbackRoute = express.Router();

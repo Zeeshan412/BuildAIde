@@ -57,169 +57,169 @@ function Router() {
     <Switch>
       {/* Landing Page - No Layout */}
       <Route path="/" component={Landing} />
-      
+
       {/* Static Pages - With Footer */}
       <Route path="/about" component={About} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/how-it-works" component={HowItWorks} />
-      
+
       {/* Demo Route - No Layout */}
       <Route path="/demo" component={() => {
         import("@/pages/demo").then(module => module.default);
         const Demo = import("@/pages/demo").default;
         return <Demo />;
       }} />
-      
+
       {/* Consumer Routes - With Sidebar Layout */}
       <Route path="/consumer" component={() => (
         <LayoutWithSidebar>
           <ConsumerDashboardEnhanced />
         </LayoutWithSidebar>
       )} />
-      
+
       <Route path="/consumer-dashboard" component={() => (
         <LayoutWithSidebar>
           <ConsumerDashboardEnhanced />
         </LayoutWithSidebar>
       )} />
-      
+
       {/* Professional Routes - With Sidebar Layout */}
       <Route path="/pro" component={() => (
         <LayoutWithSidebar>
           <Dashboard />
         </LayoutWithSidebar>
       )} />
-      
+
       <Route path="/dashboard" component={() => (
         <LayoutWithSidebar>
           <Dashboard />
         </LayoutWithSidebar>
       )} />
-        
-        <Route path="/bid-estimator" component={() => (
-          <LayoutWithSidebar>
-            <Estimator />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/material-prices" component={() => (
-          <LayoutWithSidebar>
-            <MaterialPrices />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/ai-assistant" component={() => (
-          <LayoutWithSidebar>
-            <AIAssistant />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/renovation-concierge" component={() => (
-          <LayoutWithSidebar>
-            <RenovationConcierge />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/homeowner-chat" component={() => (
-          <LayoutWithSidebar>
-            <HomeownerChat />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/permit-research" component={() => (
-          <LayoutWithSidebar>
-            <PermitResearch />
-          </LayoutWithSidebar>
-        )} />
-        
-        {/* New Unified Tools */}
-        <Route path="/budget-planner" component={() => (
-          <LayoutWithSidebar>
-            <BudgetPlanner />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/investment-roi-tool" component={() => (
-          <LayoutWithSidebar>
-            <ROICalculator />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/properties" component={() => (
-          <LayoutWithSidebar>
-            <Properties />
-          </LayoutWithSidebar>
-        )} />
-        
-        {/* Missing Pro Mode Tool Routes */}
-        <Route path="/estimator" component={() => (
-          <LayoutWithSidebar>
-            <Estimator />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/estimator-new" component={() => (
-          <LayoutWithSidebar>
-            <Estimator />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/scheduler" component={() => (
-          <LayoutWithSidebar>
-            <Scheduler />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/subcontractors" component={() => (
-          <LayoutWithSidebar>
-            <SubcontractorTracker />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/leads" component={() => (
-          <LayoutWithSidebar>
-            <LeadManager />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/lead-finder" component={() => (
-          <LayoutWithSidebar>
-            <LeadFinder />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/client-projects" component={() => (
-          <LayoutWithSidebar>
-            <ClientProjects />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/compare-contractors" component={() => (
-          <LayoutWithSidebar>
-            <ContractorComparison />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/ai-insights" component={() => (
-          <LayoutWithSidebar>
-            <AIInsights />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/bid-generator" component={() => (
-          <LayoutWithSidebar>
-            <BidGenerator />
-          </LayoutWithSidebar>
-        )} />
-        
-        <Route path="/expense-tracker" component={() => (
-          <LayoutWithSidebar>
-            <ExpenseTracker />
-          </LayoutWithSidebar>
-        )} />
-      </Switch>
-    );
+
+      <Route path="/bid-estimator" component={() => (
+        <LayoutWithSidebar>
+          <Estimator />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/material-prices" component={() => (
+        <LayoutWithSidebar>
+          <MaterialPrices />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/ai-assistant" component={() => (
+        <LayoutWithSidebar>
+          <AIAssistant />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/renovation-concierge" component={() => (
+        <LayoutWithSidebar>
+          <RenovationConcierge />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/homeowner-chat" component={() => (
+        <LayoutWithSidebar>
+          <HomeownerChat />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/permit-research" component={() => (
+        <LayoutWithSidebar>
+          <PermitResearch />
+        </LayoutWithSidebar>
+      )} />
+
+      {/* New Unified Tools */}
+      <Route path="/budget-planner" component={() => (
+        <LayoutWithSidebar>
+          <BudgetPlanner />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/investment-roi-tool" component={() => (
+        <LayoutWithSidebar>
+          <ROICalculator />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/properties" component={() => (
+        <LayoutWithSidebar>
+          <Properties />
+        </LayoutWithSidebar>
+      )} />
+
+      {/* Missing Pro Mode Tool Routes */}
+      <Route path="/estimator" component={() => (
+        <LayoutWithSidebar>
+          <Estimator />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/estimator-new" component={() => (
+        <LayoutWithSidebar>
+          <Estimator />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/scheduler" component={() => (
+        <LayoutWithSidebar>
+          <Scheduler />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/subcontractors" component={() => (
+        <LayoutWithSidebar>
+          <SubcontractorTracker />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/leads" component={() => (
+        <LayoutWithSidebar>
+          <LeadManager />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/lead-finder" component={() => (
+        <LayoutWithSidebar>
+          <LeadFinder />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/client-projects" component={() => (
+        <LayoutWithSidebar>
+          <ClientProjects />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/compare-contractors" component={() => (
+        <LayoutWithSidebar>
+          <ContractorComparison />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/ai-insights" component={() => (
+        <LayoutWithSidebar>
+          <AIInsights />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/bid-generator" component={() => (
+        <LayoutWithSidebar>
+          <BidGenerator />
+        </LayoutWithSidebar>
+      )} />
+
+      <Route path="/expense-tracker" component={() => (
+        <LayoutWithSidebar>
+          <ExpenseTracker />
+        </LayoutWithSidebar>
+      )} />
+    </Switch>
+  );
 }
 
 export default function App() {

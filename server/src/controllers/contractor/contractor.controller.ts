@@ -1,4 +1,4 @@
-import { getMarketData } from "@server/services/market-data/marketData.service";
+import { getMarketData } from "../../services/market-data/marketData.service.js";
 import { Request, Response } from "express";
 import OpenAI from "openai";
 

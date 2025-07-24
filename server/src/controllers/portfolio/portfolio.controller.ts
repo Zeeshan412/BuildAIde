@@ -1,4 +1,4 @@
-import { mockFlipProjects } from "@server/constants/mock-data";
+import { mockFlipProjects } from "../../constants/mock-data.js";
 import { Request, Response } from "express";
 
 export const exportPortfolioHandler = async (req: Request, res: Response) => {

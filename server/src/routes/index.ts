@@ -1,20 +1,20 @@
 import express from 'express';
-import { propertyRoutes } from "./property/property.route";
-import { projectsRoute } from './projects/projects.route';
-import { renovationRoute } from './ai-renovation/AiRenovation.route';
-import { costEngineRoute } from './cost-engine/costEngine.route';
-import { projectInsightsRoute } from './project-insights/projectInsights.route';
-import { AiRoute } from './ai/ai.route';
-import { expenseRoutes } from './expense/expense.route';
-import { utilityRoutes } from './utility/utility.route';
-import { benchMarketingRoute } from './bench-marketing/benchMarketing.route';
-import { flipRoutes } from './flip/flip.route';
-import { scheduleRoutes } from './schedule/schedule.route';
-import { portfolioRoute } from './portfolio/portfolio.route';
-import { contractorRoute } from './contractor/contractor.route';
-import { feedbackRoute } from './feedback/feedback.route';
-import materialRoutes from './material/material.route';
-import { testRoute } from './test/test.route';
+import { propertyRoutes } from "./property/property.route.js";
+import { projectsRoute } from './projects/projects.route.js';
+import { renovationRoute } from './ai-renovation/AiRenovation.route.js';
+import { costEngineRoute } from './cost-engine/costEngine.route.js';
+import { projectInsightsRoute } from './project-insights/projectInsights.route.js';
+import { AiRoute } from './ai/ai.route.js';
+import { expenseRoutes } from './expense/expense.route.js';
+import { utilityRoutes } from './utility/utility.route.js';
+import { benchMarketingRoute } from './bench-marketing/benchMarketing.route.js';
+import { flipRoutes } from './flip/flip.route.js';
+import { scheduleRoutes } from './schedule/schedule.route.js';
+import { portfolioRoute } from './portfolio/portfolio.route.js';
+import { contractorRoute } from './contractor/contractor.route.js';
+import { feedbackRoute } from './feedback/feedback.route.js';
+import materialRoutes from './material/material.route.js';
+import { testRoute } from './test/test.route.js';
 
 const router = express.Router();
 

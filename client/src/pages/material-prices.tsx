@@ -1,13 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/queryClient";
@@ -23,15 +21,14 @@ import {
   CheckCircle,
   Info,
   Filter,
-  Brain,
-  Lightbulb,
   Package,
   Search,
-  MapPin,
   Building,
   ShoppingCart,
   TrendingUpIcon
 } from "lucide-react";
+import { SwipeableTabs } from "@/components/swipeable-tabs";
+import { useToast } from "@/hooks/use-toast";
 
 interface MaterialPrice {
   id: string;
@@ -79,6 +76,7 @@ interface MaterialSearchResult {
 }
 
 export default function MaterialPrices() {
+
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [searchQuery, setSearchQuery] = useState("");
@@ -93,6 +91,7 @@ export default function MaterialPrices() {
   const [searchDialog, setSearchDialog] = useState(false);
   const [markupPercentage, setMarkupPercentage] = useState("");
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
+  const { toast } = useToast();
 
   // Calculate 7-day price change delta
   const calculatePriceChange = (material: MaterialPrice) => {
@@ -154,6 +153,13 @@ export default function MaterialPrices() {
         material,
         response: data.advice
       });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to generate material AI advice. Please try again.",
+        variant: "destructive",
+      });
     }
   });
 
@@ -168,6 +174,15 @@ export default function MaterialPrices() {
     },
     onSuccess: (data) => {
       setSearchResults(data);
+    },
+    onError: (error) => {
+      console.log("🚀 ~ MaterialPrices ~ error:", error);
+      toast({
+        title: "Error",
+        description: error?.message || "Failed to search material. Please try again.",
+        variant: "destructive",
+      });
+
     }
   });
 
@@ -179,43 +194,6 @@ export default function MaterialPrices() {
     });
   };
 
-  // Generate AI suggestions for each material
-  const getAISuggestion = (material: MaterialPrice) => {
-    const suggestions = [
-      {
-        icon: "🧠",
-        text: "Buy 10% extra for waste",
-        condition: material.category === "framing" || material.category === "drywall"
-      },
-      {
-        icon: "📈",
-        text: "Price trending up — consider early ordering",
-        condition: material.trend === "up" && material.changePercent > 3
-      },
-      {
-        icon: "📉",
-        text: "Good time to buy — prices dropping",
-        condition: material.trend === "down" && material.changePercent < -2
-      },
-      {
-        icon: "⚡",
-        text: "High demand item — secure supply early",
-        condition: material.category === "electrical" || material.category === "plumbing"
-      },
-      {
-        icon: "💡",
-        text: "Consider bulk pricing for projects >500 sqft",
-        condition: material.unit === "sheet" || material.unit === "board"
-      },
-      {
-        icon: "🔧",
-        text: "Premium grade recommended for structural use",
-        condition: material.category === "framing" && material.name.includes("Lumber")
-      }
-    ];
-
-    return suggestions.find(s => s.condition) || { icon: "💡", text: "Compare prices across suppliers" };
-  };
 
   // Filter materials based on search query and category
 
@@ -229,8 +207,13 @@ export default function MaterialPrices() {
         const resp = await response.json();
         return resp;
 
-      } catch (error) {
+      } catch (error: any) {
         console.log("🚀 ~ queryFn: ~ error:", error);
+        toast({
+          title: "Error",
+          description: error?.message || "Failed to get material insights. Please try again.",
+          variant: "destructive",
+        });
       }
     }
   });
@@ -246,7 +229,13 @@ export default function MaterialPrices() {
     { id: "finishes", name: "Finishes & Interior" },
     { id: "windows", name: "Windows & Doors" },
     { id: "exterior", name: "Exterior" },
-    { id: "misc", name: "Miscellaneous" }
+    { id: "misc", name: "Miscellaneous" },
+
+    { id: "hvac", name: "HVAC & Ventilation" },
+    { id: "flooring", name: "Flooring & Tiles" },
+    { id: "paint", name: "Paint & Coatings" },
+    { id: "hardware", name: "Hardware & Fasteners" },
+    { id: "landscape", name: "Landscape & Sitework" }
   ];
 
 
@@ -674,18 +663,14 @@ export default function MaterialPrices() {
 
       {/* Category Tabs */}
       <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-        <TabsList className="grid grid-cols-6 lg:grid-cols-11 w-full">
-          {categories.map((category) => (
-            <TabsTrigger
-              key={category.id}
-              value={category.id}
-              className="text-xs px-2"
-            >
-              {category.name}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        {/* Make tabs horizontally scrollable */}
+        <SwipeableTabs
+          categories={categories}
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+        />
 
+        {/* Tab content */}
         <TabsContent value={selectedCategory} className="mt-6">
           {filteredMaterials.length === 0 ? (
             <Alert>
@@ -701,11 +686,9 @@ export default function MaterialPrices() {
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-slate-900 mb-1">
-                          {material.name}
-                        </h3>
+                        <h3 className="font-semibold text-slate-900 mb-1">{material.name}</h3>
                         <p className="text-sm text-slate-500">
-                          {categories.find(c => c.id === material.category)?.name}
+                          {categories.find((c) => c.id === material.category)?.name}
                         </p>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -713,17 +696,18 @@ export default function MaterialPrices() {
                           const priceChange = calculatePriceChange(material);
                           return (
                             <>
-                              {/* {getTrendIcon(material.trend)} */}
                               <Badge
                                 variant="secondary"
                                 className={`${getTrendColor(material.trend)} flex items-center gap-1`}
                               >
                                 {priceChange.isPositive && <TrendingUp className="h-3 w-3" />}
                                 {priceChange.isNegative && <TrendingDown className="h-3 w-3" />}
-                                {priceChange.isPositive ? '+' : ''}{priceChange.changePercent}%
+                                {priceChange.isPositive ? '+' : ''}
+                                {priceChange.changePercent}%
                               </Badge>
                               <span className="text-xs text-slate-500">
-                                (${priceChange.isPositive ? '+' : ''}{priceChange.currentPrice})
+                                (${priceChange.isPositive ? '+' : ''}
+                                {priceChange.currentPrice})
                               </span>
                             </>
                           );
@@ -737,9 +721,7 @@ export default function MaterialPrices() {
                           <span className="text-2xl font-bold text-slate-900">
                             ${material.currentPrice.toFixed(2)}
                           </span>
-                          <span className="text-sm text-slate-500">
-                            per {material.unit}
-                          </span>
+                          <span className="text-sm text-slate-500">per {material.unit}</span>
                         </div>
                         {material.previousPrice && material.previousPrice !== material.currentPrice && (
                           <div className="text-sm text-slate-500">
@@ -750,9 +732,7 @@ export default function MaterialPrices() {
 
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate-500">Source:</span>
-                        <span className="font-medium text-slate-700">
-                          {material.source}
-                        </span>
+                        <span className="font-medium text-slate-700">{material.source}</span>
                       </div>
 
                       <div className="flex items-center justify-between text-sm">
@@ -769,6 +749,7 @@ export default function MaterialPrices() {
           )}
         </TabsContent>
       </Tabs>
+
 
       {/* Price Alerts Info */}
       <Alert>

@@ -242,10 +242,10 @@ export default function BidGenerator() {
         title: "Bid Generated Successfully!",
         description: "Your professional bid proposal has been created.",
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Generation Failed",
-        description: "Unable to generate bid. Please try again.",
+        description: error?.message || "Unable to generate bid. Please try again.",
         variant: "destructive"
       });
     } finally {

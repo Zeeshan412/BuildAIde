@@ -1,4 +1,4 @@
-import { getPastProjectHandler } from '@server/controllers/projects/projects.controller';
+import { getPastProjectHandler } from '../../controllers/projects/projects.controller.js';
 import express from 'express';
 
 const projectsRoute = express.Router();

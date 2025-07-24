@@ -1,4 +1,4 @@
-import { mockScheduledProjects } from '@server/constants/mock-data';
+import { mockScheduledProjects } from '../../constants/mock-data.js';
 import { Request, Response } from 'express';
 
 /**

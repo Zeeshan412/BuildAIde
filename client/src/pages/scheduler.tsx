@@ -145,11 +145,11 @@ export default function Scheduler() {
         description: `Created ${generatedTasks.length} tasks with ${data.totalDuration} week duration`,
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       setIsGeneratingTimeline(false);
       toast({
         title: "Timeline Generation Failed",
-        description: "Unable to generate project timeline. Please try again.",
+        description: error?.message || "Unable to generate project timeline. Please try again.",
         variant: "destructive"
       });
     }
@@ -180,11 +180,11 @@ export default function Scheduler() {
         description: `Found ${data.optimization.conflicts?.length || 0} conflicts and ${data.optimization.improvements?.length || 0} optimizations`,
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       setIsOptimizing(false);
       toast({
         title: "Analysis Failed",
-        description: "Unable to optimize schedule. Please try again.",
+        description: error?.message || "Unable to optimize schedule. Please try again.",
         variant: "destructive"
       });
     }

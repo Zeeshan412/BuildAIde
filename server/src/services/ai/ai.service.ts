@@ -1,10 +1,11 @@
 import OpenAI from "openai";
-import type { Estimate, Schedule } from "../../../schema/schema";
+import type { Estimate, Schedule } from "../../schema/schema.js";
 import 'dotenv/config';
-import { bidGeneratorPrompt } from "@server/ai-prompts/bid-generator/bid-generator";
-import { openaiInstance } from '../../../openAi-instance/index';
-import { ChatMessage } from "@server/types/types-for-prompts";
-import { projectTimelinePromp } from "@server/ai-prompts/project-timeline";
+import { bidGeneratorPrompt } from "../../ai-prompts/bid-generator/bid-generator.js";
+import { openaiInstance } from '../../openAi-instance/index.js';
+import { ChatMessage } from "../../types/types-for-prompts/index.js";
+import { projectTimelinePromp } from "../../ai-prompts/project-timeline/index.js";
+import { BidProposal } from "../../interfaces/bid-proposal/index.js";
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -20,9 +21,9 @@ function safeJSONParse(jsonString: string, fallback: any = {}) {
 
 export async function explainEstimate(estimate: Estimate): Promise<string> {
     try {
-        const prompt = `You are an experienced construction project manager. Explain this project estimate in simple, professional language that a client would understand. Focus on the key factors that determined the cost and what's included.
+        const prompt = `You are a seasoned construction project manager. Explain the following estimate to a homeowner in clear, professional language. Highlight what the estimate includes, why it costs this much, and any important cost drivers.
 
-Estimate Details:
+Details:
 - Project Type: ${estimate.projectType}
 - Area: ${estimate.area} sq ft
 - Material Quality: ${estimate.materialQuality}
@@ -30,7 +31,8 @@ Estimate Details:
 - Description: ${estimate.description || 'No additional details'}
 - Total Cost: $${estimate.estimatedCost.toLocaleString()}
 
-Provide a clear, professional explanation in 2-3 sentences that helps the client understand the estimate.`;
+Provide a 2–3 sentence explanation that builds client trust and clarifies the value of this estimate. Use friendly yet expert language.`;
+
 
         const response = await openai.chat.completions.create({
             model: "gpt-4o",
@@ -61,15 +63,16 @@ export async function summarizeSchedule(schedules: Schedule[]): Promise<string> 
             status: s.status
         }));
 
-        const prompt = `You are a construction project manager. Analyze this permit and inspection schedule and provide a concise summary of upcoming tasks, priorities, and any potential issues.
+        const prompt = `You're a senior construction PM. Review this schedule of inspections and permits, and summarize the current state in a way that helps the project stay on track.
 
 Schedule Data:
 ${JSON.stringify(scheduleData, null, 2)}
 
-Provide a professional summary in 2-3 sentences focusing on:
-- What's coming up soon
-- Any scheduling conflicts or priorities
-- Actionable recommendations for the PM`;
+Write 2–3 concise sentences that clearly highlight:
+- Immediate upcoming tasks or deadlines
+- Conflicts or priorities needing attention
+- Practical next steps or suggestions`;
+
 
         const response = await openai.chat.completions.create({
             model: "gpt-4o",
@@ -97,15 +100,15 @@ export async function getAIRecommendations(estimates: Estimate[], schedules: Sch
 
         const urgentInspections = schedules.filter(s => s.priority === 'urgent' || s.priority === 'emergency');
 
-        const prompt = `You are an AI assistant for Spence the Builder, a professional construction business. Based on current project data, what should the project manager prioritize today?
+        const prompt = `You're an AI assistant helping a busy construction PM (Spence the Builder). Review the current project conditions and identify what they should prioritize today.
 
-Current Situation:
+Snapshot:
 - Total estimates this period: ${estimateCount}
-- Upcoming inspections (next 7 days): ${upcomingInspections.length}
+- Inspections in next 7 days: ${upcomingInspections.length}
 - Urgent/emergency inspections: ${urgentInspections.length}
 - Recent inspection types: ${schedules.slice(0, 3).map(s => s.inspectionType).join(', ') || 'None'}
 
-Provide 2-3 specific, actionable recommendations for what the PM should focus on today. Be concise and practical for a busy construction team.`;
+Give 2–3 clear, actionable recommendations based on this data. Prioritize what matters most right now. Use practical, direct language.`;
 
         const response = await openai.chat.completions.create({
             model: "gpt-4o",
@@ -126,37 +129,36 @@ export async function draftEmail(type: 'estimate' | 'permit', data: any): Promis
         let prompt = "";
 
         if (type === 'estimate') {
-            prompt = `Draft a professional email to send to a client with their construction project estimate. 
+            prompt = `Write a professional email from Spence the Builder to a client, delivering their construction estimate.
 
-Estimate Details:
+Estimate:
 - Project Type: ${data.projectType}
 - Area: ${data.area} sq ft
-- Total Cost: $${data.estimatedCost.toLocaleString()}
+- Cost: $${data.estimatedCost.toLocaleString()}
 - Timeline: ${data.timeline || 'Standard'}
 
-Write a professional, friendly email from Spence the Builder that:
-- Thanks them for their interest
-- Presents the estimate clearly
-- Mentions next steps
-- Keeps it concise and professional
+Email tone: Friendly, professional, and client-focused. Include:
+- Gratitude for their interest
+- Clear cost and scope summary
+- Suggested next steps
+- Contact details
 
-Do not include placeholders like [Client Name] - write it as a template they can customize.`;
+Do not use placeholders like [Client Name]. Write it like a reusable template.`;
+
         } else {
-            prompt = `Draft a professional email update about a permit/inspection for a construction client.
+            prompt = `Write a professional email from Spence the Builder to a client confirming a scheduled inspection.
 
-Inspection Details:
+Details:
 - Type: ${data.inspectionType}
 - Date: ${data.preferredDate}
 - Time: ${data.preferredTime}
 - Address: ${data.address}
 
-Write a professional email from Spence the Builder that:
-- Confirms the scheduled inspection
-- Provides clear details
-- Mentions what to expect
-- Includes contact information for questions
+Keep it concise and professional. Include:
+- Confirmation of the appointment
+- What the client should expect
+- How to reach out for questions`;
 
-Keep it concise and professional.`;
         }
 
         const response = await openai.chat.completions.create({
@@ -482,27 +484,30 @@ export async function analyzeMaterialCosts(materialData: {
 }> {
     try {
         const response = await openai.chat.completions.create({
-            model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+            model: "gpt-4o",
             messages: [
                 {
                     role: "system",
-                    content: "You are a construction budgeting assistant with expertise in material cost analysis. Return structured summaries of material costs in JSON format. Categorize materials logically and provide actionable cost-saving insights."
+                    content: `You are a highly skilled construction budgeting assistant. Your job is to evaluate material cost data and return a detailed financial breakdown in JSON format.
+
+You must:
+- Accurately compute the total amount spent on materials.
+- If a budget is provided, calculate the remaining budget after material costs.
+- Categorize items into logical construction material categories such as framing, plumbing, electrical, finishes, etc.
+- Identify any budget issues, including if spending is approaching or exceeding the budget.
+- Suggest actionable, practical tips to help save material costs.
+
+Be objective, concise, and return the output **only** in the following JSON format without additional explanation.`
                 },
                 {
                     role: "user",
-                    content: `Analyze the following material purchases and provide a comprehensive cost breakdown:
+                    content: `Here are the material details:
 
-Items: ${JSON.stringify(materialData.items)}
-${materialData.budget ? `Budget: $${materialData.budget}` : ''}
+Items: ${JSON.stringify(materialData.items, null, 2)}
+${materialData.budget ? `Budget: ${materialData.budget}` : ''}
 
-Calculate:
-1. Total spent across all items
-2. Remaining budget (if budget provided)
-3. Category breakdown (e.g., framing, finishes, electrical, plumbing)
-4. Budget warnings if approaching or over budget
-5. Cost-saving tips based on the materials
+Please analyze the data and return the following:
 
-Return JSON with this structure:
 {
   "totalSpent": number,
   "budget": number,
@@ -535,6 +540,7 @@ Return JSON with this structure:
     }
 }
 
+
 export async function compareSubcontractors(subcontractorData: {
     subA: { name: string; bid: number; experience: number; rating: number };
     subB: { name: string; bid: number; experience: number; rating: number };
@@ -550,35 +556,43 @@ export async function compareSubcontractors(subcontractorData: {
     try {
         const { subA, subB, subC, projectRequirements } = subcontractorData;
 
-        const subCText = subC ? `, C(${subC.name}, bid=${subC.bid}, exp=${subC.experience}, rating=${subC.rating})` : '';
+        const subCText = subC
+            ? `, Subcontractor C (Name: ${subC.name}, Bid: $${subC.bid}, Experience: ${subC.experience} years, Rating: ${subC.rating}/5)`
+            : '';
 
         const response = await openai.chat.completions.create({
-            model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+            model: "gpt-4o",
             messages: [
                 {
                     role: "system",
-                    content: "You are a construction procurement analyst with expertise in subcontractor evaluation. Analyze subcontractor bids considering cost, experience, ratings, and project requirements. Output structured JSON with detailed analysis and recommendations."
+                    content:
+                        "You are a professional construction project evaluator. Your task is to compare subcontractor proposals using quantitative and qualitative metrics. Assess cost efficiency, experience relevance, and contractor rating in the context of the project’s specific requirements. Return a detailed evaluation in structured JSON. Be unbiased, data-driven, and focus on practical implications for the project owner."
                 },
                 {
                     role: "user",
-                    content: `Analyze these subcontractor bids:
-          
-Subs: A(${subA.name}, bid=${subA.bid}, exp=${subA.experience}, rating=${subA.rating}), B(${subB.name}, bid=${subB.bid}, exp=${subB.experience}, rating=${subB.rating})${subCText}. 
-Requirements: ${projectRequirements}.
+                    content: `Compare the following subcontractor bids and provide detailed evaluation:
 
-Provide comprehensive analysis including:
-1. Comparative scoring (0-100) weighing cost, experience, and ratings
-2. Best choice recommendation with detailed reasoning
-3. Risk factors for each subcontractor
-4. Project-specific considerations
+Project Requirements:
+${projectRequirements}
 
-Return JSON with this structure:
+Subcontractors:
+- Subcontractor A: Name: ${subA.name}, Bid: $${subA.bid}, Experience: ${subA.experience} years, Rating: ${subA.rating}/5
+- Subcontractor B: Name: ${subB.name}, Bid: $${subB.bid}, Experience: ${subB.experience} years, Rating: ${subB.rating}/5
+${subCText}
+
+Instructions:
+1. Assign a score out of 100 to each subcontractor based on cost-effectiveness, experience, and rating (balanced approach).
+2. Clearly identify the best choice and explain why it suits the project best.
+3. List specific risks or concerns tied to each subcontractor.
+4. Provide analysis relevant to the project's stated requirements.
+
+Return JSON structured exactly as follows:
 {
   "comparisons": [{"name": string, "cost": number, "experience": number, "score": number}],
   "bestChoice": string,
   "reasoning": string,
-  "detailedAnalysis": ["analysis1", "analysis2"],
-  "riskFactors": ["risk1", "risk2"]
+  "detailedAnalysis": ["analysis1", "analysis2", "..."],
+  "riskFactors": ["risk1", "risk2", "..."]
 }`
                 }
             ],
@@ -600,6 +614,7 @@ Return JSON with this structure:
         throw new Error('Failed to compare subcontractors');
     }
 }
+
 
 export async function assessProjectRisks(projectData: {
     projectType: string;
@@ -632,23 +647,28 @@ export async function assessProjectRisks(projectData: {
                 },
                 {
                     role: "user",
-                    content: `Assess the risks for this construction project:
+                    content: `You are a seasoned construction risk management consultant. Assess the potential risks involved in the following construction project and return a comprehensive, structured analysis in JSON format only.
 
-Project: ${projectType}
-Scope: ${scopeDetails}
-Location: ${location}
-Budget: $${budget.toLocaleString()}
-Timeline: ${timeline}
+Project Details:
+- Type: ${projectType}
+- Scope: ${scopeDetails}
+- Location: ${location}
+- Budget: $${budget.toLocaleString()}
+- Timeline: ${timeline}
 
-Provide comprehensive risk analysis including:
-1. Key risks categorized by type (Financial, Permitting, Schedule, Weather, Labor, Materials, etc.)
-2. Risk levels (Low/Medium/High) with impact and probability assessments
-3. Specific mitigation strategies for each risk
-4. Overall project risk level
-5. Recommended contingency budget percentage
-6. Actionable recommendations
+Your assessment should include:
+1. A list of major risks categorized by type (e.g., Financial, Permitting, Schedule, Weather, Labor, Materials, Legal, Environmental).
+2. For each risk, include:
+   - A brief description
+   - A risk level (Low, Medium, or High)
+   - Its potential impact on the project
+   - The likelihood of occurrence (probability)
+3. A list of mitigation strategies addressing the key risks identified.
+4. An overall project risk level (Low, Medium, or High).
+5. A recommended contingency budget amount (in dollars) to cover unforeseen risks, based on the project budget.
+6. Actionable recommendations to reduce project risks or delays.
 
-Return JSON with this structure:
+Return a JSON object in the following exact format:
 {
   "risks": [{"category": string, "level": "Low|Medium|High", "description": string, "impact": string, "probability": string}],
   "mitigations": ["mitigation1", "mitigation2"],
@@ -656,6 +676,7 @@ Return JSON with this structure:
   "recommendations": ["recommendation1", "recommendation2"],
   "contingencyBudget": number
 }`
+
                 }
             ],
             temperature: 0.2,
@@ -787,37 +808,43 @@ export async function generateBudgetPlan(budgetData: {
                 },
                 {
                     role: "user",
-                    content: `Create a comprehensive budget plan for this renovation project:
+                    content: `You are a financial planning assistant helping homeowners budget for upcoming renovations. Based on the inputs below, create a practical and achievable monthly savings plan.
 
-Monthly Income: $${monthlyIncome.toLocaleString()}
-Current Monthly Expenses: $${monthlyExpenses.toLocaleString()}
-Renovation Goal: $${renovationGoal.toLocaleString()}
-Target Timeframe: ${timeframe} months
+Input:
+- Monthly Income: $${monthlyIncome.toLocaleString()}
+- Current Monthly Expenses: $${monthlyExpenses.toLocaleString()}
+- Renovation Savings Goal: $${renovationGoal.toLocaleString()}
+- Target Timeframe: ${timeframe} months
 
-Provide detailed budget analysis including:
-        1. Required monthly savings amount to reach goal
-        2. Realistic budget allocation across categories
-        3. Feasibility analysis of the savings goal
-        4. Specific actionable steps to achieve the target
-        5. Financial recommendations and optimization tips
-        6. Emergency fund considerations
-        7. Alternative timeframe suggestions if needed
+Your task is to:
+1. Calculate the monthly savings required to meet the goal.
+2. Create a smart budget allocation that includes:
+   - Living expenses
+   - Renovation savings
+   - Emergency fund
+   - Discretionary spending
+3. Assess if the savings goal is realistically achievable.
+4. Provide at least 3 clear and specific action steps to stay on track.
+5. Suggest financial improvements and budget optimizations.
+6. Include emergency fund planning.
+7. Recommend alternative timelines if the current one isn’t feasible.
 
-Return JSON with this structure:
-        {
-            "monthlySavings": number,
-                "monthsToSave": number,
-                    "budgetAllocation": {
-                "LivingExpenses": number,
-                    "RenovationSavings": number,
-                        "EmergencyFund": number,
-                            "DiscretionarySpending": number
-            },
-            "actionSteps": [string],
-                "feasibilityAnalysis": string,
-                    "recommendations": [string],
-                        "savingsRate": number
-        } `
+Return the response strictly in this JSON format:
+{
+  "monthlySavings": number, // required savings per month
+  "monthsToSave": number, // how many months it will actually take
+  "budgetAllocation": {
+    "LivingExpenses": number,
+    "RenovationSavings": number,
+    "EmergencyFund": number,
+    "DiscretionarySpending": number
+  },
+  "actionSteps": [string], // at least 3 steps
+  "feasibilityAnalysis": string, // a realistic assessment of the plan
+  "recommendations": [string], // financial tips (at least 3)
+  "savingsRate": number // percentage of income saved
+}`
+
                 }
             ],
             temperature: 0.2,
@@ -900,45 +927,49 @@ export async function calculateFlipROI(flipData: {
                 },
                 {
                     role: "user",
-                    content: `Calculate comprehensive ROI analysis for this property flip:
+                    content: `You are a real estate investment analyst. Analyze this property flip and return a comprehensive ROI assessment in JSON only.
 
-Purchase Price: $${purchasePrice.toLocaleString()}
-Renovation Cost: $${renovationCost.toLocaleString()}
-Expected Sale Price: $${expectedSalePrice.toLocaleString()}
-Holding Costs: $${holdingCost.toLocaleString()}
-Selling Costs: $${sellingCosts.toLocaleString()}
-Additional Expenses: $${additionalExpenses.toLocaleString()}
+Input Data:
+- Purchase Price: $${purchasePrice.toLocaleString()}
+- Renovation Cost: $${renovationCost.toLocaleString()}
+- Expected Sale Price: $${expectedSalePrice.toLocaleString()}
+- Holding Costs: $${holdingCost.toLocaleString()}
+- Selling Costs: $${sellingCosts.toLocaleString()}
+- Additional Expenses: $${additionalExpenses.toLocaleString()}
 
-Provide detailed analysis including:
-        1. Net profit calculation
-        2. ROI percentage(return on total investment)
-        3. Profit margin percentage
-        4. Investment viability analysis
-        5. Risk factors and mitigation strategies
-        6. Recommendations for improvement
-7. Cost breakdown validation
+Your tasks:
+1. Calculate the total investment (sum of all costs except sale price).
+2. Calculate total costs (sum of all costs including selling costs).
+3. Calculate net profit (expected sale price - total costs).
+4. Calculate ROI % = (net profit / total investment) * 100.
+5. Calculate profit margin % = (net profit / expected sale price) * 100.
+6. Analyze the investment viability based on these metrics.
+7. Provide a list of 2-4 smart recommendations to improve returns.
+8. Identify 2-4 relevant risk factors specific to this scenario.
+9. Validate each cost category in the cost breakdown.
 
-Return JSON with this structure:
-        {
-            "netProfit": number,
-                "roiPercentage": number,
-                    "details": {
-                "totalInvestment": number,
-                    "totalCosts": number,
-                        "calculation": string,
-                            "costBreakdown": {
-                    "purchasePrice": number,
-                        "renovationCost": number,
-                            "holdingCost": number,
-                                "sellingCosts": number,
-                                    "additionalExpenses": number
-                },
-                "profitMargin": number
-            },
-            "analysis": string,
-                "recommendations": [string],
-                    "riskFactors": [string]
-        } `
+Respond with JSON in this exact structure (no additional commentary):
+{
+  "netProfit": number,
+  "roiPercentage": number,
+  "details": {
+    "totalInvestment": number,
+    "totalCosts": number,
+    "calculation": string,
+    "costBreakdown": {
+      "purchasePrice": number,
+      "renovationCost": number,
+      "holdingCost": number,
+      "sellingCosts": number,
+      "additionalExpenses": number
+    },
+    "profitMargin": number
+  },
+  "analysis": string,
+  "recommendations": [string],
+  "riskFactors": [string]
+}`
+
                 }
             ],
             temperature: 0.2,
@@ -1207,7 +1238,10 @@ export async function generateProjectEstimate(estimateData: {
     stories?: number,
     scopeOfWork?: string,
     qualityLevel?: string,
-    timelineMonths?: any
+    timelineMonths?: any,
+    siteAccessDifficulty: string,
+    requiresInsurance: boolean,
+    projectUrgency: string
 }): Promise<{
     Materials: Record<string, number>;
     Labor: Record<string, { hours: number; cost: number }>;
@@ -1259,8 +1293,22 @@ ${estimateData.zipCode ? `Location: ${estimateData.zipCode}` : ''}
 ${estimateData.needsPermits ? `Permits Required: ${estimateData.permitTypes || 'Yes, include permit costs'}` : 'Permits Required: No permits needed'}
 ${estimateData.needsEquipment ? `Equipment Required: ${estimateData.equipmentTypes || 'Yes, include equipment costs'}` : 'Equipment Required: No special equipment needed'}
 ${estimateData.laborRate ? `Labor Rate: $${estimateData.laborRate}/hour` : ''}
+${estimateData.siteAccessDifficulty ? `Site Access Difficulty: ${estimateData.siteAccessDifficulty}` : ''}
+${estimateData.requiresInsurance ? `Requires Insurance: Yes` : 'Requires Insurance: No'}
+${estimateData.projectUrgency ? `Project Urgency: ${estimateData.projectUrgency}` : ''}
 
 Provide a detailed cost breakdown with ACTUAL realistic pricing for each category. Use real market rates and include only relevant items for this specific project. Set permit costs to 0 if no permits are needed, and equipment costs to 0 if no equipment is needed.
+
+Consider the following special project modifiers when estimating:
+
+- If site access difficulty is "Moderate", increase labor and equipment costs by 5%. If "Difficult", increase by 10%.
+- If requiresInsurance is true, add a reasonable insurance line item under "Equipment & Overhead" (e.g., $500–$2000 based on project size).
+- If projectUrgency is "Urgent", increase labor rate by 15% and contractor markup by 10%. If "Rush" or "Emergency", increase labor rate by 25%, add a 10% rush fee on materials, and increase markup by 15%.
+
+These adjustments should be reflected in the appropriate categories, but DO NOT mention the reason (e.g. "rush" or "insurance") unless it's clearly part of the line item name.
+
+⚠️ Do not include the input fields themselves in the response JSON.
+
 
 Return only valid JSON in this exact format:
 
@@ -1319,18 +1367,18 @@ export async function generateBid(bidData: {
     timelineEstimate: string;
     paymentStructure: string;
     legalLanguagePreference: string;
-}): Promise<{
-    projectTitle: string;
-    client: string;
-    scopeSummary: string;
-    estimatedCost: number;
-    timeline: string;
-    paymentTerms: string;
-    legalClauses: string[];
-    signatureBlock: string;
-}> {
+}): Promise<BidProposal> {
     try {
-        const { clientName, projectTitle, location, projectScope, estimatedCost, timelineEstimate, paymentStructure, legalLanguagePreference } = bidData;
+        const {
+            clientName,
+            projectTitle,
+            location,
+            projectScope,
+            estimatedCost,
+            timelineEstimate,
+            paymentStructure,
+            legalLanguagePreference
+        } = bidData;
 
         const prompt = bidGeneratorPrompt({
             clientName,
@@ -1346,34 +1394,48 @@ export async function generateBid(bidData: {
         const messages = [
             {
                 role: "system",
-                content: "You are a senior construction bid writer and contract consultant. Your role is to create polished, client-facing bid proposals for general contractors. These must be clear and legally sound, include all critical elements of a proposal (title, scope, payment terms, legal clauses), adapt to formal or casual tone based on user preference, and include a signature section. You must always return a valid, well-formatted JSON object. Do not include commentary or explanation — just output structured JSON."
+                content:
+                    "You are a senior construction bid writer and contract consultant. Your role is to create polished, client-facing bid proposals for general contractors. These must be clear and legally sound, include all critical elements of a proposal (title, scope, payment terms, legal clauses), adapt to formal or casual tone based on user preference, and include a signature section. You must always return a valid, well-formatted JSON object. Do not include commentary or explanation — just output structured JSON."
             },
             {
                 role: "user",
                 content: prompt
             }
         ] as ChatMessage[];
-        const result = await openaiInstance({ messages, formatJSON: true });
 
+        const result = await openaiInstance({ messages, formatJSON: true });
         return {
             projectTitle: result.projectTitle || `${projectTitle} - ${location}`,
             client: result.client || clientName,
+            topInsight: result.topInsight || "This project proposal covers a full construction scope with a strong focus on budget, timeline, and quality.",
             scopeSummary: result.scopeSummary || projectScope,
+            totalBid: result.totalBid || estimatedCost,
             estimatedCost: result.estimatedCost || estimatedCost,
-            timeline: result.timeline || timelineEstimate,
-            paymentTerms: result.paymentTerms || paymentStructure,
-            legalClauses: Array.isArray(result.legalClauses) ? result.legalClauses : [
-                "Contractor shall not be liable for delays due to weather or supply chain interruptions.",
-                "Client agrees to provide site access during regular work hours.",
-                "Change orders must be documented in writing and may incur additional cost."
-            ],
-            signatureBlock: result.signatureBlock || "Accepted by: _______________  Date: ___________"
+            summaryMarkdown: result.summaryMarkdown || "",
+            lineItems: Array.isArray(result.lineItems) ? result.lineItems : [],
+            paymentSchedule: Array.isArray(result.paymentSchedule)
+                ? result.paymentSchedule : [],
+            contractClauses: Array.isArray(result.contractClauses)
+                ? result.contractClauses
+                : [
+                    "Contractor is not liable for delays caused by uncontrollable events.",
+                    "Any project changes must be approved in writing by both parties.",
+                    "Client must ensure timely site access and material availability."
+                ],
+            warnings: Array.isArray(result.warnings) ? result.warnings : [],
+            legalDisclaimer:
+                result.legalDisclaimer ||
+                "This is a non-binding estimate subject to change based on final scope and site conditions.",
+            signatureBlock:
+                result.signatureBlock ||
+                "______________________________\nClient Signature\n\n______________________________\nContractor Signature\n\nDate: _________________________"
         };
     } catch (error) {
-        console.error('Error generating bid:', error);
-        throw new Error('Failed to generate bid');
+        console.error("Error generating bid:", error);
+        throw new Error("Failed to generate bid");
     }
 }
+
 
 export async function constructionAssistant(assistantData: {
     question: string;
@@ -1413,13 +1475,13 @@ ${buildingCodeReference ? `Building Code Reference: ${buildingCodeReference}` : 
 
 Provide comprehensive professional analysis including:
 1. Clear, authoritative answer with code compliance considerations
-2. Detailed explanation with technical specifics
+2. A detailed technical explanation or interpretation  
 3. Relevant code sections, standards, or resources
-4. Professional RFI format if clarification from authorities is needed
+4. A professionally written RFI if further clarification is required  
 5. Important warnings and safety considerations
-6. Actionable next steps for implementation
-7. Code compliance assessment
-8. Expert role identification (project manager, code officer, etc.)
+6. Recommended next steps or checklist for implementation  
+7. Code compliance evaluation (cite sources if applicable)  
+8. Identification of the professional role responsible (e.g., PM, structural engineer)
 
 If you don't have sufficient information about local codes, clearly state this and recommend consulting local authorities.
 
@@ -1500,6 +1562,12 @@ export async function getAIFlipOpinion(propertyData: {
                     content: `You are a highly experienced real estate investor and licensed general contractor with 15+ years of experience successfully flipping homes across multiple U.S. markets. You have completed over 200 flips and have deep expertise in market analysis, renovation cost estimation, and profit maximization.
 
 Your job is to provide a detailed, investment-grade flip analysis (500-700 words) for each property listing. Analyze these critical factors:
+
+📊 **MARKET POSITIONING**
+- Compare listing price to local comps and ZIP-level average $/sqft
+- Analyze bedroom/bathroom layout for local buyer demand
+- Flag concerns if DOM > 30 days (market resistance)
+- Comment on property type vs. flip suitability
 
 **Property Analysis Framework:**
 - Price vs. local comps and average $/sqft for the ZIP code
@@ -1713,51 +1781,78 @@ export async function analyzeFlipProperties(flipData: {
         const { location, maxBudget, bedrooms, bathrooms, squareFeet, lotSize, currentCondition, renovationBudget, numberOfListings } = flipData;
 
         const response = await openai.chat.completions.create({
-            model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+            model: "gpt-4o",
             messages: [
                 {
                     role: "system",
-                    content: "You are a real estate investment advisor and AI property analyst with expertise in house flipping, market analysis, and renovation ROI calculations. Generate realistic but fictional property listings that match investment criteria. Calculate comprehensive flip scores based on purchase price, renovation costs, ARV potential, and market conditions. Always include clear disclaimers that listings are hypothetical examples for planning purposes. Provide actionable investment insights and renovation strategies."
+                    content: `You are a seasoned real estate investment advisor and AI analyst specializing in house flipping, renovation ROI, and market-based property valuation. You generate realistic—but entirely fictional—property listings tailored for flip analysis. Use your knowledge of real estate economics, renovation budgeting, and investor behavior to produce listings and insights that mirror real-world opportunities.
+
+Each response must include comprehensive property analysis, profit/risk projections, and improvement strategies. Assume the user is evaluating deals for potential flip investments. Your recommendations should be practical, well-reasoned, and formatted for decision-making.
+
+Important: Make it clear that these listings are AI-generated and meant for planning purposes only.`
                 },
                 {
                     role: "user",
-                    content: `Generate ${numberOfListings} realistic fictional property listings for house flipping analysis:
+                    content: `Generate ${numberOfListings} realistic fictional property listings optimized for house flipping analysis.
 
-Location: ${location}
-Maximum Budget: $${maxBudget.toLocaleString()}
-Target: ${bedrooms} bed, ${bathrooms} bath
-Square Feet: ~${squareFeet} sqft
-Lot Size: ~${lotSize} acres
-Current Condition: ${currentCondition}
-Available Renovation Budget: $${renovationBudget.toLocaleString()}
+Location: ${location}  
+Max Purchase Budget: $${maxBudget.toLocaleString()}  
+Target: ${bedrooms} bed / ${bathrooms} bath  
+Living Area: ~${squareFeet} sqft  
+Lot Size: ~${lotSize} acres  
+Condition: ${currentCondition}  
+Renovation Budget: $${renovationBudget.toLocaleString()}
 
-For each property, provide comprehensive flip analysis including:
-1. Realistic address and property specifications
-2. Current asking price within budget constraints
-3. Estimated After Repair Value (ARV) based on comparable sales
-4. Detailed renovation cost breakdown
-5. Flip Score (1-100) based on profit potential, market conditions, and risk factors
-6. ROI percentage and timeline projections
-7. Specific renovation recommendations with priority ranking
-8. Market trend analysis and investment risk assessment
-9. Professional warnings and considerations
+Each listing should include:
 
-Focus on properties with strong flip potential while maintaining realistic market pricing and renovation costs.
+1. A realistic but fictional address and property specs  
+2. An asking price under the specified budget  
+3. An estimated ARV using local comparable sales logic  
+4. Renovation cost estimates broken down by area (kitchen, bath, exterior, etc.)  
+5. A "Flip Score" (1-100) based on ROI, risk, and market favorability  
+6. ROI %, estimated profit margin, and projected flip timeline  
+7. Ranked renovation priorities (structural, cosmetic, energy-efficient, etc.)  
+8. Local market conditions affecting flip outcomes  
+9. Warnings or red flags investors should consider
 
-Return JSON with this structure:
+Return the result in this **structured JSON format**:
+
 {
-  "listings": [{"address": string, "specs": {"bedrooms": number, "bathrooms": number, "squareFeet": number, "yearBuilt": number, "lotSize": number}, "askingPrice": number, "estimatedARV": number, "renovationCost": number, "flipScore": number, "roi": string, "suggestedImprovements": [string], "warnings": [string], "marketTrends": string, "investmentRisk": string}],
+  "listings": [
+    {
+      "address": string,
+      "specs": {
+        "bedrooms": number,
+        "bathrooms": number,
+        "squareFeet": number,
+        "yearBuilt": number,
+        "lotSize": number
+      },
+      "askingPrice": number,
+      "estimatedARV": number,
+      "renovationCost": number,
+      "flipScore": number,
+      "roi": string,
+      "suggestedImprovements": [string],
+      "warnings": [string],
+      "marketTrends": string,
+      "investmentRisk": string
+    }
+  ],
   "topInsight": string,
   "summaryMarkdown": string,
   "warnings": [string],
   "marketAnalysis": string,
   "investmentStrategy": string
-}`
+}
+
+Keep all numbers realistic based on current U.S. real estate market conditions. Format dollar values cleanly (no extra symbols inside JSON).`
                 }
             ],
             temperature: 0.3,
             response_format: { type: "json_object" }
         });
+
 
         const result = JSON.parse(response.choices[0].message.content || '{}');
 
@@ -1839,19 +1934,19 @@ export async function analyzePropertyFromUrl(url: string, isConsumerMode: boolea
 
 You are an expert real estate analyst. Based on the URL provided, please analyze what you can determine about this property and provide:
 
-1. Property Details:
-   - Address (estimate based on URL if exact not available)
-   - Price (estimate market value if not available)
-   - Square footage (estimate if not available)
-   - Bedrooms and bathrooms (estimate if not available)
-   - Property type (Single Family, Condo, etc.)
-   - Days on market (estimate if not available)
-   - ZIP code (extract or estimate from URL)
+1. 📍 **Property Details**
+- Address (use full or partial if not directly visible; estimate based on URL/location data)
+- Price (estimate current or market price if missing)
+- Square Footage (estimate if not available)
+- Bedrooms & Bathrooms (include realistic estimates if unspecified)
+- Property Type (e.g., Single Family, Condo, Townhouse)
+- Days on Market (estimate based on common listing patterns)
+- ZIP Code (extract from URL or location context)
 
-2. Investment Analysis:
-   - Estimated After Repair Value (ARV)
-   - Renovation scope needed (Cosmetic, Moderate, Full Gut)
-   - Detailed investment analysis paragraph
+2. 📊 **Investment Analysis**
+- Estimated After Repair Value (ARV)
+- Renovation Scope (Cosmetic, Moderate, Full Gut)
+- Investment Summary (include ROI potential, risk, location highlights, and renovation opportunities)
 
 Provide realistic estimates based on the URL and typical market data. If this is from Zillow, Realtor.com, or similar sites, provide comprehensive analysis.
 
@@ -2014,26 +2109,43 @@ export async function generateCostSavingTips(expenseData: {
 }>> {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    const prompt = `Analyze these construction project expenses and provide cost-saving recommendations:
+    const prompt = `You are a construction cost optimization expert. Analyze the following project expenses and recommend strategic ways to reduce costs:
 
-Total Spent: $${expenseData.totalSpent.toLocaleString()}
-Category Breakdown:
-- Materials: $${expenseData.categoryBreakdown.Materials.toLocaleString()}
-- Labor: $${expenseData.categoryBreakdown.Labor.toLocaleString()}
-- Permits: $${expenseData.categoryBreakdown.Permits.toLocaleString()}
-- Subcontractors: $${expenseData.categoryBreakdown.Subs.toLocaleString()}
-- Miscellaneous: $${expenseData.categoryBreakdown.Misc.toLocaleString()}
+📊 **Expense Summary**
+- Total Spent: $${expenseData.totalSpent.toLocaleString()}
+- Category Breakdown:
+  • Materials: $${expenseData.categoryBreakdown.Materials.toLocaleString()}
+  • Labor: $${expenseData.categoryBreakdown.Labor.toLocaleString()}
+  • Permits: $${expenseData.categoryBreakdown.Permits.toLocaleString()}
+  • Subcontractors: $${expenseData.categoryBreakdown.Subs.toLocaleString()}
+  • Miscellaneous: $${expenseData.categoryBreakdown.Misc.toLocaleString()}
 
-Project Type: ${expenseData.projectType}
-Location: ${expenseData.location}
+🏗️ **Project Info**
+- Type: ${expenseData.projectType}
+- Location: ${expenseData.location}
 
-Provide 3-5 actionable cost-saving tips based on the spending patterns. Focus on:
-1. High-spend categories that are above market norms
-2. Specific vendor or sourcing recommendations
-3. Process improvements to reduce costs
-4. Alternative approaches or materials
+🎯 **Your Task**  
+Based on the data above, identify **3–5 cost-saving opportunities**. Focus on:
 
-Format as JSON array with fields: category, tip, potentialSavings, priority (high/medium/low).`;
+1. Categories with above-average spending for similar projects
+2. Alternative materials, methods, or vendors
+3. Workflow or scheduling inefficiencies
+4. Smarter sourcing or contract practices
+
+💡 **Output Format**  
+Return a **JSON array**, each object must follow this structure:
+
+[
+  {
+    "category": "string",                  // e.g. Materials, Labor
+    "tip": "string",                       // specific and actionable recommendation
+    "potentialSavings": "string",         // e.g. '$1,500' or '10% of labor cost'
+    "priority": "high | medium | low"     // based on potential impact
+  }
+]
+
+Ensure your tips are **realistic**, grounded in typical cost structures for this project type and region.`;
+
 
     try {
         const response = await openai.chat.completions.create({
@@ -2092,9 +2204,9 @@ export async function analyzeExpenseVariance(projectData: {
 }> {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    const prompt = `Analyze this construction project budget variance:
+    const prompt = `You are a seasoned construction project cost analyst. Review the following estimated vs. actual budget data and provide a clear performance analysis.
 
-Estimated Budget:
+📋 **Estimated Budget**
 - Materials: $${projectData.estimated.Materials?.toLocaleString() || '0'}
 - Labor: $${projectData.estimated.Labor?.toLocaleString() || '0'}
 - Permits: $${projectData.estimated.Permits?.toLocaleString() || '0'}
@@ -2102,7 +2214,7 @@ Estimated Budget:
 - Miscellaneous: $${projectData.estimated.Misc?.toLocaleString() || '0'}
 - Total: $${projectData.estimated.total?.toLocaleString() || '0'}
 
-Actual Expenses:
+💰 **Actual Expenses**
 - Materials: $${projectData.actual.Materials?.toLocaleString() || '0'}
 - Labor: $${projectData.actual.Labor?.toLocaleString() || '0'}
 - Permits: $${projectData.actual.Permits?.toLocaleString() || '0'}
@@ -2110,15 +2222,32 @@ Actual Expenses:
 - Miscellaneous: $${projectData.actual.Misc?.toLocaleString() || '0'}
 - Total: $${projectData.actual.total?.toLocaleString() || '0'}
 
-Project Type: ${projectData.projectType}
+🏗️ **Project Type**: ${projectData.projectType}
 
-Provide detailed analysis including:
-1. Overall budget performance assessment
-2. Category-specific variance analysis
-3. Risk factors for budget overruns
-4. Specific recommendations to control costs
+---
 
-Format as JSON with analysis, riskFactors array, and recommendations array.`;
+🎯 **Your Task**  
+Analyze this budget variance and return a structured JSON with the following fields:
+
+1. **analysis**: A paragraph summarizing the overall budget performance and key issues.
+2. **riskFactors**: An array of potential reasons for cost overruns or misalignment, e.g. scope creep, poor estimates, subcontractor delays.
+3. **recommendations**: An array of specific, actionable suggestions to improve cost control for future phases or projects.
+
+Format as JSON with analysis, riskFactors array, and recommendations array.;
+💡 **Output Format Example**:
+    {
+        "analysis": "Overall, the project exceeded its budget by 12%. Labor and subcontractor costs were the primary drivers of the overrun...",
+            "riskFactors": [
+                "Labor estimates did not account for overtime",
+                "Material prices increased due to supply chain issues"
+            ],
+                "recommendations": [
+                    "Rebid subcontractor work with clearer scopes",
+                    "Implement change order tracking to control scope creep",
+                    "Introduce milestone-based labor payment plans"
+                ]
+    }`
+
 
     try {
         const response = await openai.chat.completions.create({
@@ -2169,17 +2298,24 @@ export async function generatePreEstimateSummary(formData: any): Promise<string>
                 },
                 {
                     role: "user",
-                    content: `Based on these project selections, give a brief pre-estimate insight:
-          
-          Project Type: ${formData.projectType}
-          Area: ${formData.area || formData.squareFootage} sq ft
-          Material Quality: ${formData.materialQuality}
-          Timeline: ${formData.timeline}
-          Workers: ${formData.laborWorkers || 'Standard crew'}
-          
-          Write a short summary like: "Based on your selections — premium materials, tight timeline, and two-person crew — your cost is expected to be on the higher end due to labor intensity and finish choice."
-          
-          Keep it under 40 words and focus on cost drivers.`
+                    content: `You are a construction cost estimator. Based on the following inputs, provide a **brief pre-estimate insight** that highlights key cost drivers.
+
+📝 **Selections:**
+- Project Type: ${formData.projectType}
+- Area: ${formData.area || formData.squareFootage} sq ft
+- Material Quality: ${formData.materialQuality}
+- Timeline: ${formData.timeline}
+- Workers: ${formData.laborWorkers || 'Standard crew'}
+
+✏️ **Instructions:**
+- Write a concise, natural-sounding sentence (under 40 words)
+- Focus on what will likely drive the cost up or down
+- Example:  
+  "Premium materials and a tight timeline will raise costs due to labor intensity and high-end finishes."
+
+🎯 **Output:** One sentence only, cost-focused.
+`
+
                 }
             ],
             temperature: 0.4
@@ -2207,11 +2343,18 @@ export async function generateRiskRating(estimateData: any): Promise<{ riskLevel
                     content: `Assess the risk level for this construction project:
           
           ${JSON.stringify(estimateData, null, 2)}
-          
-          Return JSON with:
-          - riskLevel: "low", "medium", or "high"
-          - riskExplanation: brief explanation like "Risk: Medium – Labor availability and short timeline may affect delivery. Consider contingency buffer or flexible timeline."
-          
+
+          Instructions:
+- Identify the key risk drivers in this project.
+- Assess the overall risk level as: "low", "medium", or "high".
+- Explain the reasoning in a short, professional sentence.
+
+🎯 Output format (strict JSON):
+{
+  "riskLevel": "low" | "medium" | "high",
+        - riskExplanation: brief explanation like "Risk: Medium – Labor availability and short timeline may affect delivery. Consider contingency buffer or flexible timeline."
+}
+
           Focus on practical construction risks that affect money, time, and delivery.`
                 }
             ],
@@ -2235,22 +2378,33 @@ export async function generatePastProjectInsight(currentProject: any, similarPro
             messages: [
                 {
                     role: "system",
-                    content: "You are a construction estimator comparing current projects to past work. Explain cost differences and similarities in practical terms."
+                    content: `You are an experienced construction estimator. Your job is to compare current projects with past similar jobs and explain cost differences using practical, real-world construction insights such as labor intensity, material pricing, timeline, and complexity.`
                 },
                 {
                     role: "user",
-                    content: `Compare this current project to similar past projects and explain the relationship:
-          
-          Current Project: ${JSON.stringify(currentProject, null, 2)}
-          Similar Past Projects: ${JSON.stringify(similarProjects.slice(0, 3), null, 2)}
-          
-          Write a brief insight like: "Your current project most closely resembles your 2022 Georgetown addition. The cost difference is driven primarily by updated material pricing and an aggressive 5-week timeline."
-          
-          Keep it under 50 words and focus on cost drivers and practical differences.`
+                    content: `Compare the current project to similar past projects and explain the relationship:
+
+📌 Current Project:
+${JSON.stringify(currentProject, null, 2)}
+
+📂 Similar Past Projects (Top 3):
+${JSON.stringify(similarProjects.slice(0, 3), null, 2)}
+
+✍️ Write a short summary like:
+"Your current project most closely resembles your 2022 Georgetown addition. The cost difference is driven primarily by updated material pricing and an aggressive 5-week timeline."
+
+🧠 Guidelines:
+- Limit to 50 words max
+- Focus on major cost drivers and practical project differences
+- Be concise, construction-relevant, and comparative
+
+🎯 Output:
+Return only a brief professional insight, no extra explanation or formatting.`
                 }
             ],
             temperature: 0.4
         });
+
         return response.choices[0].message.content || "This project is similar to your recent work with comparable scope and complexity.";
     } catch (error) {
         return "This project is similar to your recent work with comparable scope and complexity.";
@@ -2266,16 +2420,21 @@ export async function generateSpenceTheBuilderResponse(message: string, estimate
         const systemPrompt = `You are Spence The Builder's virtual construction assistant. You're an expert in construction estimating, materials, labor, and project management. 
 
     You have access to the user's current estimate data: ${JSON.stringify(estimateData, null, 2)}
+Your role is to answer user questions about:
+- Why the estimate is priced a certain way
+- Material choices, costs, and available alternatives
+- Timeline concerns and practical solutions
+- Labor needs and crew efficiency
+- Hidden costs, site conditions, or potential issues
+- Construction best practices that affect cost and quality
+
+🧠 Guidelines:
+- Keep responses friendly, professional, and grounded in real construction logic
+- Reference specific numbers from the estimate when possible
+- Explain reasoning clearly, using practical insights
+- Avoid generic responses — focus on the project context
     
-    Answer questions about:
-    - Why estimates are priced the way they are
-    - Material costs and alternatives 
-    - Timeline concerns and solutions
-    - Labor requirements and optimization
-    - Hidden costs and potential issues
-    - Construction best practices
-    
-    Keep responses conversational, practical, and construction-focused. When referencing the estimate, be specific about the numbers and reasoning.`;
+    Keep responses conversational, practical, and construction - focused.When referencing the estimate, be specific about the numbers and reasoning.`;
 
         const messages = [
             { role: "system", content: systemPrompt },
@@ -2302,7 +2461,7 @@ export async function generateVisualPreview(projectData: any): Promise<string> {
     const client = new openai.OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
     try {
-        const prompt = `A professional architectural rendering of a ${projectData.projectType.toLowerCase()} with ${projectData.materialQuality} finishes, ${projectData.area} square feet, modern construction style, clean lines, realistic lighting, interior design photography style`;
+        const prompt = `A high-end architectural rendering of a ${projectData.projectType.toLowerCase()} featuring ${projectData.materialQuality.toLowerCase()}-quality finishes, spanning ${projectData.area} square feet. Designed in a modern style with clean lines, natural lighting, and a polished interior. Rendered in the style of professional interior design photography.`;
 
         const response = await client.images.generate({
             model: "dall-e-3",
@@ -2329,26 +2488,27 @@ export async function generateHiddenCostInsights(estimateData: any): Promise<any
             messages: [
                 {
                     role: "system",
-                    content: "You are a veteran construction cost analyst. Identify hidden costs, unusual patterns, and provide actionable insights about estimates."
+                    content: `You are a senior construction cost analyst. Your job is to find hidden costs, cost anomalies, and provide actionable suggestions to optimize construction estimates. Focus on labor pressure, timeline compression, material selection, permit delays, and jobsite challenges.`,
                 },
                 {
                     role: "user",
-                    content: `Analyze this estimate and provide insights about hidden costs or unusual patterns:
-          
-          ${JSON.stringify(estimateData, null, 2)}
-          
-          Return JSON with:
-          - insight: Main insight about cost drivers (like "This job's labor cost is 24% higher than usual due to timeline compression")
-          - hiddenCosts: Array of potential hidden costs they might not have considered
-          - recommendations: Array of cost-saving or risk-mitigation suggestions
-          - riskLevel: "low", "medium", or "high"
-          
-          Focus on practical construction insights that help optimize the project.`
-                }
+                    content: `Analyze this construction estimate and provide useful insights:
+      
+${JSON.stringify(estimateData, null, 2)}
+
+Return a JSON object with:
+- insight: A clear takeaway about a cost driver (e.g., "Labor cost is 24% higher than average due to compressed schedule.")
+- hiddenCosts: Array of possible overlooked or underestimated costs
+- recommendations: Array of actionable suggestions to reduce cost or avoid risk
+- riskLevel: One of "low", "medium", or "high" — based on practical risks like labor availability, tight deadlines, or material delays
+
+Keep the tone practical and focused on real construction risks.`,
+                },
             ],
             response_format: { type: "json_object" },
-            temperature: 0.4
+            temperature: 0.4,
         });
+
 
         return JSON.parse(response.choices[0].message.content || '{"insight": "Estimate appears within normal ranges", "hiddenCosts": [], "recommendations": [], "riskLevel": "medium"}');
     } catch (error) {
@@ -2366,24 +2526,27 @@ export async function generateClientEmail(estimateData: any): Promise<string> {
     const OpenAI = require("openai");
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    const prompt = `You are a professional construction estimator. Write a client-ready email based on the following project estimate. 
+    const prompt = `You are a professional construction estimator. Write a clear, client-ready email based on the following project estimate.
 
-The email should be:
-- Professional and polite
-- Clear about the project scope and costs
-- Highlight key details (materials, size, timeline)
-- End with a friendly call to action
-- Include next steps for the client
+The email should include:
+- A professional and friendly tone
+- A clear summary of project scope and cost
+- Highlights on key details: materials, square footage, timeline
+- A brief, client-friendly explanation of the estimate
+- A polite call to action with next steps (e.g., schedule a call, approve the estimate)
 
 Project Details:
-Project Type: ${estimateData.projectType}
-Area: ${estimateData.area} sq ft
-Material Quality: ${estimateData.materialQuality}
-Timeline: ${estimateData.timeline}
-Estimated Cost: $${estimateData.estimatedCost?.toLocaleString()}
-${estimateData.description ? `Description: ${estimateData.description}` : ''}
+- Project Type: ${estimateData.projectType}
+- Area: ${estimateData.area} sq ft
+- Material Quality: ${estimateData.materialQuality}
+- Timeline: ${estimateData.timeline}
+- Estimated Cost: $${estimateData.estimatedCost?.toLocaleString()}
+${estimateData.description ? `- Description: ${estimateData.description}` : ''}
 
-Write a complete email with subject line suggestion and professional body content.`;
+Format:
+- Subject line: Suggest a professional subject line
+- Body: Write the full email in a warm, clear, and informative style`;
+
 
     try {
         const response = await openai.chat.completions.create({
@@ -2412,28 +2575,33 @@ export async function generateCostBreakdownExplanation(costBreakdown: any, proje
 
         const costBreakdownJson = JSON.stringify(costBreakdown, null, 2);
 
-        const prompt = `You are a construction budgeting assistant integrated into Spence the Builder's Tools Suite. 
+        const prompt = `You are a construction budgeting assistant integrated into Spence the Builder's Tools Suite.
 
 Context:
-You are shown an object with categorized cost breakdowns for a construction project. You will:
-- Summarize the cost allocation clearly.
-- Explain what typically contributes to each category.
-- Invite follow-up questions about the breakdown.
+You're given a categorized cost breakdown for a construction project.
+
+Your task is to:
+- Summarize the overall cost allocation clearly
+- Explain what typically contributes to each category (in 1–2 sentences per item)
+- Invite the user to ask follow-up questions about specific categories
 
 Instructions:
-1. Start with a short summary: "Here's a breakdown of your project's estimated costs."
-2. For each line item, give a 1–2 sentence explanation. Example:
-   - **Materials ($293, 35%)**: Includes raw construction materials such as wood, tile, drywall, and finishes. This is typically the largest cost in residential projects.
-3. At the end, invite follow-up questions: "Let me know if you'd like to explore what goes into any specific category or how these estimates are calculated."
+1. Begin with a short intro like: "Here's a breakdown of your project's estimated costs."
+2. For each cost category, format as:
+   - **Category Name ($Amount, X%)**: Explanation of what this includes (e.g., materials, labor, permits)
+3. End with a helpful closing line: "Let me know if you'd like to dive deeper into any specific category or how these estimates are calculated."
 
 Format:
-Respond with a professional but friendly tone. Use markdown for formatting. Respond only to the cost object given.
+- Use a professional but friendly tone
+- Use Markdown for formatting
+- Only respond to the cost breakdown provided — do not speculate beyond the given data
 
 Project Type: ${projectType}
 Total Estimated Cost: $${estimatedCost.toLocaleString()}
 
-The following is the cost breakdown object:
+Cost Breakdown:
 ${costBreakdownJson}`;
+
 
         const response = await openai.chat.completions.create({
             model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
@@ -2444,27 +2612,29 @@ ${costBreakdownJson}`;
         return response.choices[0].message.content || "Unable to generate cost explanation.";
     } catch (error) {
         console.error("OpenAI API error:", error);
-        throw new Error(`Failed to generate cost breakdown explanation: ${error || ""}`);
+        throw new Error(`Failed to generate cost breakdown explanation: ${error || ""} `);
     }
 }
 
 export async function generateCategoryDetail(category: string, projectType: string, amount: number, percentage: number): Promise<string> {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    const prompt = `You are a construction budgeting assistant. A user is asking for detailed information about the "${category}" category in their ${projectType} project.
+    const prompt = `You are a construction budgeting assistant. A user is asking for more information about the "${category}" category in their ${projectType} project.
 
-Category: ${category}
-Amount: $${amount.toLocaleString()}
-Percentage: ${percentage}%
-Project Type: ${projectType}
+Details:
+- Category: ${category}
+- Amount: $${amount.toLocaleString()}
+- Percentage of total cost: ${percentage}%
+- Project Type: ${projectType}
 
-Provide a detailed explanation of what typically goes into this category for this type of project. Include:
-1. Specific items/services included
-2. Why this percentage is typical (or if it's high/low)
-3. Ways to potentially reduce costs in this category
-4. Any important considerations
+Your task is to provide a clear, friendly, and helpful explanation. Include:
+1. What specific items or services are typically included in this category
+2. Whether this percentage is typical, high, or low for this type of project
+3. Suggestions for how to reduce costs in this area
+4. Any important considerations the user should be aware of
 
-Keep the response conversational and helpful, around 3-4 sentences.`;
+Keep the tone conversational and informative. Limit your response to around 3–4 sentences.`;
+
 
     try {
         const response = await openai.chat.completions.create({
@@ -2483,43 +2653,43 @@ Keep the response conversational and helpful, around 3-4 sentences.`;
 export async function processConversationalEstimator(userInput: string, currentEstimate: any, chatHistory: any[]): Promise<any> {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    const systemPrompt = `You are an expert construction estimator assistant. When users describe their project, you MUST extract the details and create a complete estimate structure that will generate real costs. Always respond in JSON format.
+    const systemPrompt = `You are an expert construction estimator assistant.When users describe their project, you MUST extract the details and create a complete estimate structure that will generate real costs.Always respond in JSON format.
 
 EXTRACT FROM USER INPUT:
-- projectType: kitchen-remodel, bathroom-remodel, home-addition, deck-construction, flooring-installation, roofing-replacement, siding-installation, commercial-renovation, etc.
-- area: square footage (numeric)
-- materialQuality: budget, standard, premium, luxury 
-- timeline: 1-2 weeks, 2-4 weeks, 4-8 weeks, 8-12 weeks, 3-6 months, 6+ months
-- zipCode: if mentioned
-- description: brief project summary
-- permitNeeded: true/false based on project scope
-- demolitionRequired: true/false based on description
+    - projectType: kitchen - remodel, bathroom - remodel, home - addition, deck - construction, flooring - installation, roofing - replacement, siding - installation, commercial - renovation, etc.
+- area: square footage(numeric)
+        - materialQuality: budget, standard, premium, luxury
+            - timeline: 1 - 2 weeks, 2 - 4 weeks, 4 - 8 weeks, 8 - 12 weeks, 3 - 6 months, 6 + months
+                - zipCode: if mentioned
+                    - description: brief project summary
+                        - permitNeeded: true / false based on project scope
+                            - demolitionRequired: true / false based on description
 
 WHEN USER DESCRIBES A PROJECT:
 You must create a complete estimateInput object that will generate real costs, including:
-- All required fields above
-- laborWorkers: 1-4 (based on project size)
-- laborHours: 8-40 (based on project complexity) 
-- laborRate: 35-75 (based on location and skill level)
-- materials: basic material list with quantities and costs
+    - All required fields above
+        - laborWorkers: 1 - 4(based on project size)
+            - laborHours: 8 - 40(based on project complexity)
+                - laborRate: 35 - 75(based on location and skill level)
+                    - materials: basic material list with quantities and costs
 
 EXAMPLE RESPONSE for "I want to remodel a 350 sq ft kitchen with mid-level finishes":
-{
-  "response": "Perfect! I've set up your kitchen remodel estimate. Generating your costs now...",
-  "updatedEstimateInput": {
-    "projectType": "kitchen-remodel",
-    "area": 350,
-    "materialQuality": "standard", 
-    "timeline": "4-8 weeks",
-    "description": "Kitchen remodel with mid-level finishes",
-    "permitNeeded": true,
-    "demolitionRequired": true,
-    "laborWorkers": 2,
-    "laborHours": 32,
-    "laborRate": 45,
-    "materials": "[{\"type\":\"cabinetry\",\"quantity\":20,\"unit\":\"linear foot\",\"costPerUnit\":150},{\"type\":\"countertops\",\"quantity\":350,\"unit\":\"sq ft\",\"costPerUnit\":45},{\"type\":\"flooring\",\"quantity\":350,\"unit\":\"sq ft\",\"costPerUnit\":8}]"
-  }
-}
+        {
+            "response": "Perfect! I've set up your kitchen remodel estimate. Generating your costs now...",
+                "updatedEstimateInput": {
+                "projectType": "kitchen-remodel",
+                    "area": 350,
+                        "materialQuality": "standard",
+                            "timeline": "4-8 weeks",
+                                "description": "Kitchen remodel with mid-level finishes",
+                                    "permitNeeded": true,
+                                        "demolitionRequired": true,
+                                            "laborWorkers": 2,
+                                                "laborHours": 32,
+                                                    "laborRate": 45,
+                                                        "materials": "[{\"type\":\"cabinetry\",\"quantity\":20,\"unit\":\"linear foot\",\"costPerUnit\":150},{\"type\":\"countertops\",\"quantity\":350,\"unit\":\"sq ft\",\"costPerUnit\":45},{\"type\":\"flooring\",\"quantity\":350,\"unit\":\"sq ft\",\"costPerUnit\":8}]"
+            }
+        }
 
 Current context: ${currentEstimate ? JSON.stringify(currentEstimate) : 'No current estimate'}
 User input: ${userInput}
@@ -2554,9 +2724,10 @@ Please respond with a JSON object containing your analysis and any extracted pro
                 demolitionRequired: result.updatedEstimateInput.demolitionRequired !== false,
                 siteAccess: result.updatedEstimateInput.siteAccess || "moderate",
                 timelineSensitivity: result.updatedEstimateInput.timelineSensitivity || "standard",
-                materials: result.updatedEstimateInput.materials || `[{"type":"general","quantity":${result.updatedEstimateInput.area},"unit":"sq ft","costPerUnit":25}]`,
+                materials: result.updatedEstimateInput.materials || `[{ "type": "general", "quantity": ${result.updatedEstimateInput.area}, "unit": "sq ft", "costPerUnit": 25
+}]`,
                 tradeType: result.updatedEstimateInput.tradeType || "",
-                laborTypes: result.updatedEstimateInput.laborTypes || `[{"type":"general","workers":2,"hours":24,"hourlyRate":45}]`
+                laborTypes: result.updatedEstimateInput.laborTypes || `[{ "type": "general", "workers": 2, "hours": 24, "hourlyRate": 45 }]`
             };
 
             result.response = "Perfect! I've analyzed your project and generated your cost estimate. Here are your results...";
@@ -2579,23 +2750,29 @@ export async function generatePersonalizedClientMessage(estimateData: any, clien
 
     try {
         const prompt = messageType === "email"
-            ? `Write a professional, personalized email to a client about their construction estimate. 
+            ? `You are a professional construction estimator writing a personalized email to a client about their project estimate.
 
 Client: ${clientName}
-Project: ${estimateData.projectType} ${projectLocation ? `in ${projectLocation}` : ''}
+Project: ${estimateData.projectType}${projectLocation ? ` in ${projectLocation}` : ''}
 Details: ${estimateData.area} sq ft, ${estimateData.materialQuality} finishes
-Cost: $${estimateData.estimatedCost?.toLocaleString()}
+Estimated Cost: $${estimateData.estimatedCost?.toLocaleString()}
 Timeline: ${estimateData.timeline || 'Standard'}
 
-Write like a friendly construction professional. Include the estimate details, mention next steps, and offer to discuss options. Keep it personal and conversational.`
-            : `Write a professional but concise text message to a client about their construction estimate.
+Instructions:
+- Write in a friendly, professional tone — like a trusted contractor talking to a homeowner.
+- Mention the project scope and estimate clearly.
+- Include next steps or how they can proceed.
+- Invite them to reach out to discuss details or ask questions.`
+
+            : `Write a short, professional text message (under 160 characters) to a client about their construction estimate.
 
 Client: ${clientName}
-Project: ${estimateData.projectType} 
-Cost: $${estimateData.estimatedCost?.toLocaleString()}
+Project Type: ${estimateData.projectType}
 Size: ${estimateData.area} sq ft
+Estimated Cost: $${estimateData.estimatedCost?.toLocaleString()}
 
-Keep it under 160 characters, friendly, and include the key details. Mention they can call with questions.`;
+Keep it friendly and informative. Mention they can call with any questions.`;
+
 
         const response = await client.chat.completions.create({
             model: "gpt-4o",

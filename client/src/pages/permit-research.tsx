@@ -120,10 +120,10 @@ export default function PermitResearch() {
         title: "🧠 Application Guidance Ready!",
         description: "Step-by-step instructions generated below"
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "AI Guidance Unavailable",
-        description: "Please try again or contact the permit office directly",
+        description: error?.message || "Please try again or contact the permit office directly",
         variant: "destructive"
       });
     } finally {
@@ -152,10 +152,10 @@ export default function PermitResearch() {
         title: "⚠️ Permit Skip Analysis Ready!",
         description: "Important consequences information below"
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "AI Analysis Unavailable",
-        description: "Please consult local building codes or an attorney",
+        description: error?.message || "Please consult local building codes or an attorney",
         variant: "destructive"
       });
     } finally {
