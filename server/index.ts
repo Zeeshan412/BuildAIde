@@ -1,12 +1,10 @@
 import express, { type Request, type Response, type NextFunction } from "express";
 import 'dotenv/config';
-// import { setupVite, serveStatic, log } from "./vite";
 import { demoModeMiddleware } from "./src/constants/demo-model.contant.js";
 import { router } from "./src/routes/index.js";
 import { app, server } from "./src/server.js";
-// import { uploadDir } from "./src/middlewares/multer/multer.middleware.js";
+import { uploadDir } from "./src/middlewares/multer/multer.middleware.js";
 import cors from 'cors'
-const isDev = app.get("env") === "development";
 const port = process.env.PORT || 5000;
 
 // Middleware
@@ -22,7 +20,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 // Static upload directory
-// app.use("/uploads", express.static(uploadDir));
+app.use("/uploads", express.static(uploadDir));
 
 app.use(demoModeMiddleware);
 
@@ -75,13 +73,6 @@ app.use((req, res, next) => {
     res.status(status).json({ message: err.message || "Internal Server Error" });
     console.error("🔥 Server Error:", err);
   });
-
-  // Dev: Vite middleware, Prod: static client files
-  // if (isDev) {
-  //   await setupVite(app, server);
-  // } else {
-  //   serveStatic(app);
-  // }
 
   // listen server
   server.listen(port, () => {

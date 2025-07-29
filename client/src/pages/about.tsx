@@ -2,15 +2,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
-import { 
-  Calculator, 
-  FileText, 
-  Clock, 
-  TrendingUp, 
-  Brain, 
-  CheckCircle, 
-  Mail, 
-  Download, 
+import {
+  Calculator,
+  FileText,
+  Clock,
+  TrendingUp,
+  Brain,
+  CheckCircle,
+  Mail,
+  Download,
   Wrench,
   ArrowRight,
   Target,
@@ -25,6 +25,9 @@ import {
   MessageSquare,
   Search
 } from "lucide-react";
+import ToolOverview from "@/components/about/tool-overview";
+import BidEstimator from "@/components/about/about-bid-estimator";
+import SchedulerSection from "@/components/about/scheduler-section";
 
 export default function About() {
   const [, setLocation] = useLocation();
@@ -32,7 +35,7 @@ export default function About() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4">
       <div className="max-w-4xl mx-auto space-y-8">
-        
+
         {/* Header */}
         <div className="text-center py-8">
           <div className="flex items-center justify-center gap-3 mb-4">
@@ -48,135 +51,15 @@ export default function About() {
         </div>
 
         {/* Tool Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <Card className="text-center p-4 hover:shadow-md transition-shadow">
-            <Calculator className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-slate-900">Bid Estimator</h3>
-            <p className="text-sm text-slate-600">Professional project estimates</p>
-          </Card>
-          <Card className="text-center p-4 hover:shadow-md transition-shadow">
-            <CalendarCheck className="h-8 w-8 text-amber-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-slate-900">Scheduler</h3>
-            <p className="text-sm text-slate-600">Permit & inspection tracking</p>
-          </Card>
-          <Card className="text-center p-4 hover:shadow-md transition-shadow">
-            <TrendingUp className="h-8 w-8 text-green-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-slate-900">New Business</h3>
-            <p className="text-sm text-slate-600">Lead & opportunity management</p>
-          </Card>
-          <Card className="text-center p-4 hover:shadow-md transition-shadow">
-            <Bot className="h-8 w-8 text-indigo-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-slate-900">AI Assistant</h3>
-            <p className="text-sm text-slate-600">Smart construction advisor</p>
-          </Card>
-        </div>
+        <ToolOverview />
 
         {/* 1. BID ESTIMATOR SECTION */}
-        <Card className="border-blue-200 bg-blue-50/50">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-2xl">
-              <Calculator className="h-6 w-6 text-blue-600" />
-              Project Bid Estimator
-              <Badge variant="secondary" className="bg-blue-100 text-blue-700">Core Tool</Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-slate-700 leading-relaxed">
-              Create accurate, professional project estimates in just a few minutes. Walk through a comprehensive form and generate complete bid packages including:
-            </p>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <Calculator className="h-5 w-5 text-blue-600" />
-                <span className="text-slate-700">Detailed cost estimates by category</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <TrendingUp className="h-5 w-5 text-green-600" />
-                <span className="text-slate-700">Labor and material breakdowns</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <Clock className="h-5 w-5 text-orange-600" />
-                <span className="text-slate-700">Timeline and complexity analysis</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <FileText className="h-5 w-5 text-purple-600" />
-                <span className="text-slate-700">Professional PDF proposals</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <Shield className="h-5 w-5 text-red-600" />
-                <span className="text-slate-700">Risk assessment and mitigation</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <Brain className="h-5 w-5 text-indigo-600" />
-                <span className="text-slate-700">AI-powered cost insights</span>
-              </div>
-            </div>
-            
-            <div className="flex gap-4 mt-6">
-              <Button 
-                onClick={() => setLocation("/estimator")} 
-                className="bg-blue-600 hover:bg-blue-700"
-              >
-                <Calculator className="h-4 w-4 mr-2" />
-                Create Estimate
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <BidEstimator />
 
         {/* 2. SCHEDULER SECTION */}
-        <Card className="border-amber-200 bg-amber-50/50">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-2xl">
-              <CalendarCheck className="h-6 w-6 text-amber-600" />
-              Permit & Inspection Scheduler
-              <Badge variant="secondary" className="bg-amber-100 text-amber-700">Planning Tool</Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-slate-700 leading-relaxed">
-              Stay ahead of deadlines and never miss critical inspections. Track permits, schedule inspections, and manage compliance timelines across all your active projects.
-            </p>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <ClipboardList className="h-5 w-5 text-amber-600" />
-                <span className="text-slate-700">Permit application tracking</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <CalendarCheck className="h-5 w-5 text-blue-600" />
-                <span className="text-slate-700">Inspection scheduling & reminders</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <AlertTriangle className="h-5 w-5 text-orange-600" />
-                <span className="text-slate-700">Deadline alerts and notifications</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <CheckCircle className="h-5 w-5 text-green-600" />
-                <span className="text-slate-700">Compliance status tracking</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <FileText className="h-5 w-5 text-purple-600" />
-                <span className="text-slate-700">Document management</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
-                <Clock className="h-5 w-5 text-slate-600" />
-                <span className="text-slate-700">Timeline optimization</span>
-              </div>
-            </div>
-            
-            <div className="flex gap-4 mt-6">
-              <Button 
-                onClick={() => setLocation("/scheduler")} 
-                className="bg-amber-600 hover:bg-amber-700"
-              >
-                <CalendarCheck className="h-4 w-4 mr-2" />
-                Schedule Inspection
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <SchedulerSection />
 
+        
         {/* 3. NEW BUSINESS SECTION */}
         <Card className="border-green-200 bg-green-50/50">
           <CardHeader>
@@ -190,7 +73,7 @@ export default function About() {
             <p className="text-slate-700 leading-relaxed">
               Discover new opportunities, track leads, and manage your business development pipeline. Build relationships and grow your revenue with systematic lead management.
             </p>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
                 <Search className="h-5 w-5 text-green-600" />
@@ -217,10 +100,10 @@ export default function About() {
                 <span className="text-slate-700">Conversion tracking</span>
               </div>
             </div>
-            
+
             <div className="flex gap-4 mt-6">
-              <Button 
-                onClick={() => setLocation("/opportunities")} 
+              <Button
+                onClick={() => setLocation("/opportunities")}
                 className="bg-green-600 hover:bg-green-700"
               >
                 <Users className="h-4 w-4 mr-2" />
@@ -243,7 +126,7 @@ export default function About() {
             <p className="text-slate-700 leading-relaxed">
               Get instant answers about pricing, permits, materials, and project advice from your AI construction expert. Ask questions and receive intelligent, context-aware guidance.
             </p>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
                 <Brain className="h-5 w-5 text-indigo-600" />
@@ -270,10 +153,10 @@ export default function About() {
                 <span className="text-slate-700">Daily priority recommendations</span>
               </div>
             </div>
-            
+
             <div className="flex gap-4 mt-6">
-              <Button 
-                onClick={() => setLocation("/ai-assistant")} 
+              <Button
+                onClick={() => setLocation("/ai-assistant")}
                 className="bg-indigo-600 hover:bg-indigo-700"
               >
                 <Bot className="h-4 w-4 mr-2" />
@@ -292,7 +175,7 @@ export default function About() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            
+
             {/* Step 1 */}
             <div className="flex gap-4">
               <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">1</div>
@@ -451,8 +334,8 @@ export default function About() {
             <p className="text-slate-600 mb-6 max-w-2xl mx-auto">
               Try creating your first professional estimate and see how this tool can transform your bidding process.
             </p>
-            <Button 
-              onClick={() => setLocation("/estimator")} 
+            <Button
+              onClick={() => setLocation("/estimator")}
               size="lg"
               className="bg-primary hover:bg-primary/90 px-8 py-3"
             >

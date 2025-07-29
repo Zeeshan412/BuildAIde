@@ -525,7 +525,7 @@ Be specific with numbers and realistic about achievable improvements.`;
 export const handleGetPropertyListing = async (req: Request, resp: Response) => {
   try {
     const { zipCode, minPrice, maxPrice, minSqft, maxSqft, maxDaysOnMarket } = req.body;
-    const { page = 1, pageSize = 10 } = req.query;
+    const { page = 1, pageSize = 20 } = req.query;
 
     if (!zipCode) {
       resp.status(400).json(new ApiError(400, 'Zip code is required'));

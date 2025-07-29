@@ -3,9 +3,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast, useToast } from "@/hooks/use-toast";
 import FeedbackButton from "@/components/feedback-button";
@@ -19,9 +16,6 @@ import {
   Home,
   Sparkles,
   Building,
-  TrendingUp,
-  Wrench,
-  Filter,
   ExternalLink,
   Bed,
   Bath,
@@ -35,6 +29,8 @@ import {
   BarChart3,
   Target
 } from "lucide-react";
+import Pagination from "@/components/pagination/index.tsx";
+import FullScreenLoader from "@/components/ui/full-screen-loader";
 
 interface MarketInsights {
   zipCode: string;
@@ -148,59 +144,10 @@ interface PropertyListing {
   yearBuilt?: number;
   estimatedARV?: number;
   renovationScope?: 'Cosmetic' | 'Moderate' | 'Full Gut' | 'New Construction';
+  condition?: string,
+  parking?: string
 }
 
-// Mock property listings for demo
-const mockPropertyListings: PropertyListing[] = [
-  {
-    id: '1',
-    address: '123 Oak Street, Chicago, IL 60614',
-    price: 425000,
-    sqft: 1850,
-    bedrooms: 3,
-    bathrooms: 2,
-    propertyType: 'Single Family',
-    daysOnMarket: 28,
-    zipCode: '60614',
-    description: 'Charming brick home with original hardwood floors. Needs kitchen and bathroom updates. Great potential in desirable Lincoln Park area.',
-    photos: [],
-    yearBuilt: 1925,
-    estimatedARV: 650000,
-    renovationScope: 'Moderate'
-  },
-  {
-    id: '2',
-    address: '456 Maple Avenue, Evanston, IL 60201',
-    price: 315000,
-    sqft: 1200,
-    bedrooms: 2,
-    bathrooms: 1,
-    propertyType: 'Condo',
-    daysOnMarket: 45,
-    zipCode: '60201',
-    description: 'Updated condo with new appliances. Minor cosmetic work needed. Close to Northwestern University.',
-    photos: [],
-    yearBuilt: 1985,
-    estimatedARV: 375000,
-    renovationScope: 'Cosmetic'
-  },
-  {
-    id: '3',
-    address: '789 Pine Road, Naperville, IL 60540',
-    price: 285000,
-    sqft: 2100,
-    bedrooms: 4,
-    bathrooms: 2,
-    propertyType: 'Single Family',
-    daysOnMarket: 67,
-    zipCode: '60540',
-    description: 'Fixer-upper with great bones. Needs complete renovation including electrical and plumbing. Large lot with expansion potential.',
-    photos: [],
-    yearBuilt: 1960,
-    estimatedARV: 485000,
-    renovationScope: 'Full Gut'
-  }
-];
 
 const getScopeColor = (scope: string) => {
   switch (scope) {
@@ -222,17 +169,18 @@ const getScopeTooltip = (scope: string) => {
   }
 };
 
-function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flipScore, aiSummary }: {
+function PropertyCard({ property, demographic, isConsumerMode, onAIAnalysis, isAnalyzed, flipScore, aiSummary }: {
   property: PropertyListing;
   isConsumerMode: boolean;
   onAIAnalysis: (property: PropertyListing) => void;
   isAnalyzed: boolean;
   flipScore?: { score: number, explanation: string };
   aiSummary?: { summary: string, badge: string, badgeType: 'good' | 'caution' | 'risk' };
+  demographic: any
 }) {
-  const pricePerSqft = Math.round(property.price / property.sqft);
-  const potentialProfit = property.estimatedARV ? property.estimatedARV - property.price : 0;
-  const roiPercentage = property.estimatedARV ? Math.round(((property.estimatedARV - property.price) / property.price) * 100) : 0;
+  const pricePerSqft = property?.price && property?.sqft && Math.round(property?.price / property?.sqft);
+  const potentialProfit = property?.estimatedARV ? property?.estimatedARV - property?.price : 0;
+  const roiPercentage = property?.estimatedARV ? Math.round(((property?.estimatedARV - property?.price) / property?.price) * 100) : 0;
 
   const getScoreColor = (score: number) => {
     if (score >= 8) return 'bg-green-100 text-green-800 border-green-200';
@@ -271,26 +219,26 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
           <div className="flex-1">
             <CardTitle className="text-lg flex items-center gap-2">
               <MapPin className="w-4 h-4 text-gray-500" />
-              {property.address}
+              {property?.address}
             </CardTitle>
             <CardDescription className="mt-1">
-              {property.propertyType} • Built {property.yearBuilt} • {property.daysOnMarket} days on market
+              {property?.propertyType || 'Family Property'} • Built {property?.yearBuilt || 0} • {property?.daysOnMarket || 365} days on market
             </CardDescription>
           </div>
           <div className="flex flex-col gap-2 items-end">
             {/* Persistent AI Badge */}
             {aiSummary && (
               <div
-                className={`px-3 py-1 rounded-full border text-sm font-medium ${getBadgeStyle(aiSummary.badgeType)} animate-in slide-in-from-right duration-500`}
+                className={`px-3 py-1 rounded-full border text-sm font-medium ${getBadgeStyle(aiSummary?.badgeType)} animate-in slide-in-from-right duration-500`}
                 title={aiSummary.summary}
               >
-                {getBadgeIcon(aiSummary.badgeType)} {aiSummary.badge}
+                {getBadgeIcon(aiSummary?.badgeType)} {aiSummary?.badge}
               </div>
             )}
             {flipScore && isConsumerMode && (
               <div
                 className={`px-3 py-1 rounded-full border text-sm font-medium cursor-help ${getScoreColor(flipScore.score)}`}
-                title={flipScore.explanation}
+                title={flipScore?.explanation || ""}
               >
                 {getScoreIcon(flipScore.score)} AI Score: {flipScore.score}/10
               </div>
@@ -312,24 +260,34 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
           <div className="flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-green-600" />
             <div>
-              <div className="font-medium">${property.price.toLocaleString()}</div>
+              <div className="font-medium">${property?.price ? property?.price.toLocaleString() : " -"}</div>
               <div className="text-gray-600">${pricePerSqft}/sqft</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Home className="w-4 h-4 text-blue-600" />
             <div>
-              <div className="font-medium">{property.sqft.toLocaleString()} sqft</div>
-              <div className="text-gray-600">{property.bedrooms}bd • {property.bathrooms}ba</div>
+              <div className="font-medium">{property?.sqft ? property.sqft.toLocaleString() : " -"} sqft</div>
+              <div className="text-gray-600">{property?.bedrooms || " -"} bd • {property?.bathrooms || " -"} ba</div>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+            <p className="font-semibold">Condition:</p>
+            <p className="text-xs">{property?.condition || "-"}</p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <p className="font-semibold">parking:</p>
+            <p className="text-xs">{property?.parking || "-"}</p>
+          </div>
+
         </div>
 
-        {isConsumerMode && property.estimatedARV && (
+        {isConsumerMode && property?.estimatedARV && (
           <div className="p-3 bg-green-50 rounded-lg border border-green-200">
             <div className="flex justify-between items-center">
               <span className="text-sm font-medium text-green-800">Est. ARV:</span>
-              <span className="text-sm font-bold text-green-800">${property.estimatedARV.toLocaleString()}</span>
+              <span className="text-sm font-bold text-green-800">${property?.estimatedARV && property?.estimatedARV.toLocaleString()}</span>
             </div>
             <div className="flex justify-between items-center mt-1">
               <span className="text-xs text-green-600">Est. Profit:</span>
@@ -344,12 +302,18 @@ function PropertyCard({ property, isConsumerMode, onAIAnalysis, isAnalyzed, flip
             <div className="flex items-center gap-2 mb-2">
               <span className="text-blue-600 font-medium">🧠 AI Take:</span>
             </div>
-            <p className="text-sm text-blue-800">{aiSummary.summary}</p>
+            <p className="text-sm text-blue-800">{aiSummary?.summary}</p>
           </div>
         )}
 
         <div className="p-3 bg-gray-50 rounded-lg">
-          <div className="text-sm text-gray-700">{property.description}</div>
+          <div className="text-sm text-gray-700">{property?.description || ""}</div>
+          <p className="text-sm mt-3">
+            This area has a population of <strong>{demographic.total_population}</strong> people,
+            living in <strong>{demographic.total_house_hold}</strong> households,
+            including <strong>{demographic.total_males}</strong> males and
+            <strong>{" " + demographic.total_females}</strong> females.
+          </p>
         </div>
 
         <div className="flex gap-2 pt-2">
@@ -382,7 +346,6 @@ export default function Properties() {
   const [propertyUrl, setPropertyUrl] = useState("");
   const [searchMode, setSearchMode] = useState<'zipcode' | 'url'>('zipcode');
   const [properties, setProperties] = useState<PropertyListing[]>([]);
-  console.log("🚀 ~ Properties ~ properties:", properties)
   const [isSearching, setIsSearching] = useState(false);
   const [isAnalyzingUrl, setIsAnalyzingUrl] = useState(false);
   const [aiAnalysis, setAiAnalysis] = useState<{ property: PropertyListing, analysis: string, loadTime?: string } | null>(null);
@@ -392,6 +355,8 @@ export default function Properties() {
   const [sortBy, setSortBy] = useState("latest");
   const [analyzedProperties, setAnalyzedProperties] = useState<Set<string>>(new Set());
   const [urlProperty, setUrlProperty] = useState<PropertyListing | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(null);
 
   // New filter states for enhanced search
   const [priceFilter, setPriceFilter] = useState({ min: "", max: "" });
@@ -401,39 +366,40 @@ export default function Properties() {
   const [flipScores, setFlipScores] = useState<{ [key: string]: { score: number, explanation: string } }>({});
   const [aiSummaries, setAiSummaries] = useState<{ [key: string]: { summary: string, badge: string, badgeType: 'good' | 'caution' | 'risk' } }>({});
 
+  const ITEMS_PER_PAGE = 20
   // Enhanced filtering with advanced options
-  const filteredProperties = properties.filter(property => {
+  const filteredProperties = properties.filter(({ property }: any) => {
     // Basic search filter
     const matchesSearch = !searchQuery ||
-      property.address.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      property.zipCode.includes(searchQuery) ||
-      property.propertyType.toLowerCase().includes(searchQuery.toLowerCase());
+      property?.address?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      property?.zipCode?.includes(searchQuery) ||
+      property?.propertyType?.toLowerCase().includes(searchQuery.toLowerCase());
 
     // Price filter
     const matchesPrice = (!priceFilter.min || property.price >= parseInt(priceFilter.min)) &&
       (!priceFilter.max || property.price <= parseInt(priceFilter.max));
 
     // Square footage filter
-    const matchesSqft = (!sqftFilter.min || property.sqft >= parseInt(sqftFilter.min)) &&
-      (!sqftFilter.max || property.sqft <= parseInt(sqftFilter.max));
+    const matchesSqft = (!sqftFilter.min || property?.sqft >= parseInt(sqftFilter.min)) &&
+      (!sqftFilter.max || property?.sqft <= parseInt(sqftFilter.max));
 
     // Days on market filter
-    const matchesDaysOnMarket = property.daysOnMarket <= daysOnMarketFilter;
+    // const matchesDaysOnMarket = property.daysOnMarket <= daysOnMarketFilter;
 
-    return matchesSearch && matchesPrice && matchesSqft && matchesDaysOnMarket;
+    return matchesSearch && matchesPrice && matchesSqft;
   });
 
   // Sort properties based on selected option
   const sortedProperties = [...filteredProperties].sort((a, b) => {
     switch (sortBy) {
       case 'roi':
-        const roiA = a.estimatedARV ? ((a.estimatedARV - a.price) / a.price) * 100 : 0;
-        const roiB = b.estimatedARV ? ((b.estimatedARV - b.price) / b.price) * 100 : 0;
+        const roiA = a?.estimatedARV ? ((a.estimatedARV - a.price) / a.price) * 100 : 0;
+        const roiB = b?.estimatedARV ? ((b.estimatedARV - b.price) / b.price) * 100 : 0;
         return roiB - roiA;
       case 'price':
-        return a.price - b.price;
+        return a?.price - b?.price;
       case 'distance':
-        return a.daysOnMarket - b.daysOnMarket; // Using days on market as proxy
+        return a?.daysOnMarket - b?.daysOnMarket; // Using days on market as proxy
       case 'aiScore':
         const scoreA = flipScores[a.id]?.score || 0;
         const scoreB = flipScores[b.id]?.score || 0;
@@ -443,6 +409,10 @@ export default function Properties() {
     }
   });
 
+  useEffect(() => {
+    handleFindLocalListings();
+  }, [currentPage])
+
   // AI Flip Score generation
   const generateFlipScore = useMutation({
     mutationFn: async (property: PropertyListing) => {
@@ -450,7 +420,7 @@ export default function Properties() {
         property: {
           address: property.address,
           price: property.price,
-          sqft: property.sqft,
+          sqft: property?.sqft || 0,
           bedrooms: property.bedrooms,
           bathrooms: property.bathrooms,
           zipCode: property.zipCode,
@@ -542,29 +512,25 @@ export default function Properties() {
     try {
       const zipCode = searchQuery.match(/\b\d{5}\b/)?.[0] || '60614'; // Default to Chicago if no ZIP
 
-      const response = await apiRequest('POST', '/api/filter-properties', {
+      const response = await apiRequest('POST', `/api/filter-properties?page=${currentPage}`, {
         zipCode,
         minPrice: priceFilter.min ? parseInt(priceFilter.min) : undefined,
         maxPrice: priceFilter.max ? parseInt(priceFilter.max) : undefined,
         minSqft: sqftFilter.min ? parseInt(sqftFilter.min) : undefined,
         maxSqft: sqftFilter.max ? parseInt(sqftFilter.max) : undefined,
-        maxDaysOnMarket: daysOnMarketFilter
+        maxDaysOnMarket: daysOnMarketFilter,
       });
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const text = await response.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (parseError) {
-        console.error('Failed to parse JSON response:', text);
-        throw new Error('Invalid JSON response from server');
-      }
+      const resp = await response.json();
 
-      setProperties(data.listings || []);
+      setProperties(resp?.data?.properties || []);
+      const total_pages = Math.ceil(resp?.data?.total / ITEMS_PER_PAGE);
+
+      setTotalPages(total_pages)
 
     } catch (error: any) {
       console.error('Error fetching local listings:', error);
@@ -984,38 +950,51 @@ Focus on technical feasibility and business opportunity for a construction profe
         </div>
 
         {/* Properties Grid */}
-        {properties.length === 0 ? (
-          <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 mb-8">
-            <div className="w-16 h-16 mx-auto mb-4 text-gray-400">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-              No Properties Loaded
-            </h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-4">
-              Enter a ZIP code and click "Find Local Listings" to discover 5 flip opportunities in your area
-            </p>
-            <div className="text-sm text-gray-500 dark:text-gray-400">
-              Try ZIP codes like: 90210, 60614, 20815, or 10001
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {sortedProperties.map((property) => (
-              <PropertyCard
-                key={property.id}
-                property={property}
-                isConsumerMode={isConsumerMode}
-                onAIAnalysis={handleAIAnalysis}
-                isAnalyzed={analyzedProperties.has(property.id)}
-                flipScore={flipScores[property.id]}
-                aiSummary={aiSummaries[property.id]}
-              />
-            ))}
-          </div>
-        )}
+
+        {
+          isLoadingListings ? (
+            <FullScreenLoader />
+          ) :
+            properties.length === 0 ? (
+              <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 mb-8">
+                <div className="w-16 h-16 mx-auto mb-4 text-gray-400">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                  No Properties Loaded
+                </h3>
+                <p className="text-gray-600 dark:text-gray-300 mb-4">
+                  Enter a ZIP code and click "Find Local Listings" to discover 5 flip opportunities in your area
+                </p>
+                <div className="text-sm text-gray-500 dark:text-gray-400">
+                  Try ZIP codes like: 90210, 60614, 20815, or 10001
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                {sortedProperties.map(({ property, demographic }: any) => (
+                  <PropertyCard
+                    key={property.attomId}
+                    demographic={demographic}
+                    property={property}
+                    isConsumerMode={isConsumerMode}
+                    onAIAnalysis={handleAIAnalysis}
+                    isAnalyzed={analyzedProperties.has(property.id)}
+                    flipScore={flipScores[property.id]}
+                    aiSummary={aiSummaries[property.id]}
+                  />
+                ))}
+              </div>
+            )
+        }
+
+
+        <Pagination
+          currentPage={currentPage}
+          onPageChange={(page) => setCurrentPage(page)}
+          totalPages={totalPages} />
 
         {/* AI Analysis Dialog */}
         {aiAnalysis && (

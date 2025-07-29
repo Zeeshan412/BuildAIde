@@ -7,10 +7,13 @@ import {
     PropertySearchResult
 } from '../../interfaces/property-search/propertySearch.interface.js';
 import { get_attom_demographic, get_attom_properties_route, get_property_details_route } from '../../api-routes/index.js';
+import { getDaysSince } from '@server/utils/generate-day-ago.js';
 
 export class PropertyDataService {
     private readonly cache = new Map<string, { data: any; timestamp: number }>();
     private readonly cacheTimeout = 3600000; // 1 hour
+    private esriToken: string | null = null;
+    private esriTokenExpiry: number = 0;
 
     constructor() { }
 
@@ -82,13 +85,38 @@ export class PropertyDataService {
         return this.standardizeRealtyMoleData(data);
     }
 
+    private async getEsriToken(): Promise<string> {
+        const now = Date.now();
+        if (this.esriToken && now < this.esriTokenExpiry) return this.esriToken;
+
+        const response = await fetch('https://www.arcgis.com/sharing/rest/generateToken', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams({
+                username: process.env.ESRI_USERNAME!,
+                password: process.env.ESRI_PASSWORD!,
+                referer: 'https://www.arcgis.com',
+                expiration: '60',
+                f: 'json'
+            })
+        });
+
+        const data: any = await response.json();
+        if (!data.token) throw new Error('Failed to fetch Esri access token');
+
+        this.esriToken = data.token;
+        this.esriTokenExpiry = now + data.expires * 1000;
+        return this.esriToken;
+    }
 
     async getATTOMProperties(params: PropertySearchParams): Promise<any> {
         try {
             const url = new URL(get_attom_properties_route);
             url.searchParams.append('postalcode', params.zipCode);
             url.searchParams.append('page', params.page.toString() || "1");
-            url.searchParams.append('pageSize', params.pageSize.toString() || "5");
+            url.searchParams.append('pageSize', params.pageSize.toString() || "20");
 
             if (params.minPrice) url.searchParams.append('price_min', params.minPrice.toString());
             if (params.maxPrice) url.searchParams.append('price_max', params.maxPrice.toString());
@@ -114,6 +142,7 @@ export class PropertyDataService {
         }
     }
 
+
     async getPropertyDetails(params: {
         propertiesAddress: any[]
     }): Promise<any[]> {
@@ -128,8 +157,10 @@ export class PropertyDataService {
                     url.searchParams.append("address1", address1);
                     url.searchParams.append("address2", address2);
 
-                    const demographyUrl = new URL(get_attom_demographic);
-                    demographyUrl.searchParams.append("geoIdv4", geoIdv4);
+                    // const demographyUrl = new URL(get_attom_demographic);
+                    // demographyUrl.searchParams.append("geoIdv4", geoIdv4);
+                    const token: string = await this.getEsriToken();
+
 
                     const response = await fetch(url.toString(), {
                         headers: {
@@ -138,23 +169,34 @@ export class PropertyDataService {
                         },
                     });
 
-                    const response2 = await fetch(demographyUrl.toString(), {
-                        headers: {
-                            apiKey: process.env.ATTOM_API_KEY || "",
-                            "Content-Type": "application/json",
-                        },
-                    });
-
-
-                    if (!response.ok || !response2.ok) {
+                    if (!response.ok) {
                         throw new Error(
                             `Failed to get property details of ${address1}, ${address2} - ${response.status}`
                         );
                     }
+                    const raw: any = await response.json();
 
-                    const demographicRaw = await response2.json();
-                    const raw = await response.json();
-                    return this.formatAttomResponse(raw.property[0], demographicRaw.community);
+                    const longitude = raw.property[0].location.longitude;
+                    const latitude = raw.property[0].location.latitude;
+
+                    const esriResponse = await fetch('https://geoenrich.arcgis.com/arcgis/rest/services/World/geoenrichmentserver/GeoEnrichment/enrich', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({
+                            token,
+                            f: 'json',
+                            inSR: '4326',
+                            outSR: '4326',
+                            returnGeometry: 'false',
+                            studyAreas: JSON.stringify([{ geometry: { x: parseFloat(longitude), y: parseFloat(latitude) } }]),
+                            studyAreasOptions: JSON.stringify({ areaType: "RingBuffer", bufferUnits: "esriMiles", bufferRadii: [1] }),
+                            dataCollections: JSON.stringify(["KeyGlobalFacts"])
+                        })
+                    });
+
+                    const response2: any = await esriResponse.json();
+                    const demographic = response2.results[0].value.FeatureSet[0].features[0].attributes;
+                    return this.formatAttomResponse(raw.property[0], demographic);
                 })
             );
 
@@ -178,31 +220,40 @@ export class PropertyDataService {
             propertyType: data.summary?.propertyType || "Family Property",
             sqft: data.lot?.lotSize2,
             buildingSqFt: data.building?.size?.livingSize,
-            bedrooms: data.building?.rooms?.beds,
+            bedrooms: data.building?.rooms?.beds || 0,
             bathrooms: data.building?.rooms?.bathsTotal,
             owner: data.assessment?.owner?.owner1?.fullName,
             price: data.sale?.saleAmountData?.saleAmt,
             saleDate: data.sale?.saleTransDate,
             lastModified: data.vintage?.lastModified,
             geoIdV4: data.location?.geoIdV4?.['CO'],
+            daysOnMarket: getDaysSince(data?.vintage?.pubDate),
+            condition: data?.building?.construction?.condition,
+            parking: data?.building?.parking?.garageType,
+            description: data?.summary?.propClass
         };
 
         // Using only crime, weather, population data from data2
         const demographic = {
             // Crime data
-            crimeRate: data2?.crime?.crime_Index,
+            // crimeRate: data2?.crime?.crime_Index,
             // crimeIncidents: data2?.crime?.incidents,
 
             // Weather data
-            temperaturePerAnnual: data2.climate?.annual_Avg_Temp,
-            weatherCondition: data2.naturalDisasters?.weather_Index,
-            precipitation: data2.weather?.precipitation,
-            airQuality: data2?.airQuality?.air_Pollution_Index,
-            earthQuake: data2?.naturalDisasters?.earthquake_Index,
+            // temperaturePerAnnual: data2.climate?.annual_Avg_Temp,
+            // weatherCondition: data2.naturalDisasters?.weather_Index,
+            // precipitation: data2.weather?.precipitation,
+            // airQuality: data2?.airQuality?.air_Pollution_Index,
+            // earthQuake: data2?.naturalDisasters?.earthquake_Index,
 
             // Current population/population data
-            population: data2.population?.currentPopulation,
-            populationDensity: data2.demographics?.population_Density_Sq_Mi,
+            // population: data2.population?.currentPopulation,
+            // populationDensity: data2.demographics?.population_Density_Sq_Mi,
+            total_population: data2?.TOTPOP,
+            total_house_hold: data2?.TOTHH,
+            total_males: data2?.TOTMALES,
+            total_females: data2?.TOTFEMALES
+
         };
 
         return { property, demographic };

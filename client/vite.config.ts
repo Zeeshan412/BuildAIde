@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: "../../dist/client", // or just "dist" if you want to keep builds local
+    outDir: "dist", // or just "dist" if you want to keep builds local
     emptyOutDir: true,
   },
 });
