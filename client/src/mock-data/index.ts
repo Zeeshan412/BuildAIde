@@ -647,3 +647,67 @@ export const marketTrends = [
     { material: 'Concrete', change: '+0.5%', trend: 'up' as const },
     { material: 'Electrical', change: '+2.1%', trend: 'up' as const }
 ];
+
+
+export const categories = [
+    { id: "all", name: "All Materials" },
+    { id: "framing", name: "Framing & Structure" },
+    { id: "concrete", name: "Concrete & Masonry" },
+    { id: "drywall", name: "Drywall & Insulation" },
+    { id: "roofing", name: "Roofing" },
+    { id: "plumbing", name: "Plumbing" },
+    { id: "electrical", name: "Electrical" },
+    { id: "finishes", name: "Finishes & Interior" },
+    { id: "windows", name: "Windows & Doors" },
+    { id: "exterior", name: "Exterior" },
+    { id: "misc", name: "Miscellaneous" },
+
+    { id: "hvac", name: "HVAC & Ventilation" },
+    { id: "flooring", name: "Flooring & Tiles" },
+    { id: "paint", name: "Paint & Coatings" },
+    { id: "hardware", name: "Hardware & Fasteners" },
+    { id: "landscape", name: "Landscape & Sitework" }
+];
+
+
+export const mockClientProjects = [
+    {
+        id: '1',
+        clientName: 'Johnson Family',
+        projectName: 'Master Bathroom Renovation',
+        address: '123 Elm Street, Chicago, IL',
+        status: 'In Progress',
+        startDate: '2025-05-15',
+        estimatedCompletion: '2025-06-30',
+        budget: 35000,
+        spent: 18500,
+        phase: 'Plumbing Installation',
+        progress: 55
+    },
+    {
+        id: '2',
+        clientName: 'Davis Corporation',
+        projectName: 'Office Building Renovation',
+        address: '456 Business Blvd, Evanston, IL',
+        status: 'Planning',
+        startDate: '2025-06-01',
+        estimatedCompletion: '2025-08-15',
+        budget: 125000,
+        spent: 5000,
+        phase: 'Permit Approval',
+        progress: 15
+    },
+    {
+        id: '3',
+        clientName: 'Smith Residence',
+        projectName: 'Kitchen & Living Room Remodel',
+        address: '789 Oak Avenue, Naperville, IL',
+        status: 'Completed',
+        startDate: '2025-03-01',
+        estimatedCompletion: '2025-04-20',
+        budget: 65000,
+        spent: 62500,
+        phase: 'Final Inspection',
+        progress: 100
+    }
+];

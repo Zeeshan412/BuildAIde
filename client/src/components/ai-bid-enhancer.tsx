@@ -8,13 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Brain, Sparkles, Scale, Copy, Check, Loader2 } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
-
-interface AIBidEnhancerProps {
-  originalText: string;
-  section: string;
-  onTextImproved?: (improvedText: string) => void;
-  className?: string;
-}
+import { AIBidEnhancerProps } from '@/interfaces/bid-enhancer';
 
 export default function AIBidEnhancer({ originalText, section, onTextImproved, className }: AIBidEnhancerProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -25,16 +19,16 @@ export default function AIBidEnhancer({ originalText, section, onTextImproved, c
 
   const improveMutation = useMutation({
     mutationFn: async (improvementType: string) => {
-      const response = await apiRequest('POST','/api/improve-bid-text',{
+      const response = await apiRequest('POST', '/api/improve-bid-text', {
         text: originalText,
         section,
         improvementType
-      }) ;
-            
+      });
+
       if (!response.ok) {
         throw new Error('Failed to improve text');
       }
-      
+
       return response.json();
     },
     onSuccess: (data) => {
@@ -90,16 +84,16 @@ export default function AIBidEnhancer({ originalText, section, onTextImproved, c
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button 
-          variant="outline" 
-          size="sm" 
+        <Button
+          variant="outline"
+          size="sm"
           className={`h-8 text-xs ${className}`}
         >
           <Brain className="w-3 h-3 mr-1" />
           Improve with AI
         </Button>
       </DialogTrigger>
-      
+
       <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -135,7 +129,7 @@ export default function AIBidEnhancer({ originalText, section, onTextImproved, c
                 )}
                 Professional Rewrite
               </Button>
-              
+
               <Button
                 variant={selectedImprovementType === 'strengthen' ? 'default' : 'outline'}
                 size="sm"
@@ -150,7 +144,7 @@ export default function AIBidEnhancer({ originalText, section, onTextImproved, c
                 )}
                 🧠 Strengthen Value Language
               </Button>
-              
+
               <Button
                 variant={selectedImprovementType === 'legal' ? 'default' : 'outline'}
                 size="sm"
@@ -174,8 +168,8 @@ export default function AIBidEnhancer({ originalText, section, onTextImproved, c
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-medium text-green-700">AI Enhanced Text:</h3>
                 <Badge variant="secondary" className="bg-green-100 text-green-700">
-                  {selectedImprovementType === 'professional' ? 'Professional' : 
-                   selectedImprovementType === 'strengthen' ? 'Value Enhanced' : 'Legal Protected'}
+                  {selectedImprovementType === 'professional' ? 'Professional' :
+                    selectedImprovementType === 'strengthen' ? 'Value Enhanced' : 'Legal Protected'}
                 </Badge>
               </div>
               <Card className="border-green-200 bg-green-50">
@@ -188,7 +182,7 @@ export default function AIBidEnhancer({ originalText, section, onTextImproved, c
                   />
                 </CardContent>
               </Card>
-              
+
               <div className="flex justify-end gap-2 mt-3">
                 <Button
                   variant="outline"

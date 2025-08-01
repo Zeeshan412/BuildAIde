@@ -5,48 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import FeedbackButton from "@/components/feedback-button";
 import { Building, Calendar, DollarSign, User, MapPin, Clock, Settings } from "lucide-react";
-
-const mockClientProjects = [
-  {
-    id: '1',
-    clientName: 'Johnson Family',
-    projectName: 'Master Bathroom Renovation',
-    address: '123 Elm Street, Chicago, IL',
-    status: 'In Progress',
-    startDate: '2025-05-15',
-    estimatedCompletion: '2025-06-30',
-    budget: 35000,
-    spent: 18500,
-    phase: 'Plumbing Installation',
-    progress: 55
-  },
-  {
-    id: '2',
-    clientName: 'Davis Corporation',
-    projectName: 'Office Building Renovation',
-    address: '456 Business Blvd, Evanston, IL',
-    status: 'Planning',
-    startDate: '2025-06-01',
-    estimatedCompletion: '2025-08-15',
-    budget: 125000,
-    spent: 5000,
-    phase: 'Permit Approval',
-    progress: 15
-  },
-  {
-    id: '3',
-    clientName: 'Smith Residence',
-    projectName: 'Kitchen & Living Room Remodel',
-    address: '789 Oak Avenue, Naperville, IL',
-    status: 'Completed',
-    startDate: '2025-03-01',
-    estimatedCompletion: '2025-04-20',
-    budget: 65000,
-    spent: 62500,
-    phase: 'Final Inspection',
-    progress: 100
-  }
-];
+import { mockClientProjects } from "@/mock-data";
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -62,7 +21,7 @@ export default function ClientProjects() {
   const [projects] = useState(mockClientProjects);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredProjects = projects.filter(project => 
+  const filteredProjects = projects.filter(project =>
     project.clientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     project.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     project.address.toLowerCase().includes(searchQuery.toLowerCase())
@@ -79,7 +38,7 @@ export default function ClientProjects() {
           <p className="text-slate-600 mb-6">
             Manage active client projects, track progress, and monitor budgets
           </p>
-          
+
           <div className="max-w-md mx-auto">
             <Input
               placeholder="Search by client, project, or address..."
@@ -107,19 +66,19 @@ export default function ClientProjects() {
                   </Badge>
                 </div>
               </CardHeader>
-              
+
               <CardContent className="space-y-4">
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-gray-500" />
                     <span>{project.address}</span>
                   </div>
-                  
+
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-blue-500" />
                     <span>{project.startDate} - {project.estimatedCompletion}</span>
                   </div>
-                  
+
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-orange-500" />
                     <span>Current Phase: {project.phase}</span>
@@ -132,8 +91,8 @@ export default function ClientProjects() {
                     <span>{project.progress}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
+                    <div
+                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
                       style={{ width: `${project.progress}%` }}
                     />
                   </div>
@@ -151,7 +110,7 @@ export default function ClientProjects() {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="flex gap-2 pt-2">
                   <Button size="sm" className="flex-1 bg-blue-600 hover:bg-blue-700">
                     <Settings className="w-4 h-4 mr-2" />
@@ -173,7 +132,7 @@ export default function ClientProjects() {
           </Button>
         </div>
       </div>
-      
+
       <FeedbackButton toolName="Client Projects" />
     </div>
   );

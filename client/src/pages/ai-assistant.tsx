@@ -8,8 +8,13 @@ import { Copy, Send, Bot, FileText, Mail, Download, History, Lightbulb } from "l
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { ChatMessage } from "@/interfaces/ai-assistant";
+import AIAssistantHeader from "@/components/ai-assistant/header";
+import QuickQuestion from "@/components/ai-assistant/quick-questions";
+import LiveChart from "@/components/ai-assistant/live-chat";
+import ChatHistory from "@/components/ai-assistant/chat-history";
 
 export default function AIAssistant() {
+
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
@@ -145,141 +150,22 @@ export default function AIAssistant() {
 
   return (
     <div className="container mx-auto p-6 max-w-4xl">
+
       {/* Header */}
-      <div className="text-center mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-3 px-2">🤖 Construction AI Assistant</h1>
-        <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto px-4">
-          Get instant expert advice on pricing, permits, materials, and project guidance from your AI construction specialist.
-        </p>
-      </div>
+      <AIAssistantHeader />
 
       {/* Quick Suggestion Chips */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Lightbulb className="h-5 w-5 text-orange-500" />
-            Quick Questions
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2 mb-4">
-            {[
-              "🏗 How do I handle permit delays?",
-              "📅 How should I schedule subcontractors?",
-              "💰 Ways to cut material costs",
-              "📋 What's a fair markup for my work?",
-              "⚠️ Common construction red flags?",
-              "📧 How to follow up with clients?"
-            ].map((suggestion, idx) => (
-              <Button
-                key={idx}
-                variant="outline"
-                size="sm"
-                className="text-sm h-auto py-2 px-3 hover:bg-blue-50 hover:border-blue-300"
-                onClick={() => setInput(suggestion.substring(2))} // Remove emoji
-              >
-                {suggestion}
-              </Button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <QuickQuestion setInput={setInput} />
 
       {/* Live Chat Interface */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-blue-600" />
-            Chat with Virtual Assistant
-            <Badge variant="secondary" className="text-xs">Powered by GPT-4</Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Chat Messages */}
-          <div className="max-h-96 overflow-y-auto space-y-3 p-4 bg-gray-50 rounded-lg border">
-            {chatHistory.length === 0 && (
-              <div className="text-center py-8">
-                <Bot className="h-12 w-12 text-blue-600 mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-slate-800 mb-2">
-                  👋 Hi! I'm your Virtual Construction Assistant
-                </h3>
-                <p className="text-slate-600 mb-3">
-                  Ask me anything about construction, estimates, permits, or project management!
-                </p>
-                <Badge variant="outline" className="text-xs text-blue-600 border-blue-300">
-                  🧠 Powered by GPT-4 AI
-                </Badge>
-              </div>
-            )}
-            {chatHistory.slice().reverse().map((message) => (
-              <div key={message.id} className="space-y-3">
-                {/* User Question */}
-                <div className="flex justify-end">
-                  <div className="bg-blue-600 text-white p-3 rounded-lg max-w-xs">
-                    <p className="text-sm">{message.question}</p>
-                  </div>
-                </div>
-                {/* AI Response */}
-                <div className="flex justify-start">
-                  <div className="bg-white border p-3 rounded-lg max-w-md">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Bot className="h-4 w-4 text-blue-600" />
-                      <span className="text-xs font-medium text-blue-600">Virtual Assistant</span>
-                    </div>
-                    <p className="text-sm text-slate-700 whitespace-pre-wrap">{message.answer}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-            {isLoading && (
-              <div className="flex justify-start">
-                <div className="bg-white border p-3 rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <Bot className="h-4 w-4 text-blue-600 animate-pulse" />
-                    <div className="flex items-center gap-1">
-                      <span className="text-sm text-slate-600">🤖 AI is thinking</span>
-                      <div className="flex space-x-1">
-                        <div className="w-1 h-1 bg-blue-600 rounded-full animate-bounce"></div>
-                        <div className="w-1 h-1 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                        <div className="w-1 h-1 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+      <LiveChart
+        chatHistory={chatHistory}
+        isLoading={isLoading}
+        input={input}
+        handleInputChange={handleInputChange}
+        handleSubmit={handleSubmit}
+      />
 
-          {/* Input Area */}
-          <div className="flex gap-2">
-            <Textarea
-              value={input}
-              onChange={handleInputChange}
-              placeholder="Ask about a project, client email, permit, cost, timeline, or any construction question..."
-              className="flex-1 min-h-[60px]"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                  handleSubmit();
-                }
-              }}
-            />
-            <Button
-              onClick={handleSubmit}
-              disabled={!input.trim() || isLoading}
-              className="flex items-center gap-2"
-            >
-              {isLoading ? (
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-              ) : (
-                <Send className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
-          <p className="text-xs text-slate-500 text-center">
-            Tip: Use Ctrl+Enter to submit quickly
-          </p>
-        </CardContent>
-      </Card>
 
       {/* Chat History Toggle */}
       {chatHistory.length > 0 && (
@@ -298,62 +184,12 @@ export default function AIAssistant() {
 
       {/* Chat History */}
       {showHistory && chatHistory.length > 0 && (
-        <div className="space-y-4 mb-6">
-          {chatHistory.map((message) => (
-            <Card key={message.id} id={`message-${message.id}`} className="border-l-4 border-l-blue-500">
-              <CardContent className="p-6">
-                {/* Question */}
-                <div className="mb-4">
-                  <Badge variant="secondary" className="mb-2">Question</Badge>
-                  <p className="text-slate-700 font-medium">{message.question}</p>
-                </div>
-
-                <Separator className="my-4" />
-
-                {/* Answer */}
-                <div className="mb-4">
-                  <Badge variant="default" className="mb-2">Spence the Builder Answer</Badge>
-                  <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg">
-                    <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
-                      {message.answer}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex flex-wrap gap-2 pt-4 border-t">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => copyToClipboard(message.answer)}
-                  >
-                    <Copy className="h-4 w-4 mr-2" />
-                    Copy
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => emailResponse(message)}
-                  >
-                    <Mail className="h-4 w-4 mr-2" />
-                    Email
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => exportToPDF(message)}
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Export PDF
-                  </Button>
-                  <div className="ml-auto text-sm text-slate-500">
-                    {message.timestamp.toLocaleString()}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <ChatHistory
+          chatHistory={chatHistory}
+          copyToClipboard={copyToClipboard}
+          emailResponse={emailResponse}
+          exportToPDF={exportToPDF}
+        />
       )}
 
       {/* Empty State */}

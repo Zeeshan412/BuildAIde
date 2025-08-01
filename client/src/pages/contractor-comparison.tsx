@@ -1,37 +1,17 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { AlertCircle, CheckCircle, DollarSign, Clock, MapPin, Users } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
+import { ComparisonResult, Quote } from "@/interfaces/contractor-comparison";
+import ProjectInfo from "@/components/contractor-comparison/project-info";
+import Quotes from "@/components/contractor-comparison/quotes";
+import CompareQuotes from "@/components/contractor-comparison/compare-quote";
 
-interface Quote {
-  id: number;
-  contractorName: string;
-  amount: number;
-  projectDescription: string;
-  estimatedDuration: number;
-  durationType: 'days' | 'weeks';
-  notes?: string;
-}
-
-interface ComparisonResult {
-  analysis: string;
-  recommendedQuote: number;
-  quoteInsights: Array<{
-    quoteId: number;
-    rating: 'excellent' | 'good' | 'caution' | 'warning';
-    notes: string[];
-  }>;
-  marketInsights: string;
-}
 
 export default function ContractorComparison() {
   const [quotes, setQuotes] = useState<Quote[]>([
@@ -73,13 +53,13 @@ export default function ContractorComparison() {
 
   const addQuote = () => {
     if (quotes.length < 5) {
-      setQuotes([...quotes, { 
-        id: Date.now(), 
-        contractorName: '', 
-        amount: 0, 
-        projectDescription: '', 
-        estimatedDuration: 0, 
-        durationType: 'weeks' 
+      setQuotes([...quotes, {
+        id: Date.now(),
+        contractorName: '',
+        amount: 0,
+        projectDescription: '',
+        estimatedDuration: 0,
+        durationType: 'weeks'
       }]);
     }
   };
@@ -95,10 +75,10 @@ export default function ContractorComparison() {
   };
 
   const handleCompare = () => {
-    const validQuotes = quotes.filter(q => 
-      q.contractorName.trim() && 
-      q.amount > 0 && 
-      q.projectDescription.trim() && 
+    const validQuotes = quotes.filter(q =>
+      q.contractorName.trim() &&
+      q.amount > 0 &&
+      q.projectDescription.trim() &&
       q.estimatedDuration > 0
     );
 
@@ -164,166 +144,13 @@ export default function ContractorComparison() {
       </div>
 
       {/* Project Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <MapPin className="w-5 h-5" />
-            <span>Project Information</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="projectType">Project Type</Label>
-              <Input 
-                id="projectType"
-                value={projectType}
-                onChange={(e) => setProjectType(e.target.value)}
-                placeholder="e.g., Kitchen Remodel, Bathroom Renovation, Roof Replacement"
-              />
-            </div>
-            <div>
-              <Label htmlFor="zipCode">ZIP Code (Optional)</Label>
-              <Input 
-                id="zipCode"
-                value={zipCode}
-                onChange={(e) => setZipCode(e.target.value)}
-                placeholder="Enter ZIP code for local pricing insights"
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <ProjectInfo projectType={projectType} zipCode={zipCode} setZipCode={setZipCode} setProjectType={setProjectType} />
 
       {/* Quotes */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <DollarSign className="w-5 h-5" />
-              <span>Contractor Quotes</span>
-            </div>
-            <Button 
-              onClick={addQuote} 
-              disabled={quotes.length >= 5}
-              variant="outline"
-              size="sm"
-            >
-              Add Quote
-            </Button>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {quotes.map((quote, index) => (
-            <div key={quote.id} className="p-4 border rounded-lg space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">Quote #{index + 1}</h3>
-                {quotes.length > 2 && (
-                  <Button 
-                    onClick={() => removeQuote(quote.id)}
-                    variant="ghost"
-                    size="sm"
-                    className="text-red-600 hover:text-red-700"
-                  >
-                    Remove
-                  </Button>
-                )}
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label>Contractor Name</Label>
-                  <Input 
-                    value={quote.contractorName}
-                    onChange={(e) => updateQuote(quote.id, 'contractorName', e.target.value)}
-                    placeholder="Enter contractor name"
-                  />
-                </div>
-                <div>
-                  <Label>Quote Amount ($)</Label>
-                  <Input 
-                    type="number"
-                    value={quote.amount || ''}
-                    onChange={(e) => updateQuote(quote.id, 'amount', parseFloat(e.target.value) || 0)}
-                    placeholder="Enter total quote amount"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label>Project Description/Scope</Label>
-                <Textarea 
-                  value={quote.projectDescription}
-                  onChange={(e) => updateQuote(quote.id, 'projectDescription', e.target.value)}
-                  placeholder="Describe what's included in this quote"
-                  rows={3}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label>Estimated Duration</Label>
-                  <Input 
-                    type="number"
-                    value={quote.estimatedDuration || ''}
-                    onChange={(e) => updateQuote(quote.id, 'estimatedDuration', parseFloat(e.target.value) || 0)}
-                    placeholder="Enter duration"
-                  />
-                </div>
-                <div>
-                  <Label>Duration Type</Label>
-                  <Select 
-                    value={quote.durationType} 
-                    onValueChange={(value: 'days' | 'weeks') => updateQuote(quote.id, 'durationType', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="days">Days</SelectItem>
-                      <SelectItem value="weeks">Weeks</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div>
-                <Label>Additional Notes (Optional)</Label>
-                <Textarea 
-                  value={quote.notes || ''}
-                  onChange={(e) => updateQuote(quote.id, 'notes', e.target.value)}
-                  placeholder="Any additional details about this quote"
-                  rows={2}
-                />
-              </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      <Quotes addQuote={addQuote} quotes={quotes} removeQuote={removeQuote} updateQuote={updateQuote} />
 
       {/* Compare Button */}
-      <Card>
-        <CardContent className="p-6">
-          <Button 
-            onClick={handleCompare}
-            disabled={compareQuotesMutation.isPending}
-            className="w-full bg-green-600 hover:bg-green-700"
-            size="lg"
-          >
-            {compareQuotesMutation.isPending ? (
-              <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                Analyzing Quotes...
-              </>
-            ) : (
-              <>
-                <Users className="w-5 h-5 mr-2" />
-                Compare Quotes with AI
-              </>
-            )}
-          </Button>
-        </CardContent>
-      </Card>
+      <CompareQuotes compareQuotesMutation={compareQuotesMutation} handleCompare={handleCompare} />
 
       {/* Results */}
       {result && (

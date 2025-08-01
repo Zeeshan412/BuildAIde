@@ -10,9 +10,12 @@ import path from "path";
 
 export const getMaterialPrices = async (req: Request, res: Response) => {
     try {
-        res.setHeader("Content-Type", "application/json");
-        const marketData = await getMarketData();
-        res.json(marketData.materialPrices);
+
+        const { category } = req.query;
+        console.log("🚀 ~ getMaterialPrices ~ category:", category)
+
+        const marketData = await getMarketData({ category });
+        res.json(marketData);
     } catch (error) {
         console.error("Error fetching material prices:", error);
         res.status(500).json({ error: "Failed to fetch material prices" });
