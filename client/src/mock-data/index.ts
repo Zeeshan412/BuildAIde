@@ -1,4 +1,4 @@
-import { ChatInsight, FlipInsight, ScheduleInsight, TrendInsight, Upgrade } from "@/interfaces";
+import { ChatInsight, DemoTool, FlipInsight, ScheduleInsight, TrendInsight, Upgrade } from "@/interfaces";
 import {
     Calculator,
     FileCheck,
@@ -12,6 +12,7 @@ import {
     Home,
     FileSearch,
     MessageSquare,
+    Clock,
 
 } from "lucide-react";
 
@@ -709,5 +710,171 @@ export const mockClientProjects = [
         spent: 62500,
         phase: 'Final Inspection',
         progress: 100
+    }
+];
+
+
+export const demoTools: DemoTool[] = [
+    // Homeowner Tools
+    {
+        id: 'budget-estimator',
+        title: 'Renovation Cost Estimator',
+        description: 'Get instant cost estimates for your home improvement projects',
+        icon: Calculator,
+        sampleInput: {
+            projectType: 'Kitchen Remodel',
+            squareFootage: '350',
+            finishLevel: 'Mid-Range',
+            timeline: '8-10 weeks',
+            location: 'Bethesda, MD',
+            specificDetails: 'New cabinets, granite countertops, stainless appliances'
+        },
+        sampleOutput: {
+            lowEnd: 52000,
+            highEnd: 78000,
+            perSqFt: 220,
+            explanation: 'Your kitchen remodel with mid-range finishes is estimated between $52,000 and $78,000.',
+            keyFactors: [
+                'Cabinet replacement accounts for 35-40% of total cost',
+                'Granite countertops add $3,000-5,000 to project',
+                'Electrical updates may require permits',
+                'Timeline allows for better contractor scheduling'
+            ]
+        },
+        path: '/budget-planner?demo=true&preset=kitchen',
+        highlight: 'Most popular homeowner tool',
+        category: 'homeowner'
+    },
+    {
+        id: 'renovation-planner',
+        title: 'Smart Project Timeline',
+        description: 'AI-powered project scheduling with realistic timelines',
+        icon: Clock,
+        sampleInput: {
+            projectType: 'Bathroom Renovation',
+            squareFootage: '120',
+            complexity: 'Medium',
+            startDate: '2024-03-15',
+            constraints: 'Only one bathroom in house'
+        },
+        sampleOutput: {
+            totalDuration: '6-8 weeks',
+            phases: [
+                { name: 'Planning & Permits', duration: '1-2 weeks', dependencies: [] },
+                { name: 'Demolition', duration: '3-5 days', dependencies: ['Planning'] },
+                { name: 'Plumbing & Electrical', duration: '1 week', dependencies: ['Demolition'] },
+                { name: 'Installation', duration: '2-3 weeks', dependencies: ['Plumbing'] }
+            ],
+            criticalPath: 'Plumbing inspection must pass before tile work begins'
+        },
+        path: '/investment-roi-tool?demo=true&preset=bathroom',
+        highlight: 'Prevents costly delays',
+        category: 'homeowner'
+    },
+    {
+        id: 'ai-advisor',
+        title: 'Spencer The Builder AI',
+        description: 'Chat with our AI construction expert for personalized advice',
+        icon: Sparkles,
+        sampleInput: {
+            question: 'Should I renovate my kitchen before selling my house?',
+            houseValue: '$450,000',
+            location: 'Suburban Maryland',
+            timeframe: 'Selling within 6 months'
+        },
+        sampleOutput: {
+            recommendation: 'Moderate kitchen refresh recommended',
+            reasoning: 'A $15,000-20,000 kitchen refresh could add $25,000-30,000 to your home value in your market. Focus on paint, hardware, and countertops rather than full renovation.',
+            actionItems: [
+                'Get quotes for countertop replacement',
+                'Consider cabinet refacing vs replacement',
+                'Update lighting fixtures for modern appeal',
+                'Fresh paint in neutral colors'
+            ]
+        },
+        path: '/ai-assistant?demo=true&preset=selling',
+        highlight: 'Expert guidance 24/7',
+        category: 'homeowner'
+    },
+
+    // Professional Tools
+    {
+        id: 'professional-estimator',
+        title: 'Advanced Bid Calculator',
+        description: 'Comprehensive project estimation with material pricing',
+        icon: Calculator,
+        sampleInput: {
+            projectType: 'Commercial Office Renovation',
+            squareFootage: '2500',
+            floors: '2',
+            complexity: 'High',
+            clientBudget: '$125,000',
+            timeline: '12 weeks',
+            laborCrew: '6 workers'
+        },
+        sampleOutput: {
+            totalEstimate: 118500,
+            breakdown: {
+                materials: 45000,
+                labor: 52000,
+                permits: 8500,
+                equipment: 7500,
+                overhead: 5500
+            },
+            profitMargin: '18%',
+            competitiveAnalysis: 'Your bid is 7% below market average, providing competitive advantage'
+        },
+        path: '/budget-planner?demo=true&preset=commercial',
+        highlight: 'Win more profitable bids',
+        category: 'professional'
+    },
+    {
+        id: 'material-tracker',
+        title: 'Material Price Intelligence',
+        description: 'Real-time material costs and market trends',
+        icon: TrendingUp,
+        sampleInput: {
+            materials: ['Lumber', 'Steel', 'Concrete', 'Copper'],
+            projectLocation: 'Washington DC Metro',
+            projectSize: 'Large',
+            timeline: 'Q2 2024'
+        },
+        sampleOutput: {
+            currentPrices: {
+                lumber: '$485/1000 board feet (-8% from last month)',
+                steel: '$720/ton (+3% from last month)',
+                concrete: '$125/cubic yard (stable)',
+                copper: '$8.50/lb (+12% from last month)'
+            },
+            forecast: 'Lumber prices expected to stabilize, copper continues upward trend',
+            recommendations: 'Lock in lumber pricing now, consider copper alternatives'
+        },
+        path: '/material-tracker?demo=true&preset=commercial',
+        highlight: 'Save 10-15% on materials',
+        category: 'professional'
+    },
+    {
+        id: 'project-manager',
+        title: 'Multi-Project Dashboard',
+        description: 'Manage multiple jobs with AI-powered insights',
+        icon: Building,
+        sampleInput: {
+            activeProjects: 5,
+            totalValue: '$850,000',
+            teamSize: 15,
+            avgProjectDuration: '8 weeks'
+        },
+        sampleOutput: {
+            efficiency: '94% on-time completion',
+            profitability: '22% average margin',
+            riskAlerts: [
+                'Project #3 behind schedule - weather delays',
+                'Material shortage risk for Project #5'
+            ],
+            opportunities: 'Crew availability for new project starting April 1st'
+        },
+        path: '/project-dashboard?demo=true&preset=multi',
+        highlight: 'Manage 3x more projects',
+        category: 'professional'
     }
 ];

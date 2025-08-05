@@ -205,3 +205,44 @@ export interface TipsCardProps {
     leftTips: string[];
     rightTips: string[];
 }
+
+export interface DemoTool {
+    id: string;
+    title: string;
+    description: string;
+    icon: any;
+    sampleInput: Record<string, any>;
+    sampleOutput: Record<string, any>;
+    path: string;
+    highlight: string;
+    category: 'homeowner' | 'professional';
+}
+
+
+export interface FlipAnalysis {
+    purchasePrice: number;
+    rehabBudget: number;
+    afterRepairValue: number;
+    totalInvestment: number;
+    estimatedProfit: number;
+    roiPercentage: number;
+    breakevenSalePrice: number;
+    marginOfSafety: number;
+    holdingCosts: number;
+    recommendations: string[];
+}
+
+export interface RentalAnalysis {
+    purchasePrice: number;
+    rehabBudget: number;
+    totalInvestment: number;
+    monthlyRent: number;
+    monthlyExpenses: number;
+    netCashFlow: number;
+    capRate: number;
+    cashOnCashReturn: number;
+    onePercentRule: boolean;
+    breakEvenRatio: number;
+    annualReturn: number;
+    recommendations: string[];
+}

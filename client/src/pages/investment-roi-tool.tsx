@@ -29,34 +29,8 @@ import DemoFeedback from "@/components/demo-feedback";
 import FeedbackButton from "@/components/feedback-button";
 import { useDemoMode } from "@/hooks/useDemoMode";
 import { apiRequest } from "@/lib/queryClient";
+import { FlipAnalysis, RentalAnalysis } from "@/interfaces";
 
-interface FlipAnalysis {
-  purchasePrice: number;
-  rehabBudget: number;
-  afterRepairValue: number;
-  totalInvestment: number;
-  estimatedProfit: number;
-  roiPercentage: number;
-  breakevenSalePrice: number;
-  marginOfSafety: number;
-  holdingCosts: number;
-  recommendations: string[];
-}
-
-interface RentalAnalysis {
-  purchasePrice: number;
-  rehabBudget: number;
-  totalInvestment: number;
-  monthlyRent: number;
-  monthlyExpenses: number;
-  netCashFlow: number;
-  capRate: number;
-  cashOnCashReturn: number;
-  onePercentRule: boolean;
-  breakEvenRatio: number;
-  annualReturn: number;
-  recommendations: string[];
-}
 
 type InvestmentMode = 'flip' | 'rental';
 
