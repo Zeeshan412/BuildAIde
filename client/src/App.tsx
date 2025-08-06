@@ -34,6 +34,7 @@ import About from "@/pages/static/about";
 import PrivacyPolicy from "@/pages/static/privacy-policy";
 import TermsOfService from "@/pages/static/terms-of-service";
 import HowItWorks from "@/pages/static/how-it-works";
+import Home from "./pages/home-new";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -56,7 +57,7 @@ function Router() {
   return (
     <Switch>
       {/* Landing Page - No Layout */}
-      <Route path="/" component={Landing} />
+      <Route path="/" component={Home} />
 
       {/* Static Pages - With Footer */}
       <Route path="/about" component={About} />

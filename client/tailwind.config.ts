@@ -13,6 +13,12 @@ export default {
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        yellow: "var(--yellow)",
+        royalBlue: "var(--royal-blue)",
+        lightGray: "var(--light-gray)",
+        dimGray: "var(--dim-gray)",
+        darkGray: "var(--dark-gray)",
+
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
