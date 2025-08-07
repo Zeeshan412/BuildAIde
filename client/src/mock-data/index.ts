@@ -13,6 +13,7 @@ import {
     FileSearch,
     MessageSquare,
     Clock,
+    FileText, Calendar, Tag, Wrench,
 
 } from "lucide-react";
 
@@ -878,3 +879,72 @@ export const demoTools: DemoTool[] = [
         category: 'professional'
     }
 ];
+
+
+export const professionalTool = [
+    {
+        icon: Calculator,
+        title: "Project Estimator",
+        description: "Generate detailed project estimates with AI-powered cost analysis and material calculations"
+    },
+    {
+        icon: FileText,
+        title: "Bid Generator",
+        description: "Create professional bid proposals with AI-powered pricing and lead compliance features"
+    },
+    {
+        icon: Calendar,
+        title: "Schedule Builder",
+        description: "Plan and optimize project timelines with intelligent resource allocation and milestone tracking"
+    },
+    {
+        icon: Tag,
+        title: "Material Price Center",
+        description: "Track real-time material costs and supplier pricing with automated procurement suggestions"
+    },
+    {
+        icon: Wrench,
+        title: "Construction AI Assistant",
+        description: "Get instant answers to construction questions with AI-powered construction advice and project guidance"
+    },
+    {
+        icon: Users,
+        title: "Subcontractor Tracker",
+        description: "Manage subcontractor relationships, track performance, and optimize team coordination"
+    },
+    {
+        icon: Target,
+        title: "Lead Finder",
+        description: "Discover new project opportunities with AI-powered lead analysis and automated prospecting",
+        isNew: true
+    },
+    {
+        icon: DollarSign,
+        title: "AI Expense Tracker",
+        description: "Automate expense categorization and track project costs with intelligent cost analysis and budget monitoring",
+        isNew: true
+    }
+]
+
+export const homeownerTool = [
+    {
+        icon: Calculator,
+        title: "Home Project Estimator",
+        description: "Get accurate cost estimates for your home improvement projects with AI-powered analysis"
+    },
+    {
+        icon: Calendar,
+        title: "Project Planner",
+        description: "Plan your home renovation timeline with smart scheduling and milestone tracking"
+    },
+    {
+        icon: Users,
+        title: "Contractor Finder",
+        description: "Find and connect with qualified contractors in your area with AI-powered matching"
+    },
+    {
+        icon: Tag,
+        title: "Material Cost Tracker",
+        description: "Track material prices and find the best deals for your home improvement projects"
+    }
+]

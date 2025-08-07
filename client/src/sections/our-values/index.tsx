@@ -27,8 +27,7 @@ const OurValues = () => {
     return (
         <div className='bg-lightGray pt-[54px] pb-[110px] padding-container'>
             <div className='flex flex-col items-center'>
-                <LogoText text='Our values' />
-                <p className='text-royalBlue text-[20px] font-bold md:text-[36px]'>Built for Smarter Projects</p>
+                <LogoText text='Our values' title='Built for Smarter Projects' />
             </div>
 
             <div className='flex flex-col lg:flex-row justify-center gap-[48px] mt-[47px] '>

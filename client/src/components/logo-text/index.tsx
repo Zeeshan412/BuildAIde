@@ -1,11 +1,16 @@
 import { buildAI2 } from '@/assets/svg'
 import React from 'react'
 
-const LogoText = ({ text }: { text: string }) => {
+const LogoText = ({ text, title }: { text: string, title: string }) => {
     return (
-        <div className='flex items-center gap-[10px]'>
-            <img src={buildAI2} alt="buildAI" />
-            <p className='font-semibold text-base'>{text}</p>
+        <div className='flex flex-col items-center gap-[10px]'>
+            <div className='flex items-center gap-[10px] mb-[13px]'>
+                <img src={buildAI2} alt="buildAI" />
+                <p className='font-semibold text-base'>{text}</p>
+            </div>
+            <div>
+                <p className="text-3xl md:text-4xl font-bold text-royalBlue max-w-4xl mx-auto">{title}</p>
+            </div>
         </div>
     )
 }

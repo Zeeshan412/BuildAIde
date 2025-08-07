@@ -12,6 +12,22 @@ import check from './check.svg';
 import rotate from './rotate.svg';
 import saveTime from './estimate.svg';
 import estimate from './save-time.svg';
+import volume from './volume.svg';
+import hand from './hand.svg';
+import setting from './setting.svg';
+
+import upArrow from './up-arrow.svg';
+import downArrow from './down-arrow.svg';
+import vector from './Vector.svg';
+import whiteLogo from './white-logo.svg';
+
+
+
+
+import architect from './architect.svg';
+import cal from './cal.svg';
+import headphone from './headphone.svg';
+import magni from './magni.svg';
 
 export {
     email,
@@ -27,6 +43,16 @@ export {
     check,
     saveTime,
     rotate,
-    estimate
-
+    estimate,
+    architect,
+    magni,
+    headphone,
+    cal,
+    volume,
+    hand,
+    setting,
+    upArrow,
+    downArrow,
+    vector,
+    whiteLogo
 }
