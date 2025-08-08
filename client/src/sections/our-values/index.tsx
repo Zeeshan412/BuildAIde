@@ -36,12 +36,12 @@ const OurValues = () => {
                         <div className='relative sm:w-[370px] md:w-[659px] h-[508px] duration-300 cursor-pointer rounded-[57px] border border-yellow overflow-hidden'>
                             <img className='h-full w-full object-cover rounded-[57px]' src={item.bgImage} alt={item.title} />
                             <div className='absolute inset-0 hover:bg-[#1D3679]/50 z-10 p-[33px]'>
-                                <div className='absolute right-5 top-5 py-[18px] px-[22px] bg-royalBlue rounded-[25px]'>
-                                    <img className='h-[60px] w-[60px]' src={item.icon} alt={item.title} />
+                                <div className='absolute right-5 top-5 py-[15px] lg:py-[18px] px-[20px] lg:px-[22px] bg-royalBlue rounded-[25px]'>
+                                    <img className='h-[40px] lg:h-[60px] w-[40px] lg:w-[60px]' src={item.icon} alt={item.title} />
                                 </div>
-                                <div className='absolute bottom-[15px] left-0 right-0 h-[150px] z-[50] p-[28px] mx-[33px] bg-white rounded-[27px]'>
-                                    <p className='text-[20px] font-semibold'>{item.title}</p>
-                                    <p className='text-dimGray text-base'>{item.text}</p>
+                                <div className='absolute bottom-[15px] left-0 right-0 pb-[44px] lg:pb-[38px] z-[50] pt-[22px] pl-[20px] lg:pl-[27px] lg:p-[28px] mx-[33px] bg-white rounded-[27px]'>
+                                    <p className='text-[16px] lg:text-[20px] font-semibold text-darkGray'>{item.title}</p>
+                                    <p className='text-dimGray text-xs lg:text-base mt-[5px]'>{item.text}</p>
                                 </div>
                             </div>
                         </div>

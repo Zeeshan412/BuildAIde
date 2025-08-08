@@ -35,6 +35,8 @@ import PrivacyPolicy from "@/pages/static/privacy-policy";
 import TermsOfService from "@/pages/static/terms-of-service";
 import HowItWorks from "@/pages/static/how-it-works";
 import Home from "./pages/home-new";
+import ContactUs from "./pages/static/contact-us";
+import Tools from "./pages/static/tools";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -64,6 +66,8 @@ function Router() {
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/how-it-works" component={HowItWorks} />
+      <Route path="/contact" component={ContactUs} />
+      <Route path="/tools" component={Tools} />
 
       {/* Demo Route - No Layout */}
       <Route path="/demo" component={() => {

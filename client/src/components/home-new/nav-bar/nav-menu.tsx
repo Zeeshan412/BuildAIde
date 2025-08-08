@@ -4,16 +4,16 @@ import { Link } from 'wouter'
 const NavMenu = () => {
     const menu = [
         {
-            link: '',
+            link: '/',
             name: 'Home'
         }, {
-            link: '',
+            link: '/about',
             name: 'About Us'
         }, {
-            link: '',
+            link: '/contact',
             name: 'Contact Us'
         }, {
-            link: '',
+            link: '/tools',
             name: 'Tools'
         },
     ]

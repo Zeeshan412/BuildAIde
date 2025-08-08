@@ -6,7 +6,7 @@ const TestimonialsSection = () => {
     return (
         <div className='bg-lightGray py-[60px]'>
             <div>
-                <LogoText title='TESTIMONIALS' text='Words From Our Customers' />
+                <LogoText title='Words From Our Customers ' text='TESTIMONIALS' />
             </div>
 
             {/* Testimonials */}

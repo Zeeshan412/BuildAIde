@@ -8,7 +8,7 @@ export default function EarlyAccess() {
         <section className="relative min-h-[400px] bg-royalBlue overflow-hidden">
             {/* Background decorative shapes */}
             <div className="absolute inset-0">
-                <img src={vector} alt="BuildAI" className='absolute w-[200px] top-10 left-2/3' />
+                <img src={vector} alt="BuildAI" className='absolute w-[102px] lg:w-[200px] top-16 lg:top-10 right-5 lg:left-2/3' />
             </div>
 
             {/* Main content */}
@@ -19,36 +19,36 @@ export default function EarlyAccess() {
                 </div>
 
                 {/* Main heading */}
-                <h1 className="mb-5 text-4xl md:text-5xl font-bold text-white">
+                <h1 className="mb-5 text-[20px] md:text-5xl font-bold text-white">
                     Ready to Build Smarter?
                 </h1>
 
                 {/* Subtitle */}
-                <p className="mb-[41px] text-[20px] text-lightGray">
+                <p className="mb-[41px] text-sm px-3 lg:text-[20px] text-lightGray">
                     Join our early access program and get premium features at launch pricing.
                 </p>
 
                 {/* Action buttons */}
-                <div className="flex flex-col sm:flex-row gap-4 mb-6">
+                <div className="flex sm:flex-row gap-4 mb-6">
                     <CustomButton
                         bgColor='white'
                         textColor='royalBlue'
-                        className="text-[20px] flex items-center font-semibold px-8 py-4 rounded-full group"
+                        className="text-xs lg:text-[20px] flex items-center font-semibold px-4 py-[10px] lg:px-8 lg:py-4 rounded-full group"
                     >
                         Get Early Access
-                        <ArrowRight className='mt-1 ml-1 group-hover:ml-2 duration-500' />
+                        <ArrowRight className='mt-1 h-4 w-4 ml-1 group-hover:ml-2 duration-500' />
                     </CustomButton>
                     <CustomButton
                         variant="outlined"
                         borderColor='yellow'
-                        className="hover:bg-yellow-400 text-[20px] hover:scale-105 duration-500 font-semibold px-9 py-4 rounded-full bg-transparent"
+                        className="hover:bg-yellow-400 text-xs lg:text-[20px] hover:scale-105 duration-500 font-semibold px-5 py-[10px] lg:px-9 lg:py-4 rounded-full bg-transparent"
                     >
                         View Features First
                     </CustomButton>
                 </div>
 
                 {/* Disclaimer text */}
-                <p className="text-sm md:text-base text-lightGray">
+                <p className="text-[10px] md:text-base text-lightGray">
                     No credit card required • 14-day free trial • Cancel anytime
                 </p>
             </div>

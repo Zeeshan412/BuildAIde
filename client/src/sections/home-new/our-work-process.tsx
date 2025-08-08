@@ -37,29 +37,28 @@ const OurWorkProcess = () => {
                 </div>
             </div>
 
-            <div className='relative flex flex-col lg:flex-row justify-center mt-[70px] lg:mt-[54px] gap-20'>
-                {
-                    data.map((item, index) => (
-                        <div className='relative' key={index}>
-                            <OurWorkCard item={item} index={index} />
-                        </div>
-                    ))
-                }
+            <div className='relative flex flex-col lg:flex-row justify-center mt-[70px] lg:mt-[54px] gap-10 lg:gap-0'>
+                {data.map((item, index) => (
+                    <React.Fragment key={index}>
+                        {/* Card */}
+                        <OurWorkCard item={item} index={index} />
 
-                {/* Arrow between card 1 and card 2 */}
-                {/* <img
-                    className='absolute hidden lg:flex top-[120px] left-[calc(33.33%+20px)] transform translate-x-2'
-                    src={downArrow}
-                    alt='BuildAI'
-                /> */}
+                        {/* Arrow after the card (except last) */}
+                        {index === 0 && (
+                            <div className="hidden lg:flex items-center justify-center">
+                                <img src={downArrow} alt="Arrow" className="w-auto h-[40px]" />
+                            </div>
+                        )}
 
-                {/* Arrow between card 2 and card 3 */}
-                {/* <img
-                    className='absolute hidden lg:flex top-[120px] left-[calc(66.66%+20px)] transform translate-x-2'
-                    src={upArrow}
-                    alt='BuildAI'
-                /> */}
+                        {index === 1 && (
+                            <div className="hidden lg:flex items-center justify-center">
+                                <img src={upArrow} alt="Arrow" className="w-auto h-[40px]" />
+                            </div>
+                        )}
+                    </React.Fragment>
+                ))}
             </div>
+
         </div>
     )
 }

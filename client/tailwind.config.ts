@@ -18,6 +18,7 @@ export default {
         lightGray: "var(--light-gray)",
         dimGray: "var(--dim-gray)",
         darkGray: "var(--dark-gray)",
+        smokeWhite: "var(--white-smoke)",
 
         card: {
           DEFAULT: "hsl(var(--card))",

@@ -14,6 +14,9 @@ import {
     MessageSquare,
     Clock,
     FileText, Calendar, Tag, Wrench,
+    PiggyBank,
+    UserCog,
+    CircleDollarSign,
 
 } from "lucide-react";
 
@@ -929,22 +932,50 @@ export const professionalTool = [
 export const homeownerTool = [
     {
         icon: Calculator,
-        title: "Home Project Estimator",
-        description: "Get accurate cost estimates for your home improvement projects with AI-powered analysis"
+        title: "Budget Planner",
+        description: "Get accurate renovation cost estimates with AI-powered analysis, timeline planning, and local market data integration.",
+        link: "/budget-planner"
     },
     {
-        icon: Calendar,
-        title: "Project Planner",
-        description: "Plan your home renovation timeline with smart scheduling and milestone tracking"
+        icon: TrendingUp,
+        title: "ROI Calculator",
+        description: "Comprehensive analysis of house flip profitability and rental property ROI with real market trends and cost projections.",
+        link: "/roi-calculator"
     },
     {
-        icon: Users,
-        title: "Contractor Finder",
-        description: "Find and connect with qualified contractors in your area with AI-powered matching"
+        icon: FileSearch,
+        title: "Permit Research Tool",
+        description: "Research local permit requirements, fees, and approval timelines for your renovation project with comprehensive database access.",
+        link: "/permit-research"
     },
     {
-        icon: Tag,
-        title: "Material Cost Tracker",
-        description: "Track material prices and find the best deals for your home improvement projects"
+        icon: UserCog,
+        title: "Renovation Concierge",
+        description: "Step-by-step guided planning with personalized recommendations, tool suggestions, and expert advice tailored to your project.",
+        link: "/renovation-concierge"
+    },
+    {
+        icon: MessageSquare,
+        title: "Homeowner AI Chat",
+        description: "Get instant answers to any renovation question with our GPT-powered assistant. From permits to best practices, ask anything!",
+        link: "/homeowner-ai-chat"
+    },
+    {
+        icon: Home,
+        title: "Property Search + Flip Analyzer",
+        description: "Find properties with flip potential using AI-powered analysis. Get instant insights on investment viability and renovation opportunities.",
+        link: "/property-search-flip-analyzer"
+    },
+    {
+        icon: FileText,
+        title: "Contractor Quote Comparison",
+        description: "Upload or input multiple contractor quotes and get AI recommendations on which option offers the best value based on market pricing and project scope.",
+        link: "/contractor-quote-comparison"
+    },
+    {
+        icon: CircleDollarSign,
+        title: "AI Expense Tracker",
+        description: "Monitor your renovation costs in real-time, compare against budgets, and get AI-powered tips for cost optimization and savings.",
+        link: "/ai-expense-tracker"
     }
-]
+];

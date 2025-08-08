@@ -71,7 +71,7 @@ const Footer: React.FC<FooterProps> = ({
             title: 'Legal',
             icon: <FileCheck />,
             links: [
-                { label: 'Privacy Policy', href: '/privacy' },
+                { label: 'Privacy Policy', href: '/privacy-policy' },
                 { label: 'Terms of Service', href: '/terms' },
                 { label: 'Cookie Policy', href: '/cookies' },
                 { label: 'GDPR', href: '/gdpr' }
@@ -92,15 +92,19 @@ const Footer: React.FC<FooterProps> = ({
     return (
         <footer className="bg-darkGray text-white padding-container">
             <div className="py-16">
+                <div className="lg:hidden">
+                    <div className="flex items-center gap-3 mb-6">
+                        <img className='h-[160px] w-[171px]' src={logo.icon} alt="BuildAI" />
+                    </div>
+                </div>
                 {/* Main Footer Content */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-8 lg:gap-12">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-8 lg:gap-12">
                     {/* Logo Section */}
-                    <div className="lg:col-span-1">
+                    <div className="hidden lg:flex">
                         <div className="flex items-center gap-3 mb-6">
                             <img className='h-[160px] w-[171px]' src={logo.icon} alt="BuildAI" />
                         </div>
                     </div>
-
                     {/* Footer Sections */}
                     {footerSections.map((section, index) => (
                         <div key={index} className="lg:col-span-1">
@@ -108,7 +112,7 @@ const Footer: React.FC<FooterProps> = ({
                                 {section.icon}
                                 <h3 className="font-semibold text-lg text-white text-nowrap">{section.title}</h3>
                             </div>
-                            <ul className="space-y-[14px]">
+                            <ul className="space-y-[10px] lg:space-y-[14px]">
                                 {section.links.map((link, linkIndex) => (
                                     <li key={linkIndex}>
                                         <a

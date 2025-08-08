@@ -65,7 +65,7 @@ const ChooseUs: React.FC<ChooseUsProps> = ({
                         <div
                             key={index}
                             className={`
-                                relative  pt-[30px] pl-[30px] lg:pb-[49px]  cursor-pointer rounded-2xl transition-all duration-300 hover:transform hover:scale-105  bg-white text-gray-900  border border-dimGray hover:border-yellow
+                                relative  pt-[30px] pl-[30px] pb-[33px] lg:pb-[49px]  cursor-pointer rounded-2xl transition-all duration-300 hover:transform hover:scale-105  bg-white text-gray-900  border border-dimGray hover:border-yellow
                             `}
                         >
 

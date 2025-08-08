@@ -5,9 +5,9 @@ import React from 'react'
 const HeroContent = () => {
     return (
         <div className='absolute bottom-[20px] 2xl:bottom-[100px] z-50'>
-            <div className='flex text-white gap-[10px]'>
+            <div className='flex items-center text-white gap-[10px]'>
                 <img src={buildAI2} alt="buildAI" />
-                <p className='font-bold text-base'>WELCOME TO BUILDAIDE </p>
+                <p className='font-bold text-[10px] md:text-base'>WELCOME TO BUILDAIDE </p>
             </div>
             <div className='text-[20px] lg:text-[50px] 2xl:text-[64px] text-white font-extrabold leading-[30px] lg:leading-[85px]'>
                 <p>Your AI-Powered Construction & <span></span></p>
@@ -18,8 +18,8 @@ const HeroContent = () => {
                     you're a contractor or a homeowner.</p>
             </div>
             <div className='flex gap-[20px] mt-[30px] lg:mt-[50px]'>
-                <CustomButton bgColor='white' textColor="black" className='px-[20px] md:px-[46px] py-[4] md:py-[14px] text-black'>Our Services</CustomButton>
-                <CustomButton variant='outlined' borderColor="yellow" className='py-[4px] md:py-[14px] px-[18px] md:px-[44px]'>Contact Now</CustomButton>
+                <CustomButton bgColor='white' textColor="black" className='px-[20px] md:px-[46px] py-[4] md:py-[14px] text-black text-xs lg:text-base'>Our Services</CustomButton>
+                <CustomButton variant='outlined' borderColor="yellow" className='py-[4px] md:py-[14px] px-[18px] md:px-[44px] text-xs lg:text-base'>Contact Now</CustomButton>
             </div>
         </div>
     )
