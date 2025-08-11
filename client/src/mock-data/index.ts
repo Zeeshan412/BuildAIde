@@ -888,6 +888,7 @@ export const professionalTool = [
     {
         icon: Calculator,
         title: "Project Estimator",
+        link:"/estimator",
         description: "Generate detailed project estimates with AI-powered cost analysis and material calculations"
     },
     {

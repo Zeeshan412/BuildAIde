@@ -13,7 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ChevronDown, ChevronRight, HelpCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, HelpCircle } from "lucide-react";
+import { estimator } from "@/assets/svg";
 
 const estimateSchema = z.object({
   // Required fields
@@ -29,7 +30,7 @@ const estimateSchema = z.object({
   laborRate: z.number().min(1, "Labor rate required"),
   equipmentCost: z.number().min(0).optional(),
   overheadCost: z.number().min(0).optional(),
-  
+
   // Optional new fields
   scopeDetails: z.string().optional(),
   estimatedTimeline: z.string().optional(),
@@ -39,7 +40,7 @@ const estimateSchema = z.object({
   plumbingWork: z.boolean().optional(),
   budgetRange: z.number().optional(),
   priority: z.string().optional(),
-  
+
   // Advanced optional inputs
   existingConditions: z.string().optional(),
   financingType: z.string().optional(),
@@ -56,7 +57,7 @@ interface DetailedEstimatorFormProps {
 
 export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedEstimatorFormProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  
+
   const form = useForm<EstimateFormData>({
     resolver: zodResolver(estimateSchema),
     defaultValues: {
@@ -89,25 +90,26 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
 
   return (
     <TooltipProvider>
-      <Card className="card-base">
-        <CardHeader className="card-header">
-          <CardTitle className="heading-lg">Professional Project Estimator</CardTitle>
+      <Card className="rounded-[14px] border border-lightGray mb-[60px]">
+        <CardHeader className="" >
+          <CardTitle className="flex gap-2 text-[20px] text-darkGray font-semibold"><img src={estimator} alt="" />Professional Project Estimator</CardTitle>
+          <p className="text-base text-dimGray">Get a comprehensive cost breakdown with detailed labor hours, materials, permits, and more.</p>
         </CardHeader>
-        <CardContent className="card-content pt-8">
+        <CardContent className="">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               {/* Basic Information */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Basic Information</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-4 mt-[24px]">
+                <h3 className="text-lg font-semibold text-[#081722] dark:text-slate-100">Basic Information</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-3">
                   <FormField
                     control={form.control}
                     name="projectName"
                     render={({ field }) => (
                       <FormItem className="form-group">
-                        <FormLabel className="form-label">Project Name</FormLabel>
+                        <FormLabel className="form-label text-darkGray">Project Name</FormLabel>
                         <FormControl>
-                          <Input {...field} className="form-input" placeholder="Kitchen Renovation" />
+                          <Input {...field} className="form-input text-darkGray" placeholder="Kitchen Renovation" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -122,20 +124,6 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                         <FormLabel className="form-label">Client Name</FormLabel>
                         <FormControl>
                           <Input {...field} className="form-input" placeholder="John Smith" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="projectAddress"
-                    render={({ field }) => (
-                      <FormItem className="form-group md:col-span-2">
-                        <FormLabel className="form-label">Project Address</FormLabel>
-                        <FormControl>
-                          <Input {...field} className="form-input" placeholder="123 Main St, Kensington, MD" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -163,10 +151,10 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       <FormItem className="form-group">
                         <FormLabel className="form-label">Square Footage</FormLabel>
                         <FormControl>
-                          <Input 
-                            {...field} 
-                            type="number" 
-                            className="form-input" 
+                          <Input
+                            {...field}
+                            type="number"
+                            className="form-input"
                             placeholder="250"
                             onChange={(e) => field.onChange(Number(e.target.value))}
                           />
@@ -175,13 +163,29 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       </FormItem>
                     )}
                   />
+
+                  <FormField
+                    control={form.control}
+                    name="projectAddress"
+                    render={({ field }) => (
+                      <FormItem className="form-group md:col-span-2">
+                        <FormLabel className="form-label">Project Address</FormLabel>
+                        <FormControl>
+                          <Input {...field} className="form-input" placeholder="123 Main St, Kensington, MD" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+
                 </div>
               </div>
 
               {/* Project Details */}
-              <div className="space-y-4">
+              <div className="space-y-4 mt-[30px]">
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Project Details</h3>
-                
+
                 <FormField
                   control={form.control}
                   name="scopeDetails"
@@ -199,9 +203,9 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                         </Tooltip>
                       </div>
                       <FormControl>
-                        <Textarea 
-                          {...field} 
-                          className="form-input min-h-[80px]" 
+                        <Textarea
+                          {...field}
+                          className="form-input min-h-[116px]"
                           placeholder="e.g., demo walls, relocate plumbing, install new cabinets, tile backsplash, paint"
                         />
                       </FormControl>
@@ -283,6 +287,8 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                     )}
                   />
 
+
+
                   <FormField
                     control={form.control}
                     name="budgetRange"
@@ -290,10 +296,10 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       <FormItem className="form-group">
                         <FormLabel className="form-label">Budget Range (Optional)</FormLabel>
                         <FormControl>
-                          <Input 
-                            {...field} 
-                            type="number" 
-                            className="form-input" 
+                          <Input
+                            {...field}
+                            type="number"
+                            className="form-input"
                             placeholder="50000"
                             onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
                           />
@@ -302,104 +308,106 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       </FormItem>
                     )}
                   />
-                </div>
 
-                {/* Permit Requirements */}
-                <div className="space-y-3">
-                  <FormLabel className="form-label">Permit Requirements</FormLabel>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="structuralChange"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                          <FormControl>
-                            <Checkbox
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                          <div className="space-y-1 leading-none">
-                            <FormLabel>Structural Change</FormLabel>
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="electricalWork"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                          <FormControl>
-                            <Checkbox
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                          <div className="space-y-1 leading-none">
-                            <FormLabel>Electrical Work</FormLabel>
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="plumbingWork"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                          <FormControl>
-                            <Checkbox
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                          <div className="space-y-1 leading-none">
-                            <FormLabel>Plumbing Work</FormLabel>
-                          </div>
-                        </FormItem>
-                      )}
-                    />
+
+                  <div className="space-y-3">
+                    <FormLabel className="form-label">Permit Requirements</FormLabel>
+                    <div className="grid grid-cols-1  gap-4">
+                      <FormField
+                        control={form.control}
+                        name="structuralChange"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                className="border-royalBlue"
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Structural Change</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="electricalWork"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                className="border-royalBlue"
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Electrical Work</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="plumbingWork"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                className="border-royalBlue"
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Plumbing Work</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                   </div>
+                  {/* Priority */}
+                  <FormField
+                    control={form.control}
+                    name="priority"
+                    render={({ field }) => (
+                      <FormItem className="form-group">
+                        <FormLabel className="form-label">Project Priority</FormLabel>
+                        <FormControl>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="flex flex-col space-y-1"
+                          >
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem className="border-royalBlue" value="cost" id="cost" />
+                              <Label htmlFor="cost">Cost - Minimize expenses</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem className="border-royalBlue" value="speed" id="speed" />
+                              <Label htmlFor="speed">Speed - Complete quickly</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem className="border-royalBlue" value="quality" id="quality" />
+                              <Label htmlFor="quality">Quality - Premium results</Label>
+                            </div>
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-
-                {/* Priority */}
-                <FormField
-                  control={form.control}
-                  name="priority"
-                  render={({ field }) => (
-                    <FormItem className="form-group">
-                      <FormLabel className="form-label">Project Priority</FormLabel>
-                      <FormControl>
-                        <RadioGroup
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                          className="flex flex-col space-y-1"
-                        >
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="cost" id="cost" />
-                            <Label htmlFor="cost">Cost - Minimize expenses</Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="speed" id="speed" />
-                            <Label htmlFor="speed">Speed - Complete quickly</Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="quality" id="quality" />
-                            <Label htmlFor="quality">Quality - Premium results</Label>
-                          </div>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
 
               {/* Labor Details */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Labor Details</h3>
+              <div className="space-y-4 mt-[30px]">
+                <h3 className="text-lg font-semibold text-darkGray dark:text-slate-100">Labor Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <FormField
                     control={form.control}
@@ -408,10 +416,10 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       <FormItem className="form-group">
                         <FormLabel className="form-label">Number of Workers</FormLabel>
                         <FormControl>
-                          <Input 
-                            {...field} 
-                            type="number" 
-                            className="form-input" 
+                          <Input
+                            {...field}
+                            type="number"
+                            className="form-input"
                             placeholder="2"
                             onChange={(e) => field.onChange(Number(e.target.value))}
                           />
@@ -428,10 +436,10 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       <FormItem className="form-group">
                         <FormLabel className="form-label">Labor Hours</FormLabel>
                         <FormControl>
-                          <Input 
-                            {...field} 
-                            type="number" 
-                            className="form-input" 
+                          <Input
+                            {...field}
+                            type="number"
+                            className="form-input"
                             placeholder="40"
                             onChange={(e) => field.onChange(Number(e.target.value))}
                           />
@@ -448,10 +456,10 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       <FormItem className="form-group">
                         <FormLabel className="form-label">Labor Rate ($/hour)</FormLabel>
                         <FormControl>
-                          <Input 
-                            {...field} 
-                            type="number" 
-                            className="form-input" 
+                          <Input
+                            {...field}
+                            type="number"
+                            className="form-input"
                             placeholder="35"
                             onChange={(e) => field.onChange(Number(e.target.value))}
                           />
@@ -465,7 +473,7 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
 
               {/* Equipment & Overhead */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Equipment & Overhead</h3>
+                <h3 className="text-lg font-semibold text-darkGray dark:text-slate-100">Equipment & Overhead</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -474,10 +482,10 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       <FormItem className="form-group">
                         <FormLabel className="form-label">Equipment Cost ($)</FormLabel>
                         <FormControl>
-                          <Input 
-                            {...field} 
-                            type="number" 
-                            className="form-input" 
+                          <Input
+                            {...field}
+                            type="number"
+                            className="form-input bg-[#FBFBFB]"
                             placeholder="0"
                             onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : 0)}
                           />
@@ -494,10 +502,10 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                       <FormItem className="form-group">
                         <FormLabel className="form-label">Overhead Cost ($)</FormLabel>
                         <FormControl>
-                          <Input 
-                            {...field} 
-                            type="number" 
-                            className="form-input" 
+                          <Input
+                            {...field}
+                            type="number"
+                            className="form-input"
                             placeholder="0"
                             onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : 0)}
                           />
@@ -536,14 +544,12 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
               {/* Advanced Inputs - Collapsible */}
               <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
                 <CollapsibleTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="flex items-center gap-2 w-full justify-between"
-                    type="button"
+                  <p
+                    className="flex items-center font-medium gap-2 w-full bg-transparent"
                   >
-                    <span>Advanced Options (For Pros)</span>
-                    {advancedOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                  </Button>
+                    <span className="text-base text-darkGray">Advanced Options (For Pros)</span>
+                    {!advancedOpen ? <ChevronDown className="w-4 h-4 text-darkGray" /> : <ChevronUp className="w-4 h-4 text-darkGray " />}
+                  </p>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-4 mt-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -564,9 +570,9 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                             </Tooltip>
                           </div>
                           <FormControl>
-                            <Textarea 
-                              {...field} 
-                              className="form-input min-h-[60px]" 
+                            <Input
+                              {...field}
+                              className="form-input"
                               placeholder="e.g., Home built 1960s, Asbestos possible, Knob-and-tube wiring"
                             />
                           </FormControl>
@@ -607,7 +613,7 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                           <FormLabel className="form-label">Client Type</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger className="form-input">
+                              <SelectTrigger className="form-input text-darkGray">
                                 <SelectValue placeholder="Select client type" />
                               </SelectTrigger>
                             </FormControl>
@@ -640,9 +646,9 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                             </Tooltip>
                           </div>
                           <FormControl>
-                            <Input 
-                              {...field} 
-                              className="form-input" 
+                            <Input
+                              {...field}
+                              className="form-input"
                               placeholder="e.g., Kohler plumbing fixtures, Home Depot cabinetry"
                             />
                           </FormControl>
@@ -654,9 +660,9 @@ export default function DetailedEstimatorForm({ onSubmit, isLoading }: DetailedE
                 </CollapsibleContent>
               </Collapsible>
 
-              <Button 
-                type="submit" 
-                className="btn-primary w-full"
+              <Button
+                type="submit"
+                className="w-full md:w-[307px] flex items-center h-full gap-2 bg-royalBlue mb-[43px] hover:bg-royalBlue duration-800 rounded-[14px] transition-all hover:opacity-90  px-9 py-[15px] ml-auto"
                 disabled={isLoading}
               >
                 {isLoading ? "Generating Estimate..." : "Generate Professional Estimate"}

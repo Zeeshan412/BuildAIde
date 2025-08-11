@@ -5,6 +5,9 @@ export default {
   content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        poppins: ['Poppins', 'sans-serif'],
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
@@ -19,6 +22,7 @@ export default {
         dimGray: "var(--dim-gray)",
         darkGray: "var(--dark-gray)",
         smokeWhite: "var(--white-smoke)",
+        ghostWhite: "var(--ghost-white)",
 
         card: {
           DEFAULT: "hsl(var(--card))",
@@ -91,6 +95,9 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
+    },
+    fontFamily: {
+      sans: ['Poppins', 'sans-serif'],
     },
   },
   plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],

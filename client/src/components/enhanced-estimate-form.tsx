@@ -82,7 +82,7 @@ export default function EnhancedEstimateForm() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Enhanced Project Estimate</h2>
+          <h2 className="text-2xl text-darkGray font-bold">Enhanced Project Estimate</h2>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -147,13 +147,13 @@ export default function EnhancedEstimateForm() {
   }
 
   return (
-    <Card className="w-full">
+    <Card className="w-full border border-lightGray rounded-[14px] p-6 shadow-sm mb-[51px]">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-blue-600" />
+        <CardTitle className="flex items-center gap-2 text-[20px] font-semibold" >
+          <Sparkles className="w-6 h-6 text-royalBlue" />
           AI Project Estimator
         </CardTitle>
-        <p className="text-gray-600 dark:text-gray-400">
+        <p className="text-dimGray dark:text-gray-400 mt-[7px]">
           Get a comprehensive cost breakdown with detailed labor hours, materials, permits, and more.
         </p>
       </CardHeader>
@@ -161,7 +161,7 @@ export default function EnhancedEstimateForm() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Project Description */}
           <div className="space-y-2">
-            <Label htmlFor="userInput" className="text-sm font-medium">
+            <Label htmlFor="userInput" className="text-sm font-medium text-darkGray">
               Project Description *
             </Label>
             <Textarea
@@ -169,7 +169,7 @@ export default function EnhancedEstimateForm() {
               placeholder="Describe your project in detail... e.g., 'I want to remodel a 350 sq ft kitchen with mid-level finishes, including new cabinets, countertops, flooring, and electrical work'"
               value={formData.userInput}
               onChange={(e) => handleInputChange('userInput', e.target.value)}
-              className="min-h-[100px]"
+              className="min-h-[146px] border border-[#E5E5E5] bg-ghostWhite"
               required
             />
           </div>
@@ -184,6 +184,7 @@ export default function EnhancedEstimateForm() {
                 id="area"
                 type="number"
                 placeholder="350"
+                className='bg-ghostWhite'
                 value={formData.area}
                 onChange={(e) => handleInputChange('area', e.target.value)}
               />
@@ -193,7 +194,8 @@ export default function EnhancedEstimateForm() {
               <Label htmlFor="materialQuality" className="text-sm font-medium">
                 Material Quality
               </Label>
-              <Select onValueChange={(value) => handleInputChange('materialQuality', value)}>
+              <Select
+                onValueChange={(value) => handleInputChange('materialQuality', value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select quality level" />
                 </SelectTrigger>
@@ -213,6 +215,7 @@ export default function EnhancedEstimateForm() {
               </Label>
               <Input
                 id="timeline"
+                className='bg-ghostWhite'
                 placeholder="e.g., 4-6 weeks, 32 hours, ASAP"
                 value={formData.timeline}
                 onChange={(e) => handleInputChange('timeline', e.target.value)}
@@ -225,6 +228,7 @@ export default function EnhancedEstimateForm() {
               </Label>
               <Input
                 id="zipCode"
+                className='bg-ghostWhite'
                 placeholder="20814"
                 value={formData.zipCode}
                 onChange={(e) => handleInputChange('zipCode', e.target.value)}
@@ -237,6 +241,7 @@ export default function EnhancedEstimateForm() {
               </Label>
               <Input
                 id="laborRate"
+                className='bg-ghostWhite'
                 type="number"
                 placeholder="25"
                 value={formData.laborRate}
@@ -247,7 +252,8 @@ export default function EnhancedEstimateForm() {
             {/* Project Urgency */}
             <div className="space-y-2">
               <Label htmlFor="projectUrgency">Project Urgency</Label>
-              <Select onValueChange={(value) => handleInputChange('projectUrgency', value)}>
+              <Select
+                onValueChange={(value) => handleInputChange('projectUrgency', value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select urgency level" />
                 </SelectTrigger>
@@ -293,19 +299,20 @@ export default function EnhancedEstimateForm() {
 
           {/* Project Requirements */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">Project Requirements</h3>
+            <h3 className="text-lg font-medium text-darkGray dark:text-gray-100">Project Requirements</h3>
 
             {/* Permits & Fees */}
             <div className="space-y-3">
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="needsPermits"
+                  className='border border-lightGray'
                   checked={formData.needsPermits}
                   onCheckedChange={(checked) =>
                     handleInputChange('needsPermits', checked === true)
                   }
                 />
-                <Label htmlFor="needsPermits" className="text-sm font-medium">
+                <Label htmlFor="needsPermits" className="text-sm text-dimGray">
                   This project requires permits or fees
                 </Label>
               </div>
@@ -319,6 +326,7 @@ export default function EnhancedEstimateForm() {
                   </Label>
                   <Input
                     id="permitTypes"
+                    className='bg-ghostWhite'
                     placeholder="e.g., Building permit, Electrical permit, Plumbing permit"
                     value={formData.permitTypes}
                     onChange={(e) => handleInputChange('permitTypes', e.target.value)}
@@ -332,12 +340,13 @@ export default function EnhancedEstimateForm() {
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="requiresInsurance"
+                  className='border border-lightGray'
                   checked={formData.requiresInsurance}
                   onCheckedChange={(checked) =>
                     handleInputChange('requiresInsurance', checked === true)
                   }
                 />
-                <Label htmlFor="requiresInsurance">
+                <Label htmlFor="requiresInsurance" className="text-sm text-dimGray">
                   This project requires an insurance certificate
                 </Label>
               </div>
@@ -348,12 +357,13 @@ export default function EnhancedEstimateForm() {
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="needsEquipment"
+                  className='border border-lightGray'
                   checked={formData.needsEquipment}
                   onCheckedChange={(checked) =>
                     handleInputChange('needsEquipment', checked === true)
                   }
                 />
-                <Label htmlFor="needsEquipment" className="text-sm font-medium">
+                <Label htmlFor="needsEquipment" className="text-sm text-dimGray">
                   This project requires special equipment or overhead costs
                 </Label>
               </div>
@@ -365,6 +375,7 @@ export default function EnhancedEstimateForm() {
                   </Label>
                   <Input
                     id="equipmentTypes"
+                    className='bg-ghostWhite'
                     placeholder="e.g., Scaffolding, Concrete mixer, Dumpster rental"
                     value={formData.equipmentTypes}
                     onChange={(e) => handleInputChange('equipmentTypes', e.target.value)}
@@ -378,7 +389,7 @@ export default function EnhancedEstimateForm() {
           <Button
             type="submit"
             disabled={isLoading || !formData.userInput.trim()}
-            className="w-full flex items-center gap-2"
+            className="w-full md:w-[307px] flex items-center  gap-2 bg-royalBlue mb-[43px] hover:bg-royalBlue duration-800 rounded-[14px] transition-all hover:opacity-90  px-9 py-[15px] ml-auto"
           >
             <Calculator className="w-4 h-4" />
             {isLoading ? 'Generating Enhanced Estimate...' : 'Generate Enhanced Estimate'}

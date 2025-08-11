@@ -7,7 +7,7 @@ const ToolCard = ({ tool }: any) => {
 
     return (
         <Link
-            href="/"
+            href={tool.link}
             className="bg-white rounded-[24px] p-6 shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-md"
         >            <div className="flex items-start justify-between mb-4">
                 <div className="w-16 h-16 bg-blue-50 rounded-lg flex items-center justify-center">
