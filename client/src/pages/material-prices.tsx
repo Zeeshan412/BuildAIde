@@ -86,13 +86,7 @@ export default function MaterialPrices() {
         variant: "destructive",
       });
     },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to generate material AI advice. Please try again.",
-        variant: "destructive",
-      });
-    }
+   
   });
 
   // Material search mutation

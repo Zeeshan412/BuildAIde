@@ -1,3 +1,4 @@
+import { MaterialPrice } from '@server/interfaces/data-refresh/dataRefresh.interface.js';
 import { MarketData } from '../../interfaces/market/market.interface.js';
 import { generateFreshMarketData } from '../../utils/generate-market-fresh-data.js';
 
