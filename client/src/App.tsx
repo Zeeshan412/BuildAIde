@@ -83,11 +83,13 @@ function Router() {
         </LayoutWithSidebar>
       )} />
 
+
       <Route path="/consumer-dashboard" component={() => (
         <LayoutWithSidebar>
           <ConsumerDashboardEnhanced />
         </LayoutWithSidebar>
       )} />
+
 
       {/* Professional Routes - With Sidebar Layout */}
       <Route path="/pro" component={() => (

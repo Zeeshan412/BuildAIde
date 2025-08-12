@@ -1,18 +1,8 @@
 import { MarketData } from '../../interfaces/market/market.interface.js';
 import { generateFreshMarketData } from '../../utils/generate-market-fresh-data.js';
 
-interface MaterialPrice {
-    id: string;
-    name: string;
-    category: string;
-    currentPrice: number;
-    previousPrice: number;
-    unit: string;
-    source: string;
-    lastUpdated: string;
-    trend: 'up' | 'down' | 'stable';
-    changePercent: number;
-}
+const REFRESH_INTERVAL_DAYS = Number(process.env.REFRESH_INTERVAL_DAYS);
+
 
 export async function getMarketData({ category }: { category: string }): Promise<MaterialPrice[]> {
     try {

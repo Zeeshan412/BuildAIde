@@ -24,6 +24,7 @@ import CategoryFilter from "@/components/category-filter";
 
 export default function MaterialPrices() {
 
+
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [searchQuery, setSearchQuery] = useState("");
@@ -76,6 +77,13 @@ export default function MaterialPrices() {
         open: true,
         material,
         response: data.advice
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to generate material AI advice. Please try again.",
+        variant: "destructive",
       });
     },
     onError: (error) => {
@@ -280,6 +288,7 @@ export default function MaterialPrices() {
           )}
         </TabsContent>
       </Tabs>
+
 
       <PriceAlert />
 

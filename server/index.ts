@@ -20,7 +20,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 // Static upload directory
-app.use("/uploads", express.static(uploadDir));
+// app.use("/uploads", express.static(uploadDir));
 
 app.use(demoModeMiddleware);
 

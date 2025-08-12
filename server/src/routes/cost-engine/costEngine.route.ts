@@ -6,13 +6,13 @@ const costEngineRoute = express.Router();
 
 costEngineRoute.post(
     '/estimate/basic',
-    upload.single('blueprintFile'),
+    // upload.single('blueprintFile'),
     baseEstimateHandler
 );
 
 costEngineRoute.post(
     '/estimates',
-    upload.single('blueprintFile'),
+    // upload.single('blueprintFile'),
     advanceEstimateHandler
 );
 

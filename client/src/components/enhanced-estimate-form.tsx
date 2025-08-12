@@ -14,6 +14,7 @@ import CostBreakdownChartEnhanced from './cost-breakdown-chart-enhanced';
 import AIRiskAssessmentEnhanced from './ai-risk-assessment-enhanced';
 import SimilarProjectsEnhanced from './similar-projects-enhanced';
 import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 export default function EnhancedEstimateForm() {
   const [formData, setFormData] = useState({
@@ -26,6 +27,11 @@ export default function EnhancedEstimateForm() {
     permitTypes: '',
     needsEquipment: false,
     equipmentTypes: '',
+    laborRate: '',
+    siteAccessDifficulty: '',
+    requiresInsurance: false,
+    buildingType: '',
+    projectUrgency: '',
     laborRate: '',
     siteAccessDifficulty: '',
     requiresInsurance: false,
