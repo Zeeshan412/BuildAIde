@@ -66,15 +66,7 @@
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
 
-  body {
-    @apply bg-background text-foreground ;
-  }
-}
 
 /* Custom Component Classes for Consistency */
 @layer components {

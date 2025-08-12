@@ -894,6 +894,7 @@ export const professionalTool = [
     {
         icon: FileText,
         title: "Bid Generator",
+        link:"/bid-generator",
         description: "Create professional bid proposals with AI-powered pricing and lead compliance features"
     },
     {

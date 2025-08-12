@@ -1,6 +1,6 @@
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertTriangle, Calendar, DollarSign, FileText, Minus, Plus, Settings, Upload, User } from 'lucide-react';
+import { AlertTriangle, Calendar, DollarSign, FileText, Minus, Plus, Settings, Trash2, Upload, User } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,24 +10,28 @@ import { Slider } from "@/components/ui/slider";
 import { Separator } from "@/components/ui/separator";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import DetailedScopeBreakdown from './detailed-scope-breakdown';
 
 const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateBid, handleInputChange, addLaborItem, updateLaborItem, updatePaymentMilestone, addPaymentMilestone, togglePermitRequirement, calculateTotalCost, toggleEquipmentRental, updateMaterialItem, removeMaterialItem, removeLaborItem, addMaterialItem }: any) => {
+
+    const cardClass = `rounded-[14px] border border-lightGray shadow shadow-lightGray`;
+    const cardTitle = `flex items-center gap-2 text-darkGray text-[20px]`;
     return (
-        <div className="space-y-6 w-full">
+        <div className="mx-5 px-6 pt-6 pb-[55px] mb-[55px] rounded-[14px] border-lightGray shadow-sm shadow-[#DEE8FD] space-y-6">
             {/* 🧾 Project Details & Context */}
-            <Card>
+            <Card className={cardClass}>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
+                    <CardTitle className={cardTitle}>
                         <FileText className="w-5 h-5" />
-                        🧾 Project Details & Context
+                        Project Details & Context
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label htmlFor="projectType">Project Type *</Label>
+                            <Label className='form-label' htmlFor="projectType">Project Type *</Label>
                             <Select value={formData.projectType} onValueChange={(value) => handleInputChange("projectType", value)}>
-                                <SelectTrigger>
+                                <SelectTrigger className='placeholder:text-[#696969]/50'>
                                     <SelectValue placeholder="Select project type" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -43,7 +47,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             </Select>
                         </div>
                         <div>
-                            <Label htmlFor="squareFootage">Square Footage</Label>
+                            <Label className='form-label' htmlFor="squareFootage">Square Footage</Label>
                             <Input
                                 id="squareFootage"
                                 type="number"
@@ -55,7 +59,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                     </div>
 
                     <div>
-                        <Label htmlFor="yearBuilt">Year Built</Label>
+                        <Label className='form-label' htmlFor="yearBuilt">Year Built</Label>
                         <Input
                             id="yearBuilt"
                             type="number"
@@ -66,165 +70,57 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                     </div>
 
                     <div>
-                        <Label htmlFor="currentCondition">Current Condition Assessment</Label>
+                        <Label className='form-label' htmlFor="currentCondition">Current Condition Assessment</Label>
                         <Textarea
                             id="currentCondition"
                             value={formData.currentCondition}
                             onChange={(e) => handleInputChange("currentCondition", e.target.value)}
                             placeholder="Describe the current state of the project area..."
                             rows={3}
+                            className='h-[146px] p-3 mt-1'
                         />
                     </div>
 
                     <div>
-                        <Label htmlFor="specialRequirements">Special Requirements or Constraints</Label>
+                        <Label className='form-label' htmlFor="specialRequirements">Special Requirements or Constraints</Label>
                         <Textarea
                             id="specialRequirements"
                             value={formData.specialRequirements}
                             onChange={(e) => handleInputChange("specialRequirements", e.target.value)}
                             placeholder="Any special requirements, constraints, or considerations..."
                             rows={3}
+                            className='h-[146px] p-3 mt-1'
+
                         />
                     </div>
                 </CardContent>
             </Card>
 
             {/* 📋 Detailed Scope Breakdown */}
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Settings className="w-5 h-5" />
-                        📋 Detailed Scope Breakdown
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    {/* Labor Items */}
-                    <div>
-                        <div className="flex items-center justify-between mb-3">
-                            <Label className="text-base font-medium">Labor Categories</Label>
-                            <Button type="button" variant="outline" size="sm" onClick={addLaborItem}>
-                                <Plus className="w-4 h-4 mr-1" />
-                                Add Labor
-                            </Button>
-                        </div>
-                        <div className="space-y-3">
-                            {formData.laborItems.map((item: any, index: any) => (
-                                <div key={index} className="grid grid-cols-4 gap-3 items-center">
-                                    <Input
-                                        placeholder="Labor category"
-                                        value={item.category}
-                                        onChange={(e) => updateLaborItem(index, "category", e.target.value)}
-                                    />
-                                    <Input
-                                        type="number"
-                                        placeholder="Hours"
-                                        value={item.hours}
-                                        onChange={(e) => updateLaborItem(index, "hours", parseInt(e.target.value) || 0)}
-                                    />
-                                    <Input
-                                        type="number"
-                                        placeholder="Rate/hr"
-                                        value={item.rate}
-                                        onChange={(e) => updateLaborItem(index, "rate", parseFloat(e.target.value) || 0)}
-                                    />
-                                    <Button type="button" variant="outline" size="sm" onClick={() => removeLaborItem(index)}>
-                                        <Minus className="w-4 h-4" />
-                                    </Button>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Material Items */}
-                    <div>
-                        <div className="flex items-center justify-between mb-3">
-                            <Label className="text-base font-medium">Material Items</Label>
-                            <Button type="button" variant="outline" size="sm" onClick={addMaterialItem}>
-                                <Plus className="w-4 h-4 mr-1" />
-                                Add Material
-                            </Button>
-                        </div>
-                        <div className="space-y-3">
-                            {formData.materialItems.map((item: any, index: any) => (
-                                <div key={index} className="grid grid-cols-5 gap-3 items-center">
-                                    <Input
-                                        placeholder="Material type"
-                                        value={item.type}
-                                        onChange={(e) => updateMaterialItem(index, "type", e.target.value)}
-                                    />
-                                    <Input
-                                        type="number"
-                                        placeholder="Qty"
-                                        value={item.quantity}
-                                        onChange={(e) => updateMaterialItem(index, "quantity", parseInt(e.target.value) || 0)}
-                                    />
-                                    <Input
-                                        placeholder="Specifications"
-                                        value={item.specs}
-                                        onChange={(e) => updateMaterialItem(index, "specs", e.target.value)}
-                                    />
-                                    <Input
-                                        type="number"
-                                        placeholder="Cost"
-                                        value={item.cost}
-                                        onChange={(e) => updateMaterialItem(index, "cost", parseFloat(e.target.value) || 0)}
-                                    />
-                                    <Button type="button" variant="outline" size="sm" onClick={() => removeMaterialItem(index)}>
-                                        <Minus className="w-4 h-4" />
-                                    </Button>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Equipment Rentals */}
-                    <div>
-                        <Label className="text-base font-medium">Equipment / Tool Rentals</Label>
-                        <div className="grid grid-cols-2 gap-3 mt-2">
-                            {["Excavator", "Dumpster", "Scaffolding", "Generator", "Air Compressor", "Lift/Crane"].map((equipment) => (
-                                <div key={equipment} className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id={equipment}
-                                        checked={formData.equipmentRentals.includes(equipment)}
-                                        onCheckedChange={() => toggleEquipmentRental(equipment)}
-                                    />
-                                    <Label htmlFor={equipment} className="text-sm">{equipment}</Label>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Permit Requirements */}
-                    <div>
-                        <Label className="text-base font-medium">Permit Requirements</Label>
-                        <div className="grid grid-cols-2 gap-3 mt-2">
-                            {["Building Permit", "Electrical Permit", "Plumbing Permit", "Mechanical Permit", "Demolition Permit", "Zoning Approval"].map((permit) => (
-                                <div key={permit} className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id={permit}
-                                        checked={formData.permitRequirements.includes(permit)}
-                                        onCheckedChange={() => togglePermitRequirement(permit)}
-                                    />
-                                    <Label htmlFor={permit} className="text-sm">{permit}</Label>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
+            <DetailedScopeBreakdown
+                formData={formData}
+                updateMaterialItem={updateMaterialItem}
+                removeMaterialItem={removeMaterialItem}
+                toggleEquipmentRental={toggleEquipmentRental}
+                togglePermitRequirement={togglePermitRequirement}
+                addMaterialItem={addMaterialItem}
+                removeLaborItem={removeLaborItem}
+                updateLaborItem={updateLaborItem}
+                addLaborItem={addLaborItem}
+            />
 
             {/* 💲 Enhanced Cost Structure */}
-            <Card>
+            <Card className={cardClass}>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <DollarSign className="w-5 h-5" />
-                        💲 Enhanced Cost Structure
+                    <CardTitle className={cardTitle}>
+                        <DollarSign className="w-6 h-6 text-royalBlue" />
+                        Enhanced Cost Structure
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label htmlFor="materialMarkup">Material Markup (%)</Label>
+                            <Label className='form-label' htmlFor="materialMarkup">Material Markup (%)</Label>
                             <Input
                                 id="materialMarkup"
                                 type="number"
@@ -234,7 +130,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             />
                         </div>
                         <div>
-                            <Label htmlFor="equipmentCost">Equipment Rental Cost ($)</Label>
+                            <Label className='form-label' htmlFor="equipmentCost">Equipment Rental Cost ($)</Label>
                             <Input
                                 id="equipmentCost"
                                 type="number"
@@ -247,7 +143,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label htmlFor="permitFees">Permit & Inspection Fees ($)</Label>
+                            <Label className='form-label' htmlFor="permitFees">Permit & Inspection Fees ($)</Label>
                             <Input
                                 id="permitFees"
                                 type="number"
@@ -257,7 +153,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             />
                         </div>
                         <div>
-                            <Label htmlFor="overheadPercentage">Overhead Percentage (%)</Label>
+                            <Label className='form-label' htmlFor="overheadPercentage">Overhead Percentage (%)</Label>
                             <Input
                                 id="overheadPercentage"
                                 type="number"
@@ -269,7 +165,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                     </div>
 
                     <div>
-                        <Label htmlFor="profitMargin">Profit Margin (%)</Label>
+                        <Label className='form-label' htmlFor="profitMargin">Profit Margin (%)</Label>
                         <Input
                             id="profitMargin"
                             type="number"
@@ -279,26 +175,24 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                         />
                     </div>
 
-                    <div className="p-4 bg-gray-50 rounded-lg">
-                        <div className="text-lg font-semibold">
-                            Calculated Total: ${calculateTotalCost().toLocaleString()}
-                        </div>
+                    <div className="text-lg font-semibold text-darkGray mt-[30px]">
+                        Calculated Total: ${calculateTotalCost().toLocaleString()}
                     </div>
                 </CardContent>
             </Card>
 
             {/* ⚠️ Risk & Complexity Factors */}
-            <Card>
+            <Card className={cardClass}>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <AlertTriangle className="w-5 h-5" />
-                        ⚠️ Risk & Complexity Factors
+                    <CardTitle className={cardTitle}>
+                        <AlertTriangle className="w-6 h-6 text-royalBlue" />
+                        Risk & Complexity Factors
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label htmlFor="siteAccess">Site Access Difficulty</Label>
+                            <Label className='form-label' htmlFor="siteAccess">Site Access Difficulty</Label>
                             <Select value={formData.siteAccess} onValueChange={(value) => handleInputChange("siteAccess", value)}>
                                 <SelectTrigger>
                                     <SelectValue />
@@ -311,7 +205,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             </Select>
                         </div>
                         <div>
-                            <Label htmlFor="weatherRisk">Weather/Seasonal Risk</Label>
+                            <Label className='form-label' htmlFor="weatherRisk">Weather/Seasonal Risk</Label>
                             <Select value={formData.weatherRisk} onValueChange={(value) => handleInputChange("weatherRisk", value)}>
                                 <SelectTrigger>
                                     <SelectValue />
@@ -326,7 +220,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                     </div>
 
                     <div>
-                        <Label htmlFor="structuralComplexity">Structural Complexity (1-5)</Label>
+                        <Label className='form-label' htmlFor="structuralComplexity">Structural Complexity (1-5)</Label>
                         <Slider
                             value={[formData.structuralComplexity]}
                             onValueChange={(value) => handleInputChange("structuralComplexity", value[0])}
@@ -341,41 +235,43 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                     </div>
 
                     <div>
-                        <Label htmlFor="timelineConstraints">Timeline Constraints</Label>
+                        <Label className='form-label' htmlFor="timelineConstraints">Timeline Constraints</Label>
                         <Textarea
                             id="timelineConstraints"
                             value={formData.timelineConstraints}
                             onChange={(e) => handleInputChange("timelineConstraints", e.target.value)}
                             placeholder="Any deadline pressures or scheduling constraints..."
                             rows={2}
+                            className='h-[140px]'
                         />
                     </div>
 
                     <div>
-                        <Label htmlFor="specialSkills">Special Skill Requirements</Label>
+                        <Label className='form-label' htmlFor="specialSkills">Special Skill Requirements</Label>
                         <Textarea
                             id="specialSkills"
                             value={formData.specialSkills}
                             onChange={(e) => handleInputChange("specialSkills", e.target.value)}
                             placeholder="Any specialized skills or certifications required..."
                             rows={2}
+                            className='h-[140px]'
                         />
                     </div>
                 </CardContent>
             </Card>
 
             {/* 👤 Client & Business Details */}
-            <Card>
+            <Card className={cardClass}>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <User className="w-5 h-5" />
-                        👤 Client & Business Details
+                    <CardTitle className={cardTitle}>
+                        <User className="w-6 h-6 text-royalBlue" />
+                        Client & Business Details
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="grid grid-cols-3 gap-4">
                         <div>
-                            <Label htmlFor="clientName">Client Name *</Label>
+                            <Label className='form-label' htmlFor="clientName">Client Name *</Label>
                             <Input
                                 id="clientName"
                                 value={formData.clientName}
@@ -384,7 +280,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             />
                         </div>
                         <div>
-                            <Label htmlFor="clientEmail">Client Email</Label>
+                            <Label className='form-label' htmlFor="clientEmail">Client Email</Label>
                             <Input
                                 id="clientEmail"
                                 type="email"
@@ -394,7 +290,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             />
                         </div>
                         <div>
-                            <Label htmlFor="clientPhone">Client Phone</Label>
+                            <Label className='form-label' htmlFor="clientPhone">Client Phone</Label>
                             <Input
                                 id="clientPhone"
                                 value={formData.clientPhone}
@@ -405,7 +301,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                     </div>
 
                     <div>
-                        <Label htmlFor="projectAddress">Project Address *</Label>
+                        <Label className='form-label' htmlFor="projectAddress">Project Address *</Label>
                         <Input
                             id="projectAddress"
                             value={formData.projectAddress}
@@ -418,7 +314,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
 
                     <div className="grid grid-cols-3 gap-4">
                         <div>
-                            <Label htmlFor="companyName">Company Name</Label>
+                            <Label className='form-label' htmlFor="companyName">Company Name</Label>
                             <Input
                                 id="companyName"
                                 value={formData.companyName}
@@ -427,7 +323,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             />
                         </div>
                         <div>
-                            <Label htmlFor="companyPhone">Company Phone</Label>
+                            <Label className='form-label' htmlFor="companyPhone">Company Phone</Label>
                             <Input
                                 id="companyPhone"
                                 value={formData.companyPhone}
@@ -436,7 +332,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             />
                         </div>
                         <div>
-                            <Label htmlFor="companyEmail">Company Email</Label>
+                            <Label className='form-label' htmlFor="companyEmail">Company Email</Label>
                             <Input
                                 id="companyEmail"
                                 type="email"
@@ -449,7 +345,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label htmlFor="licenseInfo">License Information</Label>
+                            <Label className='form-label' htmlFor="licenseInfo">License Information</Label>
                             <Input
                                 id="licenseInfo"
                                 value={formData.licenseInfo}
@@ -458,7 +354,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                             />
                         </div>
                         <div>
-                            <Label htmlFor="insuranceInfo">Insurance Information</Label>
+                            <Label className='form-label' htmlFor="insuranceInfo">Insurance Information</Label>
                             <Input
                                 id="insuranceInfo"
                                 value={formData.insuranceInfo}
@@ -469,30 +365,31 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                     </div>
 
                     <div>
-                        <Label htmlFor="warrantyTerms">Warranty Terms</Label>
+                        <Label className='form-label' htmlFor="warrantyTerms">Warranty Terms</Label>
                         <Textarea
                             id="warrantyTerms"
                             value={formData.warrantyTerms}
                             onChange={(e) => handleInputChange("warrantyTerms", e.target.value)}
                             placeholder="1-year warranty on workmanship, manufacturer warranty on materials..."
                             rows={2}
+                            className='h-[140px]'
                         />
                     </div>
                 </CardContent>
             </Card>
 
             {/* 💳 Enhanced Payment Terms */}
-            <Card>
+            <Card className={cardClass}>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Calendar className="w-5 h-5" />
-                        💳 Enhanced Payment Terms
+                    <CardTitle className={cardTitle}>
+                        <Calendar className="w-6 h-6 text-royalBlue" />
+                        Enhanced Payment Terms
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <Label className="text-base font-medium">Payment Milestones</Label>
+                            <Label className="text-base font-medium text-darkGray">Payment Milestones</Label>
                             <Button type="button" variant="outline" size="sm" onClick={addPaymentMilestone}>
                                 <Plus className="w-4 h-4 mr-1" />
                                 Add Milestone
@@ -500,7 +397,7 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                         </div>
                         <div className="space-y-3">
                             {formData.paymentMilestones.map((milestone: any, index: any) => (
-                                <div key={index} className="grid grid-cols-4 gap-3 items-center">
+                                <div key={index} className="grid md:grid-cols-[repeat(2,1fr)_auto]  gap-3 items-center">
                                     <Input
                                         placeholder="Description"
                                         value={milestone.description}
@@ -512,108 +409,130 @@ const AdvanceForm = ({ formData, removePaymentMilestone, isGenerating, generateB
                                         value={milestone.percentage}
                                         onChange={(e) => updatePaymentMilestone(index, "percentage", parseInt(e.target.value) || 0)}
                                     />
-                                    <div className="text-sm text-gray-500">
+                                    {/* <div className="text-sm text-gray-500">
                                         ${((milestone.percentage / 100) * calculateTotalCost()).toLocaleString()}
+                                    </div> */}
+
+                                    <div className="flex gap-2">
+
+                                        <Button
+                                            className="bg-[#FF0000]/20 px-[18px] py-[10px] h-[44px]"
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => removePaymentMilestone(index)}
+                                        >
+                                            <Trash2 className="w-4 h-4 text-[#FF0000]" />
+                                        </Button>
                                     </div>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => removePaymentMilestone(index)}>
-                                        <Minus className="w-4 h-4" />
-                                    </Button>
+
                                 </div>
                             ))}
                         </div>
                     </div>
 
                     <div>
-                        <Label htmlFor="changeOrderTerms">Change Order Terms</Label>
+                        <Label className='form-label' htmlFor="changeOrderTerms">Change Order Terms</Label>
                         <Textarea
                             id="changeOrderTerms"
                             value={formData.changeOrderTerms}
                             onChange={(e) => handleInputChange("changeOrderTerms", e.target.value)}
                             placeholder="Change orders must be approved in writing prior to work..."
                             rows={2}
+                            className='h-[140px]'
                         />
                     </div>
 
                     <div>
-                        <Label htmlFor="materialAllowances">Material Allowances / Finish Selections</Label>
+                        <Label className='form-label' htmlFor="materialAllowances">Material Allowances / Finish Selections</Label>
                         <Textarea
                             id="materialAllowances"
                             value={formData.materialAllowances}
                             onChange={(e) => handleInputChange("materialAllowances", e.target.value)}
                             placeholder="Flooring allowance: $8/sq ft, Cabinet allowance: $15,000..."
                             rows={2}
+                            className='h-[140px]'
+
                         />
                     </div>
 
                     <div>
-                        <Label htmlFor="cleanupPolicy">Cleanup/Disposal Policy</Label>
+                        <Label className='form-label' htmlFor="cleanupPolicy">Cleanup/Disposal Policy</Label>
                         <Textarea
                             id="cleanupPolicy"
                             value={formData.cleanupPolicy}
                             onChange={(e) => handleInputChange("cleanupPolicy", e.target.value)}
                             placeholder="Daily cleanup included, final deep clean upon completion..."
                             rows={2}
+                            className='h-[140px]'
+
                         />
                     </div>
                 </CardContent>
             </Card>
 
             {/* 🖼 Professional Presentation */}
-            <Card>
+            <Card className={cardClass}>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Upload className="w-5 h-5" />
-                        🖼 Professional Presentation
+                    <CardTitle className={cardTitle}>
+                        <Upload className="w-6 h-6 text-royalBlue" />
+                        Professional Presentation
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div>
-                        <Label htmlFor="customTerms">Custom Terms & Conditions</Label>
+                        <Label className='form-label' htmlFor="customTerms">Custom Terms & Conditions</Label>
                         <Textarea
                             id="customTerms"
                             value={formData.customTerms}
                             onChange={(e) => handleInputChange("customTerms", e.target.value)}
                             placeholder="Additional terms and conditions specific to this project..."
                             rows={3}
+                            className='h-[140px]'
+
                         />
                     </div>
 
                     <div>
-                        <Label htmlFor="projectReferences">Past Project References</Label>
+                        <Label className='form-label' htmlFor="projectReferences">Past Project References</Label>
                         <Textarea
                             id="projectReferences"
                             value={formData.projectReferences}
                             onChange={(e) => handleInputChange("projectReferences", e.target.value)}
                             placeholder="Similar project references or portfolio highlights..."
                             rows={3}
+                            className='h-[140px]'
+
                         />
                     </div>
 
                     <div>
-                        <Label htmlFor="certifications">Certifications / Licenses</Label>
+                        <Label className='form-label' htmlFor="certifications">Certifications / Licenses</Label>
                         <Textarea
                             id="certifications"
                             value={formData.certifications}
                             onChange={(e) => handleInputChange("certifications", e.target.value)}
                             placeholder="Professional certifications, trade licenses, awards..."
                             rows={2}
+                            className='h-[140px]'
+
                         />
                     </div>
                 </CardContent>
             </Card>
 
-            <Card>
+            <Card className={`${cardClass} mb-[57px]`}>
                 <CardContent className="pt-6">
                     <Button
                         onClick={generateBid}
                         disabled={isGenerating}
-                        className="w-full h-12 text-lg"
+                        className="w-full md:w-fit rounded-[14px] flex ml-auto h-12 px-8 text-lg bg-royalBlue hover:bg-royalBlue hover:opacity-90"
                     >
                         {isGenerating ? "Generating Professional Bid..." : "Generate Advanced Professional Bid"}
                     </Button>
                 </CardContent>
             </Card>
-        </div>
+        </div >
     )
 }
 
