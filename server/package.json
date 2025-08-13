@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "cross-env NODE_ENV=development tsx watch ./index.ts",
     "db:push": "drizzle-kit push",
-    "build":"tsx",
+    "build": "tsx",
     "seed:categories": "tsx src/seeders/material-categories.ts"
   },
   "author": "",
@@ -15,6 +15,8 @@
   "description": "",
   "dependencies": {
     "@neondatabase/serverless": "^1.0.1",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.2",
     "cheerio": "^1.1.0",
     "connect-pg-simple": "^10.0.0",
     "cors": "^2.8.5",
@@ -25,6 +27,7 @@
     "drizzle-zod": "^0.8.2",
     "express": "^5.1.0",
     "express-session": "^1.18.1",
+    "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.1",
     "node-fetch": "^3.3.2",
     "nodemon": "^3.1.10",
@@ -36,8 +39,10 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/connect-pg-simple": "^7.0.3",
     "@types/cors": "^2.8.19",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.0.0"
   }
 }

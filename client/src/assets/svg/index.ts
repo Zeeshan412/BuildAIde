@@ -22,18 +22,30 @@ import vector from './Vector.svg';
 import whiteLogo from './white-logo.svg';
 
 
-
-
+import trackerlogo from './trackerlogo.svg'
+import dashboard from './dashboard.svg'
 import architect from './architect.svg';
 import cal from './cal.svg';
 import headphone from './headphone.svg';
 import magni from './magni.svg';
+
+import calculator from './calculator.svg'
+import bid from './bid.svg'
+import material from './material.svg'
+import rightmenu from './rightmenu.svg'
+
 import ai from './ai.svg';
 import estimator from './estimator.svg';
 import calculator_white from './calculate-white.svg';
 import sparkle_gray from './sparkle-gray.svg';
 
 export {
+    rightmenu,
+    dashboard,
+    material,
+    bid,
+    calculator,
+    trackerlogo,
     email,
     phone,
     facebook,

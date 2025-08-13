@@ -15,6 +15,7 @@ import { contractorRoute } from './contractor/contractor.route.js';
 import { feedbackRoute } from './feedback/feedback.route.js';
 import materialRoutes from './material/material.route.js';
 import { testRoute } from './test/test.route.js';
+import authRoutes from './auth/auth.routes.js';
 
 const router = express.Router();
 
@@ -66,9 +67,9 @@ const defaultRouter = [
         path: '/',
         route: materialRoutes
     }, {
-        path: '/',
-        route: testRoute
-    }
+        path: '/auth',
+        route: authRoutes
+    }, 
 ];
 
 
