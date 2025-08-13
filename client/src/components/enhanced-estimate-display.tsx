@@ -53,9 +53,9 @@ export default function EnhancedEstimateDisplay({ estimate, projectDetails }: En
   return (
     <div className="space-y-6">
       {/* Project Summary Header */}
-      <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
+      <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950 dark:royalBlue">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-blue-800 dark:text-blue-200">
+          <CardTitle className="flex items-center gap-2 text-royalBlue dark:text-blue-200">
             <FileText className="w-5 h-5" />
             Enhanced Project Estimate
           </CardTitle>
@@ -69,7 +69,7 @@ export default function EnhancedEstimateDisplay({ estimate, projectDetails }: En
               <div className="text-sm text-gray-600 dark:text-gray-400">Total Estimate</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-semibold text-blue-600 dark:text-blue-400">
+              <div className="text-xl font-semibold text-royalBlue dark:text-blue-400">
                 {totalLaborHours}h
               </div>
               <div className="text-sm text-gray-600 dark:text-gray-400">Labor Hour Rate</div>
@@ -90,115 +90,119 @@ export default function EnhancedEstimateDisplay({ estimate, projectDetails }: En
         </CardContent>
       </Card>
 
-      {/* Materials Breakdown */}
-      {estimate.Materials && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Wrench className="w-5 h-5 text-orange-600" />
-              Materials ({formatCurrency(materialsTotal)})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {Object.entries(estimate.Materials).length === 0 ? (
-                <div className="col-span-2 text-center py-4 text-gray-500">
-                  {formatCurrency(0)} - No materials specified
-                </div>
-              ) : (
-                Object.entries(estimate.Materials).map(([item, cost]) => (
-                  <div key={item} className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                    <span className="font-medium">{item}</span>
-                    <Badge variant="secondary">{formatCurrency(typeof cost === 'number' ? cost : 0)}</Badge>
+      <div className='grid grid-cols-1 md:grid-cols-2 gap-x-5'>
+        {/* Materials Breakdown */}
+        {estimate.Materials && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-darkGray">
+                <Wrench className="w-5 h-5 text-orange-600" />
+                Materials ({formatCurrency(materialsTotal)})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 gap-4">
+                {Object.entries(estimate.Materials).length === 0 ? (
+                  <div className="col-span-2 text-center py-4 text-gray-500">
+                    {formatCurrency(0)} - No materials specified
                   </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+                ) : (
+                  Object.entries(estimate.Materials).map(([item, cost]) => (
+                    <div key={item} className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <span className="font-medium">{item}</span>
+                      <Badge variant="secondary">{formatCurrency(typeof cost === 'number' ? cost : 0)}</Badge>
+                    </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
-      {/* Labor Breakdown */}
-      {estimate.Labor && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-blue-600" />
-              Labor ({formatCurrency(laborTotal)})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {Object.entries(estimate.Labor).map(([task, details]) => {
-                if (typeof details === 'object' && details.hours > 0) {
-                  return (
-                    <div key={task} className="flex justify-between items-center p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
-                      <div>
-                        <span className="font-medium">{task}</span>
-                        <div className="text-sm text-gray-600 dark:text-gray-400">
-                          {details.hours} hours @ ${(details.cost / details.hours).toFixed(0)}/hr
+        {/* Labor Breakdown */}
+        {estimate.Labor && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-darkGray">
+                <Clock className="w-5 h-5 text-royalBlue" />
+                Labor ({formatCurrency(laborTotal)})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {Object.entries(estimate.Labor).map(([task, details]) => {
+                  if (typeof details === 'object' && details.hours > 0) {
+                    return (
+                      <div key={task} className="flex justify-between items-center p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
+                        <div>
+                          <span className="font-medium">{task}</span>
+                          <div className="text-sm text-gray-600 dark:text-gray-400">
+                            {details.hours} hours @ ${(details.cost / details.hours).toFixed(0)}/hr
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <Badge variant="outline">{formatCurrency(details.cost)}</Badge>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <Badge variant="outline">{formatCurrency(details.cost)}</Badge>
-                      </div>
+                    );
+                  }
+                  return null;
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
+        {/* Permits & Fees */}
+        {estimate["Permits & Fees"] && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-green-600" />
+                Permits & Fees ({formatCurrency(permitsTotal)})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.entries(estimate["Permits & Fees"]).map(([permit, cost]) => (
+                  cost > 0 && (
+                    <div key={permit} className="flex justify-between items-center p-3 bg-green-50 dark:bg-green-950 rounded-lg">
+                      <span className="font-medium">{permit}</span>
+                      <Badge variant="secondary">{formatCurrency(cost)}</Badge>
                     </div>
-                  );
-                }
-                return null;
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+                  )
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
-      {/* Permits & Fees */}
-      {estimate["Permits & Fees"] && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-green-600" />
-              Permits & Fees ({formatCurrency(permitsTotal)})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {Object.entries(estimate["Permits & Fees"]).map(([permit, cost]) => (
-                cost > 0 && (
-                  <div key={permit} className="flex justify-between items-center p-3 bg-green-50 dark:bg-green-950 rounded-lg">
-                    <span className="font-medium">{permit}</span>
-                    <Badge variant="secondary">{formatCurrency(cost)}</Badge>
-                  </div>
-                )
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Equipment & Overhead */}
-      {estimate["Equipment & Overhead"] && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Wrench className="w-5 h-5 text-purple-600" />
-              Equipment & Overhead ({formatCurrency(equipmentTotal)})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {Object.entries(estimate["Equipment & Overhead"]).map(([item, cost]) => (
-                cost > 0 && (
-                  <div key={item} className="flex justify-between items-center p-3 bg-purple-50 dark:bg-purple-950 rounded-lg">
-                    <span className="font-medium">{item}</span>
-                    <Badge variant="secondary">{formatCurrency(cost)}</Badge>
-                  </div>
-                )
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+        {/* Equipment & Overhead */}
+        {estimate["Equipment & Overhead"] && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Wrench className="w-5 h-5 text-purple-600" />
+                Equipment & Overhead ({formatCurrency(equipmentTotal)})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.entries(estimate["Equipment & Overhead"]).map(([item, cost]) => (
+                  cost > 0 && (
+                    <div key={item} className="flex justify-between items-center p-3 bg-purple-50 dark:bg-purple-950 rounded-lg">
+                      <span className="font-medium">{item}</span>
+                      <Badge variant="secondary">{formatCurrency(cost)}</Badge>
+                    </div>
+                  )
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
 
       {/* Profit & Contingency */}
       {estimate["Profit & Contingency"] && (

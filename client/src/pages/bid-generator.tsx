@@ -8,6 +8,7 @@ import { BidData2, BidFormData, LaborItem, MaterialItem, PaymentMilestone } from
 import BasicForm from "@/components/bid-generator/basic-form";
 import AdvanceForm from "@/components/bid-generator/advance-form";
 import ResultSection from "@/components/bid-generator/result-section";
+import ModeToggle from "@/components/bid-generator/mode-toggle";
 
 
 export default function BidGenerator() {
@@ -264,33 +265,23 @@ export default function BidGenerator() {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="bg-white">
+
+
       {/* Header */}
-      <div className="text-center mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-3 px-2">📋 Professional Bid Generator</h1>
-        <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto px-4">
+      <div className="space-y-1 pt-[28px] pl-[30px]">
+        <h1 className="text-xl md:text-2xl font-semibold text-darkGray">Professional Bid Generator</h1>
+        <p className="text-base text-dimGray">
           Create comprehensive, professional bid proposals with detailed cost breakdowns and AI-powered insights.
         </p>
       </div>
 
       {/* Mode Toggle */}
-      <div className="flex items-center justify-center mb-6">
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2">
-            <Label htmlFor="advanced-mode">Advanced Mode</Label>
-            <Switch
-              id="advanced-mode"
-              checked={isAdvancedMode}
-              onCheckedChange={setIsAdvancedMode}
-            />
-          </div>
-          <Badge variant={isAdvancedMode ? "default" : "secondary"}>
-            {isAdvancedMode ? "Professional" : "Basic"}
-          </Badge>
-        </div>
+      <div className="flex justify-center">
+        <ModeToggle value={isAdvancedMode} setIsAdvancedMode={setIsAdvancedMode} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="gap-6">
         {!isAdvancedMode ? (
           // Basic Mode Form
           <BasicForm
@@ -321,7 +312,7 @@ export default function BidGenerator() {
         )}
 
         {/* Results Section */}
-        <ResultSection bidData={bidData} />
+        {/* <ResultSection bidData={bidData} /> */}
       </div>
     </div>
   );

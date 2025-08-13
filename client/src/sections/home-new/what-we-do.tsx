@@ -16,7 +16,7 @@ const WhatWeDo = () => {
                 </p>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 mt-[30px]">
+            <div className=" px-4 mt-[30px]">
                 <Tabs defaultValue="professional" className="w-full">
                     <TabsList className="grid w-full p-2 h-[72px] bg-[#F3F4F6] max-w-md mx-auto grid-cols-2 mb-12">
                         <TabsTrigger value="professional" className="text-base h-full font-medium flex rounded-lg items-center gap-2 data-[state=active]:text-royalBlue">

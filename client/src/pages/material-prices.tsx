@@ -24,6 +24,7 @@ import CategoryFilter from "@/components/category-filter";
 
 export default function MaterialPrices() {
 
+
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [searchQuery, setSearchQuery] = useState("");
@@ -84,7 +85,8 @@ export default function MaterialPrices() {
         description: error.message || "Failed to generate material AI advice. Please try again.",
         variant: "destructive",
       });
-    }
+    },
+   
   });
 
   // Material search mutation
@@ -280,6 +282,7 @@ export default function MaterialPrices() {
           )}
         </TabsContent>
       </Tabs>
+
 
       <PriceAlert />
 

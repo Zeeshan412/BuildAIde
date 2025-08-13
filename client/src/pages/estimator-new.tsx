@@ -1,45 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import DetailedEstimatorForm from "@/components/detailed-estimator-form";
-import CostBreakdownChart from "@/components/cost-breakdown-chart";
-import ExportFunctionality from "@/components/export-functionality";
 import EmailDraftModal from "@/components/email-draft-modal";
-import SpenceBotChat, { SpenceBotFloatingButton } from "@/components/spencebot-chat";
-import AIVisualPreview from "@/components/ai-visual-preview";
-import HiddenCostInsights from "@/components/hidden-cost-insights";
-import PersonalizedClientAssistant from "@/components/personalized-client-assistant";
-import AIClientEmailGenerator from "@/components/ai-client-email-generator";
-import InteractiveCostBreakdown from "@/components/interactive-cost-breakdown";
 
-import EnhancedBidPreview from "@/components/enhanced-bid-preview";
 import DetailedCostBreakdown from "@/components/detailed-cost-breakdown";
-import EnhancedEstimateDisplay from "@/components/enhanced-estimate-display";
 import EnhancedEstimateForm from "@/components/enhanced-estimate-form";
-import ProfessionalEstimatorResults from "@/components/professional-estimator-results";
 import InteractiveCostBreakdownChart from "@/components/interactive-cost-breakdown-chart";
 import {
   InteractiveCostBreakdownAssistant,
   AIPoweredRiskAssessment,
   PastProjectsComparison as AIPastProjectsComparison,
   ProfessionalBidPreview as AIProfessionalBidPreview,
-  ExportAndShare,
   ClientFeedback as AIClientFeedback
 } from "@/components/ai-sections";
-import { MessageCircle, ArrowLeft, Download, Mail, MessageSquare, Calculator } from "lucide-react";
 import ConversationalEstimator from "@/components/estimator/conversational-estimator";
 import ContinueConversation from "@/components/estimator/continue-conversation";
 import EstimatorAssistant from "@/components/estimator/estimator-assistant-ai";
 import BidPreview from "@/components/estimator/bid-preview";
 import ShareFuctionality from "@/components/estimator/share-functionality";
 import ClientFeedback from "@/components/estimator/client-feedback";
+import EstimatorTabs from "@/sections/estimators/estimator-mode-tabs";
 
 export default function Estimator() {
-  const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [finalEstimate, setFinalEstimate] = useState<any>(null);
@@ -47,7 +31,7 @@ export default function Estimator() {
   // Debug logging for finalEstimate state
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [lastCreatedEstimate, setLastCreatedEstimate] = useState<any>(null);
-  const [spenceBotOpen, setSpenceBotOpen] = useState(false);
+  const [estimatorMode, setEstimatorMode] = useState('project_estimator')
 
   const createEstimateMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -97,7 +81,6 @@ export default function Estimator() {
       id: Date.now().toString() // Add unique ID
     };
 
-    console.log("Setting finalEstimate to:", estimateData); // Debug log
     setFinalEstimate(estimateData);
     setLastCreatedEstimate(estimateData);
 
@@ -115,25 +98,36 @@ export default function Estimator() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen p-4">
+      <div className="">
+
         {/* Header */}
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-3 px-2">🧮 Professional Project Estimator</h1>
-          <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto px-4">
+        <div className="">
+          <h1 className="text-base md:text-lg lg:text-2xl font-semibold text-darkGray">Professional Project Estimator</h1>
+          <p className="md:text-base text-dimGray mt-[5px]">
             Generate detailed project estimates with AI-powered cost analysis, comprehensive breakdowns, and intelligent recommendations.
           </p>
         </div>
 
+        <EstimatorTabs setEstimatorMode={setEstimatorMode} estimatorMode={estimatorMode} />
+
         {!finalEstimate ? (
           <div className="space-y-6">
-            {/* Enhanced AI Estimator */}
-            <EnhancedEstimateForm />
 
-            <DetailedEstimatorForm
-              onSubmit={onSubmit}
-              isLoading={createEstimateMutation.isPending}
-            />
+            {
+
+              estimatorMode === "project_estimator" ? (
+                < EnhancedEstimateForm />
+              ) : (
+                <DetailedEstimatorForm
+                  onSubmit={onSubmit}
+                  isLoading={createEstimateMutation.isPending}
+                />
+              )
+            }
+
+
+
           </div>
         ) : (
           <div className="space-y-6">

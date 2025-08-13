@@ -9,37 +9,38 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const BasicForm = ({ formData, handleInputChange, generateBid, isGenerating }: any) => {
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+        <Card className='mx-5 px-6 pt-6 mb-[55px] rounded-[14px] border-lightGray shadow-sm shadow-[#DEE8FD]'>
+            <CardHeader className='mb-[30px]'>
+                <CardTitle className="flex items-center gap-2 text-darkGray text-[20px]">
                     <FileText className="h-5 w-5" />
                     Basic Bid Information
                 </CardTitle>
+                <p className='text-base text-dimGray'>Get a comprehensive cost breakdown with detailed labor hours, materials, permits, and more.</p>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <Label htmlFor="clientName">Client Name *</Label>
+                        <Label className='form-label' htmlFor="clientName">Client Name *</Label>
                         <Input
                             id="clientName"
                             value={formData.clientName}
                             onChange={(e) => handleInputChange("clientName", e.target.value)}
-                            placeholder="John Doe"
+                            placeholder="Enter name"
                         />
                     </div>
                     <div>
-                        <Label htmlFor="projectTitle">Project Title *</Label>
+                        <Label className='form-label' htmlFor="projectTitle">Project Title *</Label>
                         <Input
                             id="projectTitle"
                             value={formData.projectTitle}
                             onChange={(e) => handleInputChange("projectTitle", e.target.value)}
-                            placeholder="Full Kitchen Remodel"
+                            placeholder="Enter Title"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <Label htmlFor="location">Location *</Label>
+                    <Label className='form-label' htmlFor="location">Location *</Label>
                     <Input
                         id="location"
                         value={formData.location}
@@ -49,46 +50,44 @@ const BasicForm = ({ formData, handleInputChange, generateBid, isGenerating }: a
                 </div>
 
                 <div>
-                    <Label htmlFor="projectScope">Project Scope *</Label>
+                    <Label className='form-label' htmlFor="projectScope">Project Scope *</Label>
                     <Textarea
                         id="projectScope"
                         value={formData.projectScope}
                         onChange={(e) => handleInputChange("projectScope", e.target.value)}
-                        placeholder="Demolition, plumbing reroute, electrical, cabinetry, countertops, and appliances"
+                        placeholder="Describe your project scope in detail...e.g, I want to remodel.."
                         rows={3}
+                        className='h-[146px] p-3'
                     />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <Label htmlFor="estimatedCost">Estimated Cost ($) *</Label>
+                        <Label className='form-label' htmlFor="estimatedCost">Estimated Cost ($) *</Label>
                         <Input
                             id="estimatedCost"
                             type="number"
                             value={formData.estimatedCost}
                             onChange={(e) => handleInputChange("estimatedCost", e.target.value)}
-                            placeholder="46000"
+                            placeholder="350"
                         />
                     </div>
                     <div>
-                        <Label htmlFor="timelineEstimate">Timeline Estimate *</Label>
+                        <Label className='form-label' htmlFor="timelineEstimate">Timeline Estimate *</Label>
                         <Input
                             id="timelineEstimate"
                             value={formData.timelineEstimate}
                             onChange={(e) => handleInputChange("timelineEstimate", e.target.value)}
                             placeholder="e.g., 48 hours, 6 weeks, 3 months"
                         />
-                        <div className="text-xs text-gray-500 mt-1">
-                            Enter timeline in hours, weeks, months, or specific timeframe
-                        </div>
                     </div>
                 </div>
 
                 <div>
-                    <Label>Payment Structure</Label>
-                    <div className="grid grid-cols-3 gap-3">
+                    <Label className='text-lg text-[#081722] font-semibold'>Payment Structure</Label>
+                    <div className="grid grid-cols-3 gap-3 mt-5">
                         <div>
-                            <Label htmlFor="upfrontPercent" className="text-sm text-gray-600">% Upfront</Label>
+                            <Label htmlFor="upfrontPercent" className='form-label'>% Upfront</Label>
                             <Input
                                 id="upfrontPercent"
                                 type="number"
@@ -100,7 +99,7 @@ const BasicForm = ({ formData, handleInputChange, generateBid, isGenerating }: a
                             />
                         </div>
                         <div>
-                            <Label htmlFor="midProjectPercent" className="text-sm text-gray-600">% Mid-Project</Label>
+                            <Label className='form-label' htmlFor="midProjectPercent" >% Mid-Project</Label>
                             <Input
                                 id="midProjectPercent"
                                 type="number"
@@ -112,7 +111,7 @@ const BasicForm = ({ formData, handleInputChange, generateBid, isGenerating }: a
                             />
                         </div>
                         <div>
-                            <Label htmlFor="completionPercent" className="text-sm text-gray-600">% Upon Completion</Label>
+                            <Label htmlFor="completionPercent" className='form-label'>% Upon Completion</Label>
                             <Input
                                 id="completionPercent"
                                 type="number"
@@ -130,7 +129,7 @@ const BasicForm = ({ formData, handleInputChange, generateBid, isGenerating }: a
                 </div>
 
                 <div>
-                    <Label htmlFor="legalLanguagePreference">Legal Language Style</Label>
+                    <Label className='form-label' htmlFor="legalLanguagePreference">Legal Language Style</Label>
                     <Select
                         value={formData.legalLanguagePreference}
                         onValueChange={(value) => handleInputChange("legalLanguagePreference", value)}
@@ -148,7 +147,7 @@ const BasicForm = ({ formData, handleInputChange, generateBid, isGenerating }: a
                 <Button
                     onClick={generateBid}
                     disabled={isGenerating}
-                    className="w-full"
+                    className="w-full mt-[40px] md:w-[279px] flex ml-auto rounded-[14px] bg-royalBlue hover:bg-royalBlue hover:opacity-90 "
                 >
                     {isGenerating ? "Generating Bid..." : "Generate Professional Bid"}
                 </Button>

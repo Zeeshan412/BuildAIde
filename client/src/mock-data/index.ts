@@ -888,11 +888,13 @@ export const professionalTool = [
     {
         icon: Calculator,
         title: "Project Estimator",
+        link:"/estimator",
         description: "Generate detailed project estimates with AI-powered cost analysis and material calculations"
     },
     {
         icon: FileText,
         title: "Bid Generator",
+        link:"/bid-generator",
         description: "Create professional bid proposals with AI-powered pricing and lead compliance features"
     },
     {

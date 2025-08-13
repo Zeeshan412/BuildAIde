@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileCheck, Globe, Mail, Wrench } from 'lucide-react';
 import { whiteLogo } from '@/assets/svg';
+import { Link } from 'wouter';
 
 interface FooterLink {
     label: string;
@@ -49,7 +50,7 @@ const Footer: React.FC<FooterProps> = ({
     const defaultSections: FooterSection[] = [
         {
             title: 'About & Company',
-            icon: <Globe />,
+            icon: <Globe className='h-4 w-4' />,
             links: [
                 { label: 'About Us', href: '/about' },
                 { label: 'Careers', href: '/careers' },
@@ -59,7 +60,7 @@ const Footer: React.FC<FooterProps> = ({
         },
         {
             title: 'Tools & Features',
-            icon: <Wrench />,
+            icon: <Wrench className='h-4 w-4' />,
             links: [
                 { label: 'Project Estimator', href: '/estimator' },
                 { label: 'Bid Generator', href: '/bid-generator' },
@@ -69,7 +70,7 @@ const Footer: React.FC<FooterProps> = ({
         },
         {
             title: 'Legal',
-            icon: <FileCheck />,
+            icon: <FileCheck className='h-4 w-4' />,
             links: [
                 { label: 'Privacy Policy', href: '/privacy-policy' },
                 { label: 'Terms of Service', href: '/terms-of-service' },
@@ -102,7 +103,7 @@ const Footer: React.FC<FooterProps> = ({
                     {/* Logo Section */}
                     <div className="hidden lg:flex">
                         <div className="flex items-center gap-3 mb-6">
-                            <img className='h-[160px] w-[171px]' src={logo.icon} alt="BuildAI" />
+                            <img className='h-[120px] md:h-[160px] w-[120px] md:w-[171px]' src={logo.icon} alt="BuildAI" />
                         </div>
                     </div>
                     {/* Footer Sections */}
@@ -110,17 +111,17 @@ const Footer: React.FC<FooterProps> = ({
                         <div key={index} className="lg:col-span-1">
                             <div className="flex items-center gap-2 mb-6">
                                 {section.icon}
-                                <h3 className="font-semibold text-lg text-white text-nowrap">{section.title}</h3>
+                                <h3 className="font-semibold text-[14px] md:text-lg text-white text-nowrap">{section.title}</h3>
                             </div>
                             <ul className="space-y-[10px] lg:space-y-[14px]">
                                 {section.links.map((link, linkIndex) => (
                                     <li key={linkIndex}>
-                                        <a
+                                        <Link
                                             href={link.href}
-                                            className="text-lightGray hover:text-white transition-colors duration-200 text-sm"
+                                            className="text-lightGray hover:text-white transition-colors duration-200 text-xs md:text-sm"
                                         >
                                             {link.label}
-                                        </a>
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>
@@ -129,8 +130,8 @@ const Footer: React.FC<FooterProps> = ({
 
                     {/* Newsletter Section */}
                     <div className="lg:col-span-1">
-                        <h3 className="font-semibold text-lg mb-2 text-white">{newsletter.title}</h3>
-                        <p className="text-gray-300 text-sm mb-6">{newsletter.description}</p>
+                        <h3 className="font-semibold text-[14px] md:text-lg mb-2 text-white">{newsletter.title}</h3>
+                        <p className="text-gray-300 text-xs md:text-sm mb-6">{newsletter.description}</p>
                         <form onSubmit={handleSubmit} className="w-full flex">
                             <div className="w-full relative">
                                 <input
@@ -155,7 +156,7 @@ const Footer: React.FC<FooterProps> = ({
 
                 {/* Copyright */}
                 <div className="border-t border-gray-700 mt-12 pt-8">
-                    <p className="text-lightGray text-sm text-center">
+                    <p className="text-lightGray text-xs md:text-sm text-center">
                         {copyright}
                     </p>
                 </div>

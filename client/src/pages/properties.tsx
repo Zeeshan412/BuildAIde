@@ -346,6 +346,7 @@ export default function Properties() {
   const [propertyUrl, setPropertyUrl] = useState("");
   const [searchMode, setSearchMode] = useState<'zipcode' | 'url'>('zipcode');
   const [properties, setProperties] = useState<PropertyListing[]>([]);
+  console.log("🚀 ~ Properties ~ properties:", properties)
   const [isSearching, setIsSearching] = useState(false);
   const [isAnalyzingUrl, setIsAnalyzingUrl] = useState(false);
   const [aiAnalysis, setAiAnalysis] = useState<{ property: PropertyListing, analysis: string, loadTime?: string } | null>(null);
