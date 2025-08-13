@@ -1,4 +1,4 @@
-import { dots} from '@/assets/svg'
+import { dots } from '@/assets/svg'
 import React from 'react'
 
 const OurWorkCard = ({ item, index }: any) => {
@@ -6,9 +6,9 @@ const OurWorkCard = ({ item, index }: any) => {
         <div className='flex flex-col items-center justify-center'>
 
 
-            <div className='relative bg-royalBlue rounded-[43px] border border-yellow p-[49px]'>
+            <div className='relative bg-royalBlue rounded-[43px] border border-yellow p-[35px] 2xl:p-[49px] 2xl:h-[223px] 2xl:w-[227px]'>
 
-                <img src={item.icon} alt='BuildAI' />
+                <img className='h-[80px] w-[80px] lg:h-[110px] lg:w-[110px] 2xl:h-[130px] 2xl:w-[130px]' src={item.icon} alt='BuildAI' />
                 <div className='absolute border-4 bg-royalBlue -right-4 -top-4 border-white  rounded-full p-2 h-[54px] w-[54px] flex items-center justify-center'>
                     <p className='text-yellow'>0{index + 1}</p>
                 </div>

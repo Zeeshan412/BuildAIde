@@ -22,8 +22,9 @@ export function CustomButton({
     className,
     ...props
 }: CustomButtonProps) {
-    const baseStyles = " rounded-full font-medium transition-all duration-200 border-2"
+    const baseStyles = "rounded-full font-medium transition-all duration-500 border-2 transform"
 
+    // Initial styles
     const getVariantStyles = () => {
         if (variant === 'outlined') {
             return {
@@ -32,7 +33,6 @@ export function CustomButton({
                 color: textColor || borderColor,
             }
         }
-
         return {
             backgroundColor: bgColor,
             borderColor: borderColor,
@@ -40,6 +40,7 @@ export function CustomButton({
         }
     }
 
+    // Hover styles
     const getHoverStyles = () => {
         if (variant === 'outlined') {
             return {
@@ -47,7 +48,6 @@ export function CustomButton({
                 '--hover-text': hoverTextColor || 'white',
             } as React.CSSProperties
         }
-
         return {
             '--hover-bg': hoverBgColor || 'transparent',
             '--hover-text': hoverTextColor || borderColor,
@@ -58,12 +58,32 @@ export function CustomButton({
         <button
             className={cn(
                 baseStyles,
+                "hover:scale-105",
                 "hover:bg-[var(--hover-bg)] hover:text-[var(--hover-text)]",
                 className
             )}
             style={{
                 ...getVariantStyles(),
                 ...getHoverStyles(),
+            }}
+            onMouseEnter={(e) => {
+                const btn = e.currentTarget
+                if (variant === 'filled') {
+                    btn.style.backgroundColor = hoverBgColor || 'transparent'
+                    btn.style.color = hoverTextColor || borderColor
+                    btn.style.borderColor = borderColor
+                } else {
+                    btn.style.backgroundColor = hoverBgColor || borderColor
+                    btn.style.color = hoverTextColor || 'white'
+                    btn.style.borderColor = borderColor
+                }
+            }}
+            onMouseLeave={(e) => {
+                const btn = e.currentTarget
+                const original = getVariantStyles()
+                btn.style.backgroundColor = original.backgroundColor
+                btn.style.color = original.color
+                btn.style.borderColor = original.borderColor
             }}
             {...props}
         >

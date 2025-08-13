@@ -18,8 +18,8 @@ const HeroContent = () => {
                     you're a contractor or a homeowner.</p>
             </div>
             <div className='flex gap-[20px] mt-[30px] lg:mt-[50px]'>
-                <CustomButton bgColor='white' textColor="black" className='px-[20px] md:px-[46px] py-[4] md:py-[14px] text-black text-xs lg:text-base'>Our Services</CustomButton>
-                <CustomButton variant='outlined' borderColor="yellow" className='py-[4px] md:py-[14px] px-[18px] md:px-[44px] text-xs lg:text-base'>Contact Now</CustomButton>
+                <CustomButton bgColor='white' textColor="black" hoverTextColor='white' borderColor='white' className='px-[20px] md:px-[46px]  py-[4] md:py-[14px] text-black hover:text-white text-xs lg:text-base'>Our Services</CustomButton>
+                <CustomButton variant='outlined' borderColor="yellow" hoverTextColor='#2A2A2A' className='py-[4px] md:py-[14px] px-[18px] md:px-[44px] text-xs lg:text-base'>Contact Now</CustomButton>
             </div>
         </div>
     )

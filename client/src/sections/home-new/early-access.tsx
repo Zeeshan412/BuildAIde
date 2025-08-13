@@ -33,7 +33,9 @@ export default function EarlyAccess() {
                     <CustomButton
                         bgColor='white'
                         textColor='royalBlue'
-                        className="text-xs lg:text-[20px] flex items-center font-semibold px-4 py-[10px] lg:px-8 lg:py-4 rounded-full group"
+                        hoverTextColor='white'
+                        borderColor='white'
+                        className="text-xs lg:text-base flex items-center font-semibold px-4 py-[10px] lg:px-8 lg:py-4 rounded-full group"
                     >
                         Get Early Access
                         <ArrowRight className='mt-1 h-4 w-4 ml-1 group-hover:ml-2 duration-500' />
@@ -41,7 +43,8 @@ export default function EarlyAccess() {
                     <CustomButton
                         variant="outlined"
                         borderColor='yellow'
-                        className="hover:bg-yellow-400 text-xs lg:text-[20px] hover:scale-105 duration-500 font-semibold px-5 py-[10px] lg:px-9 lg:py-4 rounded-full bg-transparent"
+                        hoverTextColor='#2A2A2A'
+                        className="hover:bg-yellow-400 text-xs lg:text-base hover:scale-105 duration-500 font-semibold px-5 py-[10px] lg:px-9 lg:py-4 rounded-full bg-transparent"
                     >
                         View Features First
                     </CustomButton>
