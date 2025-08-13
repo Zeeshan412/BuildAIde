@@ -157,6 +157,17 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
 });
 
+
+export const authusers = pgTable("authusers", {
+  id: serial("id").primaryKey(),
+  fullName: varchar("full_name", { length: 100 }).notNull(),
+  phoneNumber: varchar("phone_number", { length: 20 }).notNull().unique(),
+  email: varchar("email", { length: 100 }).notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  refreshToken: text("refresh_token"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Lead schemas
 export const insertLeadSchema = createInsertSchema(leads).omit({
   id: true,
