@@ -90,98 +90,84 @@ export default function Estimator() {
     }, 100);
 
     createEstimateMutation.mutate(data);
-
-    // Scroll to top smoothly when estimate is generated
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 200);
   };
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="">
-
-        {/* Header */}
-        <div className="">
-          <h1 className="text-base md:text-lg lg:text-2xl font-semibold text-darkGray">Professional Project Estimator</h1>
-          <p className="md:text-base text-dimGray mt-[5px]">
-            Generate detailed project estimates with AI-powered cost analysis, comprehensive breakdowns, and intelligent recommendations.
-          </p>
-        </div>
-
-        <EstimatorTabs setEstimatorMode={setEstimatorMode} estimatorMode={estimatorMode} />
-
-        {!finalEstimate ? (
-          <div className="space-y-6">
-
-            {
-
-              estimatorMode === "project_estimator" ? (
-                < EnhancedEstimateForm />
-              ) : (
-                <DetailedEstimatorForm
-                  onSubmit={onSubmit}
-                  isLoading={createEstimateMutation.isPending}
-                />
-              )
-            }
-
-
-
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {/* 1. Detailed Cost Breakdown */}
-            <DetailedCostBreakdown
-              projectType="Interior waterproofing and block wall repairs"
-              materialCost={5000}
-              laborCost={2160}
-              permitCost={500}
-              totalCost={30000}
-              area={200}
-              materialQuality="Standard"
-            />
-
-            {/* 2. Continue the Conversation */}
-            <ContinueConversation />
-
-            {/* 3. Conversational Estimator Assistant with AI Chat Interface */}
-            <ConversationalEstimator />
-
-            {/* 4. Interactive Cost Breakdown */}
-            <InteractiveCostBreakdownChart />
-
-            {/* 5. Interactive Cost Breakdown Assistant */}
-            <InteractiveCostBreakdownAssistant />
-
-            {/* 6. AI-Powered Risk Assessment */}
-            <AIPoweredRiskAssessment />
-
-            {/* 7. Past Projects Comparison */}
-            <AIPastProjectsComparison />
-
-            {/* 8. Conversational Estimator Assistant with AI Chat Interface */}
-            <EstimatorAssistant />
-
-            {/* 9. Professional Bid Preview with Detailed Sections */}
-            <BidPreview />
-
-            {/* 9. Export & Share Functionality */}
-            <ShareFuctionality />
-
-            {/* 10. Client Feedback Form */}
-            <ClientFeedback />
-          </div>
-        )}
-
-        {/* Email Draft Modal */}
-        <EmailDraftModal
-          isOpen={emailModalOpen}
-          onClose={() => setEmailModalOpen(false)}
-          type="estimate"
-          data={lastCreatedEstimate}
-        />
+    <div className="w">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-base md:text-lg lg:text-2xl font-semibold text-darkGray">Professional Project Estimator</h1>
+        <p className="md:text-base text-dimGray mt-[5px]">
+          Generate detailed project estimates with AI-powered cost analysis, comprehensive breakdowns, and intelligent recommendations.
+        </p>
       </div>
+
+      <EstimatorTabs setEstimatorMode={setEstimatorMode} estimatorMode={estimatorMode} />
+      <EnhancedEstimateForm />
+
+      {!finalEstimate ? (
+        <div className="space-y-6">
+          {/* {estimatorMode === "project_estimator" ? (
+          ) : (
+            <DetailedEstimatorForm
+              onSubmit={onSubmit}
+              isLoading={createEstimateMutation.isPending}
+            />
+          )} */}
+        </div>
+      ) : (
+        <></>
+        // <div className="space-y-6">
+        //   {/* 1. Detailed Cost Breakdown */}
+        //   <DetailedCostBreakdown
+        //     projectType="Interior waterproofing and block wall repairs"
+        //     materialCost={5000}
+        //     laborCost={2160}
+        //     permitCost={500}
+        //     totalCost={30000}
+        //     area={200}
+        //     materialQuality="Standard"
+        //   />
+
+        //   {/* 2. Continue the Conversation */}
+        //   <ContinueConversation />
+
+        //   {/* 3. Conversational Estimator Assistant with AI Chat Interface */}
+        //   <ConversationalEstimator />
+
+        //   {/* 4. Interactive Cost Breakdown */}
+        //   <InteractiveCostBreakdownChart />
+
+        //   {/* 5. Interactive Cost Breakdown Assistant */}
+        //   <InteractiveCostBreakdownAssistant />
+
+        //   {/* 6. AI-Powered Risk Assessment */}
+        //   <AIPoweredRiskAssessment />
+
+        //   {/* 7. Past Projects Comparison */}
+        //   <AIPastProjectsComparison />
+
+        //   {/* 8. Conversational Estimator Assistant with AI Chat Interface */}
+        //   <EstimatorAssistant />
+
+        //   {/* 9. Professional Bid Preview with Detailed Sections */}
+        //   <BidPreview />
+
+        //   {/* 9. Export & Share Functionality */}
+        //   <ShareFuctionality />
+
+        //   {/* 10. Client Feedback Form */}
+        //   <ClientFeedback />
+        // </div>
+      )}
+
+      {/* Email Draft Modal */}
+      <EmailDraftModal
+        isOpen={emailModalOpen}
+        onClose={() => setEmailModalOpen(false)}
+        type="estimate"
+        data={lastCreatedEstimate}
+      />
     </div>
   );
 }

@@ -66,10 +66,11 @@ function Router() {
       {/* Static Pages - With Footer */}
       <Route path="/about" component={About} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
-      <Route path="/terms-of-service" component={SchedulePage} />
+      <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/how-it-works" component={HowItWorks} />
       <Route path="/contact" component={ContactUs} />
       <Route path="/tools" component={Tools} />
+      <Route path="/dashboard" component={SchedulePage} />
 
       {/* Demo Route - No Layout */}
       <Route path="/demo" component={() => {

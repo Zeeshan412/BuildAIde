@@ -4,9 +4,9 @@ import HeaderDashboard from "@/components/layer/header";
 import SideBar from "@/components/layer/sidebar";
 
 // Pages / Components
-import Estimator from "@/components/dashboard/pages/estimator";
-import BidGenerator from "@/components/dashboard/pages/bidgenerator";
 import Dashboard from "./dashboard";
+import EstimatorUI from "@/components/dashboard/pages/estimator";
+import BidGenerator from "../bid-generator";
 
 
 const LayoutDashboard = () => {
@@ -18,7 +18,7 @@ const LayoutDashboard = () => {
       case "Dashboard":
         return <Dashboard />;
       case "Project Estimator":
-        return <Estimator />;
+        return <EstimatorUI />;
       case "Bid Generator":
         return <BidGenerator />;
       default:
